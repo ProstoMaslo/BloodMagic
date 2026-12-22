@@ -46,6 +46,7 @@ public class BloodAltar// implements IFluidHandler
 
 	private TileAltar tileAltar;
 	private int internalCounter = 0;
+	private boolean dirty;
 	private AltarTier altarTier = AltarTier.ONE;
 	private AltarUpgrade upgrade;
 	private int capacity = FluidType.BUCKET_VOLUME * 10;
@@ -172,10 +173,19 @@ public class BloodAltar// implements IFluidHandler
 		tagCompound.putString(Constants.NBT.ALTAR_CURRENT_TIER_DISPLAYED, currentTierDisplayed.name());
 	}
 
+	private void sync()
+	{
+		dirty = false;
+		// Without this the chunk would not be saved when only the blood changed.
+		tileAltar.setChanged();
+		BlockState state = tileAltar.getBlockState();
+		tileAltar.getLevel().sendBlockUpdated(tileAltar.getBlockPos(), state, state, 3);
+	}
+
 	public void startCycle()
 	{
 		if (tileAltar.getLevel() != null)
-			tileAltar.getLevel().sendBlockUpdated(tileAltar.getBlockPos(), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), 3);
+			sync();
 
 		checkTier();
 
@@ -220,23 +230,6 @@ public class BloodAltar// implements IFluidHandler
 
 	public void update()
 	{
-//		World world = tileAltar.getWorld();
-//
-//		RecipeBloodAltar recipe = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getBloodAltar(world, new ItemStack(Items.DIAMOND));
-//
-//		if (recipe != null)
-//		{
-//			System.out.println("Found a recipe!");
-//		}
-//
-//		List<RecipeBloodAltar> altarRecipes = world.getRecipeManager().getRecipesForType(BloodMagicRecipeType.ALTAR);
-//
-//		System.out.println("There are currently " + altarRecipes.size() + " Altar Recipes loaded.");
-//
-//		this.fluidInput = new FluidStack(BloodMagicBlocks.LIFE_ESSENCE_FLUID.get(), 1000);
-
-//		System.out.println(this.fluidOutput.getAmount());
-
 		Level world = tileAltar.getLevel();
 		BlockPos pos = tileAltar.getBlockPos();
 
@@ -271,7 +264,7 @@ public class BloodAltar// implements IFluidHandler
 			fluidOutputted = Math.min(this.fluid.getAmount(), fluidOutputted);
 			this.fluidOutput.setAmount(this.fluidOutput.getAmount() + fluidOutputted);
 			this.fluid.setAmount(this.fluid.getAmount() - fluidOutputted);
-			tileAltar.getLevel().sendBlockUpdated(tileAltar.getBlockPos(), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), 3);
+			dirty |= fluidInputted != 0 || fluidOutputted != 0;
 		}
 
 		if (internalCounter % this.getChargingFrequency() == 0 && !this.isActive)
@@ -280,13 +273,17 @@ public class BloodAltar// implements IFluidHandler
 			chargeInputted = Math.min(chargeInputted, maxCharge - totalCharge);
 			totalCharge += chargeInputted;
 			this.fluid.setAmount(this.fluid.getAmount() - chargeInputted);
-			tileAltar.getLevel().sendBlockUpdated(tileAltar.getBlockPos(), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), 3);
+			dirty |= chargeInputted != 0;
 		}
 
 		if (internalCounter % 100 == 0 && (this.isActive || this.cooldownAfterCrafting <= 0))
 			startCycle();
 
 		updateAltar();
+
+		// Every sync sends the whole altar to everybody who sees it, so a running altar syncs five times a second.
+		if (dirty && internalCounter % 4 == 0)
+			sync();
 	}
 
 	private void updateAltar()
@@ -320,12 +317,22 @@ public class BloodAltar// implements IFluidHandler
 		if (input.isEmpty())
 			return;
 
+		// A hopper or a pipe can swap the item while the altar works. Without this the blood paid for one item, or the
+		// item itself, would go to another.
+		if (!canBeFilled && !recipe.getInput().test(input))
+		{
+			isActive = false;
+			startCycle();
+			return;
+		}
+
 		Level world = tileAltar.getLevel();
 		BlockPos pos = tileAltar.getBlockPos();
 
 		if (world.isClientSide)
 			return;
 
+		int bloodBefore = fluid.getAmount(), chargeBefore = totalCharge, progressBefore = progress;
 		if (!canBeFilled)
 		{
 			boolean hasOperated = false;
@@ -333,7 +340,7 @@ public class BloodAltar// implements IFluidHandler
 
 			if (totalCharge > 0)
 			{
-				int chargeDrained = Math.min(liquidRequired * stackSize - progress, totalCharge);
+				int chargeDrained = Math.max(0, Math.min(liquidRequired * stackSize - progress, totalCharge));
 
 				totalCharge -= chargeDrained;
 				progress += chargeDrained;
@@ -346,8 +353,8 @@ public class BloodAltar// implements IFluidHandler
 //						: consumptionRate), fluid.getAmount());
 				int liquidDrained = Math.min((int) (consumptionRate * (1 + consumptionMultiplier)), fluid.getAmount());
 
-				if (liquidDrained > (liquidRequired * stackSize - progress))
-					liquidDrained = liquidRequired * stackSize - progress;
+				// Never negative: taking items out of a half made stack must not give blood back.
+				liquidDrained = Math.max(0, Math.min(liquidDrained, liquidRequired * stackSize - progress));
 
 				fluid.setAmount(fluid.getAmount() - liquidDrained);
 				progress += liquidDrained;
@@ -399,6 +406,7 @@ public class BloodAltar// implements IFluidHandler
 
 					this.cooldownAfterCrafting = 30;
 					this.isActive = false;
+					sync();
 				}
 			}
 
@@ -432,7 +440,7 @@ public class BloodAltar// implements IFluidHandler
 			}
 		}
 
-		tileAltar.getLevel().sendBlockUpdated(tileAltar.getBlockPos(), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), tileAltar.getLevel().getBlockState(tileAltar.getBlockPos()), 3);
+		dirty |= fluid.getAmount() != bloodBefore || totalCharge != chargeBefore || progress != progressBefore;
 	}
 
 	public void checkTier()

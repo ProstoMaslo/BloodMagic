@@ -51,3 +51,6 @@ jobs:
           cache-read-only: false
       - name: Game tests
         run: ./gradlew runGameTestServer --no-daemon --console=plain
+      - name: Game log
+        if: always()
+        run: cat run/gametest/logs/latest.log | grep -vE '/(DEBUG|TRACE)\]' | tail -n 1500

@@ -22,7 +22,7 @@ repositories {
 
 sourceSets {
     gametest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        compileClasspath += sourceSets.main.output
         // Deliberately without the main classes: the tests get the mod from the server jar.
     }
 }
@@ -67,6 +67,8 @@ neoForge {
             logLevel = org.slf4j.event.Level.INFO
         }
     }
+
+    addModdingDependenciesTo(sourceSets.gametest)
 
     unitTest {
         enable()
@@ -113,6 +115,11 @@ tasks.withType(JavaCompile).configureEach {
 
 test {
     useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+        showCauses = true
+    }
 }
 
 // ---- Server and client halves: two jars cut from the full one ----

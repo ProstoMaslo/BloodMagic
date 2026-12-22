@@ -1,0 +1,23 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 1.0,
+  "input0": {
+    "item": "bloodmagic:shaped_charge"
+  },
+  "input1": {
+    "tag": "c:crops/nether_wart"
+  },
+  "input2": {
+    "tag": "c:dusts/redstone"
+  },
+  "input3": {
+    "tag": "c:dusts/coal"
+  },
+  "minimumDrain": 60.0,
+  "output": {
+    "id": "bloodmagic:shaped_charge",
+    "components": {
+      "minecraft:custom_data": "{anointment_holder:{anointments:[{damage:1,key:\"bloodmagic:fortune\",level:1,max_damage:1}]}}"
+    }
+  }
+}

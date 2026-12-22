@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "c:stones"
+    },
+    "b": {
+      "item": "minecraft:bucket"
+    },
+    "c": {
+      "item": "bloodmagic:blankrune"
+    },
+    "d": {
+      "item": "bloodmagic:infusedslate"
+    }
+  },
+  "pattern": [
+    "aba",
+    "bcb",
+    "ada"
+  ],
+  "result": {
+    "id": "bloodmagic:altarcapacityrune"
+  },
+  "show_notification": true
+}

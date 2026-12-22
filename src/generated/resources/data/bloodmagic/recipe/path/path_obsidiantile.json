@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bloodmagic:obsidianbrickpath"
+    },
+    {
+      "item": "bloodmagic:obsidianbrickpath"
+    },
+    {
+      "item": "bloodmagic:obsidianbrickpath"
+    },
+    {
+      "item": "bloodmagic:obsidianbrickpath"
+    }
+  ],
+  "result": {
+    "id": "bloodmagic:obsidiantilepath",
+    "count": 4
+  }
+}

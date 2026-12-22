@@ -1,0 +1,20 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 50.0,
+  "input0": {
+    "tag": "c:ingots/gold"
+  },
+  "input1": {
+    "tag": "c:dusts/redstone"
+  },
+  "input2": {
+    "tag": "c:glass_blocks"
+  },
+  "input3": {
+    "tag": "bloodmagic:crystals/demon"
+  },
+  "minimumDrain": 400.0,
+  "output": {
+    "id": "bloodmagic:demonwillgauge"
+  }
+}

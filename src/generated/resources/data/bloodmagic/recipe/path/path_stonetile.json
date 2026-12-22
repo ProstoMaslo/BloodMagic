@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bloodmagic:stonebrickpath"
+    },
+    {
+      "item": "bloodmagic:stonebrickpath"
+    },
+    {
+      "item": "bloodmagic:stonebrickpath"
+    },
+    {
+      "item": "bloodmagic:stonebrickpath"
+    }
+  ],
+  "result": {
+    "id": "bloodmagic:stonetilepath",
+    "count": 4
+  }
+}

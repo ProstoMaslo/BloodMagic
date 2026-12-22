@@ -1,0 +1,21 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 0.5,
+  "input0": {
+    "tag": "c:cobblestones"
+  },
+  "input1": {
+    "item": "minecraft:charcoal"
+  },
+  "input2": {
+    "tag": "minecraft:logs"
+  },
+  "input3": {
+    "tag": "minecraft:planks"
+  },
+  "minimumDrain": 10.0,
+  "output": {
+    "id": "bloodmagic:deforester_charge",
+    "count": 8
+  }
+}

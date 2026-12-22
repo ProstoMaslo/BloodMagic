@@ -1,0 +1,15 @@
+{
+  "type": "bloodmagic:arc",
+  "consumeingredient": false,
+  "input": {
+    "tag": "c:ingots/copper"
+  },
+  "inputsize": 1,
+  "mainoutputchance": 0.0,
+  "output": {
+    "id": "bloodmagic:coppersand"
+  },
+  "tool": {
+    "tag": "bloodmagic:arc/explosive"
+  }
+}

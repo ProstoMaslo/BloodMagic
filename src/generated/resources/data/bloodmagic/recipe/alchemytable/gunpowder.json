@@ -1,0 +1,21 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "tag": "c:dusts/sulfur"
+    },
+    {
+      "tag": "c:dusts/saltpeter"
+    },
+    {
+      "tag": "minecraft:coals"
+    }
+  ],
+  "output": {
+    "id": "minecraft:gunpowder",
+    "count": 3
+  },
+  "syphon": 0,
+  "ticks": 100,
+  "upgradeLevel": 0
+}

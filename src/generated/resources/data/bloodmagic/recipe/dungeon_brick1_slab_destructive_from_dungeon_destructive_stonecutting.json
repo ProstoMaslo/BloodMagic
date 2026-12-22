@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "bloodmagic:dungeon_destructive"
+  },
+  "result": {
+    "id": "bloodmagic:dungeon_brick1_slab_destructive",
+    "count": 2
+  }
+}

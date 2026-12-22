@@ -1,0 +1,65 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thermal"
+    }
+  ],
+  "type": "bloodmagic:meteor",
+  "input": {
+    "item": "thermal:rf_coil"
+  },
+  "syphon": 500000,
+  "explosion": 30.0,
+  "layers": [
+    {
+      "radius": 9,
+      "additionalWeight": 200,
+      "minWeight": 0,
+      "weightMap": [
+        {
+          "tag": "c:ores/copper#0",
+          "weight": 100
+        },
+        {
+          "tag": "c:ores/tin#0",
+          "weight": 80
+        },
+        {
+          "tag": "c:ores/lead#0",
+          "weight": 60
+        },
+        {
+          "tag": "c:ores/sulfur#0",
+          "weight": 60
+        },
+        {
+          "tag": "c:ores/apatite#0",
+          "weight": 50
+        },
+        {
+          "tag": "c:ores/silver#0",
+          "weight": 50
+        },
+        {
+          "tag": "c:ores/nickel#0",
+          "weight": 40
+        },
+        {
+          "tag": "c:ores/cinnabar#0",
+          "weight": 30
+        },
+        {
+          "tag": "c:ores/niter#0",
+          "weight": 30
+        },
+        {
+          "tag": "c:ores/ruby#0",
+          "weight": 20
+        }
+      ],
+      "fill": "minecraft:stone",
+      "shell": "#forge:storage_blocks/slag#0"
+    }
+  ]
+}

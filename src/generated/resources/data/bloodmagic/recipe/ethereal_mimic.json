@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "bloodmagic:etherealslate"
+    },
+    "S": {
+      "item": "bloodmagic:dungeon_stone"
+    }
+  },
+  "pattern": [
+    "SSS",
+    "SES",
+    "SSS"
+  ],
+  "result": {
+    "id": "bloodmagic:ethereal_mimic",
+    "count": 8
+  },
+  "show_notification": true
+}

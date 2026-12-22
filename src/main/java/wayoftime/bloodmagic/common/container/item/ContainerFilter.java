@@ -24,7 +24,6 @@ import wayoftime.bloodmagic.common.item.inventory.DataFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.item.routing.IRoutingFilterProvider;
 import wayoftime.bloodmagic.common.item.routing.ItemRouterFilter;
-import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
 import java.util.ArrayList;
@@ -41,13 +40,14 @@ public class ContainerFilter extends AbstractContainerMenu
     public final boolean isEnchant;
     private final DataFilter data;
 	private int slotsOccupied = 9;
+	/** The filter being edited; menus only open from the main hand. */
+	private final ItemStack heldFilter;
 
 	public ContainerFilter(int windowId, Inventory playerInventory, FriendlyByteBuf buf)
 	{
 		this(windowId, playerInventory.player, playerInventory, new InventoryFilter(9), new DataFilter(2 + 3 * 9) {
             @Override
             public void save(int index) {
-                BMLog.DEFAULT.info("client says hi. also index {}", index);
             }
         }, buf.readBoolean(), buf.readBoolean());
 	}
@@ -58,6 +58,7 @@ public class ContainerFilter extends AbstractContainerMenu
         this.addDataSlots(data);
 		this.player = player;
 		this.inventoryFilter = filterInv;
+		this.heldFilter = player.getMainHandItem();
 		int currentSlotHeldIn = player.getInventory().selected;
 		this.setup(playerInventory, currentSlotHeldIn);
         this.isTag = isTag;
@@ -226,7 +227,7 @@ public class ContainerFilter extends AbstractContainerMenu
 	public boolean stillValid(Player entityPlayer)
 	{
 		// The menu writes into the item that opened it, so it closes as soon as that item leaves the hand.
-		return entityPlayer.level().isClientSide || entityPlayer.getMainHandItem() == inventoryFilter.getMasterStack();
+		return entityPlayer.level().isClientSide || (!heldFilter.isEmpty() && entityPlayer.getMainHandItem() == heldFilter);
 	}
 
     @Override

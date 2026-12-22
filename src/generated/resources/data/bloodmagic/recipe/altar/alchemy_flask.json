@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:altar",
+  "altarSyphon": 4000,
+  "consumptionRate": 5,
+  "drainRate": 5,
+  "input": {
+    "item": "minecraft:glass_bottle"
+  },
+  "output": {
+    "id": "bloodmagic:alchemy_flask"
+  },
+  "upgradeLevel": 1
+}

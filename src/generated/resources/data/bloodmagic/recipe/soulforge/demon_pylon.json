@@ -1,0 +1,34 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 50.0,
+  "input0": [
+    {
+      "item": "bloodmagic:defaultcrystal"
+    },
+    {
+      "item": "bloodmagic:corrosivecrystal"
+    },
+    {
+      "item": "bloodmagic:vengefulcrystal"
+    },
+    {
+      "item": "bloodmagic:destructivecrystal"
+    },
+    {
+      "item": "bloodmagic:steadfastcrystal"
+    }
+  ],
+  "input1": {
+    "tag": "c:stones"
+  },
+  "input2": {
+    "tag": "c:gems/lapis"
+  },
+  "input3": {
+    "tag": "c:storage_blocks/iron"
+  },
+  "minimumDrain": 400.0,
+  "output": {
+    "id": "bloodmagic:demonpylon"
+  }
+}

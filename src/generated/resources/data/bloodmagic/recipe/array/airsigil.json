@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:array",
+  "addedinput": {
+    "item": "bloodmagic:reinforcedslate"
+  },
+  "baseinput": {
+    "item": "bloodmagic:reagentair"
+  },
+  "output": {
+    "id": "bloodmagic:airsigil"
+  },
+  "texture": "bloodmagic:textures/models/alchemyarrays/airsigil.png"
+}

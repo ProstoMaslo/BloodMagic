@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bloodmagic:wornstonebrickpath"
+    },
+    {
+      "item": "bloodmagic:wornstonebrickpath"
+    },
+    {
+      "item": "bloodmagic:wornstonebrickpath"
+    },
+    {
+      "item": "bloodmagic:wornstonebrickpath"
+    }
+  ],
+  "result": {
+    "id": "bloodmagic:wornstonetilepath",
+    "count": 4
+  }
+}

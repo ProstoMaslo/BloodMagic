@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "tag": "c:dusts/glowstone"
+    },
+    "S": {
+      "item": "bloodmagic:dungeon_stone_steadfast"
+    }
+  },
+  "pattern": [
+    " D ",
+    "DSD",
+    " D "
+  ],
+  "result": {
+    "id": "bloodmagic:dungeon_eye_steadfast"
+  },
+  "show_notification": true
+}

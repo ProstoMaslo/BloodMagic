@@ -1,6 +1,6 @@
 {
   "parent": "block/block",
-  "loader": "forge:obj",
+  "loader": "neoforge:obj",
   "flip_v": true, 
   "model": "bloodmagic:models/block/crystal/crystal5.obj",
   "textures": {

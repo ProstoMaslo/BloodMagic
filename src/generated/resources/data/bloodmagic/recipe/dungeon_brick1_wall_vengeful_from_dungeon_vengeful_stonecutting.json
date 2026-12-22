@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "bloodmagic:dungeon_vengeful"
+  },
+  "result": {
+    "id": "bloodmagic:dungeon_brick1_wall_vengeful",
+    "count": 1
+  }
+}

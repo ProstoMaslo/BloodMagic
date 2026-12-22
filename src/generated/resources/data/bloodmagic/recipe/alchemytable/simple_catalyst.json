@@ -1,0 +1,27 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "tag": "c:dusts/redstone"
+    },
+    {
+      "tag": "c:dusts/glowstone"
+    },
+    {
+      "tag": "c:gunpowders"
+    },
+    {
+      "tag": "c:crops/nether_wart"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:simplecatalyst",
+    "count": 2
+  },
+  "syphon": 200,
+  "ticks": 100,
+  "upgradeLevel": 2
+}

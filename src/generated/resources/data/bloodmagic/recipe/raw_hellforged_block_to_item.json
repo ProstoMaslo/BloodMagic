@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bloodmagic:rawdemoniteblock"
+    }
+  ],
+  "result": {
+    "id": "bloodmagic:rawdemonite",
+    "count": 9
+  }
+}

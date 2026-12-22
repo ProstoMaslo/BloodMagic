@@ -1,0 +1,21 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 2.5,
+  "input0": {
+    "tag": "c:storage_blocks/copper"
+  },
+  "input1": {
+    "item": "minecraft:charcoal"
+  },
+  "input2": {
+    "tag": "c:sands"
+  },
+  "input3": {
+    "item": "minecraft:brick"
+  },
+  "minimumDrain": 80.0,
+  "output": {
+    "id": "bloodmagic:aug_shaped_charge",
+    "count": 6
+  }
+}

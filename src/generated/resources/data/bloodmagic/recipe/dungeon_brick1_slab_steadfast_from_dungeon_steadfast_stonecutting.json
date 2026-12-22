@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "bloodmagic:dungeon_steadfast"
+  },
+  "result": {
+    "id": "bloodmagic:dungeon_brick1_slab_steadfast",
+    "count": 2
+  }
+}

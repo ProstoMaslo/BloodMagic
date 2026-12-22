@@ -9,10 +9,10 @@
     },
     {
       "type": "bloodmagic:manual_recipe",
-          "input1": "bloodmagic:itemrouterfilterexact{Items: [{Slot: 0b, id: \"minecraft:leather\", Count: 1b, tag: {stackSize: 1}}], \"button:blackwhitelist\": 0}",
+          "input1": "bloodmagic:itemrouterfilterexact[minecraft:custom_data={Items:[{Slot:0,id:\"minecraft:leather\",count:1,components:{\"minecraft:custom_data\":{stackSize:1}}}],\"button:blackwhitelist\":0}]",
           "input2": "bloodmagic:itemrouterfilterexact",
           "input9": "bloodmagic:itemrouterfilterexact",
-          "output": "bloodmagic:itemrouterfilterexact#3{Items: [{Slot: 0b, id: \"minecraft:leather\", Count: 1b, tag: {stackSize: 1}}], \"button:blackwhitelist\": 0}"
+          "output": "bloodmagic:itemrouterfilterexact#3[minecraft:custom_data={Items:[{Slot:0,id:\"minecraft:leather\",count:1,components:{\"minecraft:custom_data\":{stackSize:1}}}],\"button:blackwhitelist\":0}]"
     },
     {
       "type": "patchouli:text",
@@ -20,7 +20,7 @@
     },
     {
       "type": "bloodmagic:manual_recipe",
-      "input1": "bloodmagic:itemrouterfilterexact{Items: [{Slot: 0b, id: \"minecraft:leather\", Count: 1b, tag: {stackSize: 1}}], \"button:blackwhitelist\": 0}",
+      "input1": "bloodmagic:itemrouterfilterexact[minecraft:custom_data={Items:[{Slot:0,id:\"minecraft:leather\",count:1,components:{\"minecraft:custom_data\":{stackSize:1}}}],\"button:blackwhitelist\":0}]",
       "input2": "minecraft:air",
       "input9": "minecraft:air",
       "output": "bloodmagic:itemrouterfilterexact"

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/hellforged"
+    }
+  ],
+  "result": {
+    "id": "bloodmagic:ingot_hellforged",
+    "count": 9
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:array",
+  "addedinput": {
+    "item": "minecraft:lapis_lazuli"
+  },
+  "baseinput": {
+    "item": "minecraft:lapis_lazuli"
+  },
+  "output": {
+    "id": "minecraft:bedrock"
+  },
+  "texture": "bloodmagic:textures/models/alchemyarrays/moonarray.png"
+}

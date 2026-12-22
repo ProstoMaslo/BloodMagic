@@ -1,0 +1,21 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 0.5,
+  "input0": {
+    "tag": "c:cobblestones"
+  },
+  "input1": {
+    "item": "minecraft:charcoal"
+  },
+  "input2": {
+    "tag": "c:sands"
+  },
+  "input3": {
+    "tag": "c:stones"
+  },
+  "minimumDrain": 10.0,
+  "output": {
+    "id": "bloodmagic:shaped_charge",
+    "count": 8
+  }
+}

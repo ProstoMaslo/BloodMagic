@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:array",
+  "addedinput": {
+    "item": "bloodmagic:infusedslate"
+  },
+  "baseinput": {
+    "item": "bloodmagic:reagentmagnetism"
+  },
+  "output": {
+    "id": "bloodmagic:sigilofmagnetism"
+  },
+  "texture": "bloodmagic:textures/models/alchemyarrays/magnetismsigil.png"
+}

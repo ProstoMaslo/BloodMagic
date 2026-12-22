@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "bloodmagic:dungeon_raw"
+  },
+  "result": {
+    "id": "bloodmagic:dungeon_tile",
+    "count": 1
+  }
+}

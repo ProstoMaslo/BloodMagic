@@ -1,0 +1,23 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "tag": "c:gunpowders"
+    },
+    {
+      "tag": "c:dusts/redstone"
+    },
+    {
+      "item": "bloodmagic:weak_tau"
+    },
+    {
+      "tag": "c:dusts/coal"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:primitive_explosive_cell"
+  },
+  "syphon": 1000,
+  "ticks": 200,
+  "upgradeLevel": 3
+}

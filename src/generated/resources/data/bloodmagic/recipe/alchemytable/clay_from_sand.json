@@ -1,0 +1,21 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "tag": "c:sands"
+    },
+    {
+      "tag": "c:sands"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "output": {
+    "id": "minecraft:clay_ball",
+    "count": 2
+  },
+  "syphon": 50,
+  "ticks": 100,
+  "upgradeLevel": 2
+}

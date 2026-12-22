@@ -1,0 +1,15 @@
+{
+  "type": "bloodmagic:arc",
+  "consumeingredient": false,
+  "input": {
+    "tag": "bloodmagic:fragments/hellforged"
+  },
+  "inputsize": 1,
+  "mainoutputchance": 0.0,
+  "output": {
+    "id": "bloodmagic:demonitegravel"
+  },
+  "tool": {
+    "tag": "bloodmagic:arc/resonator"
+  }
+}

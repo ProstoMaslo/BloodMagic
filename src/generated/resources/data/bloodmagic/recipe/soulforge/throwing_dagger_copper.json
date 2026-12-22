@@ -1,0 +1,18 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 2.0,
+  "input0": {
+    "tag": "c:ingots/copper"
+  },
+  "input1": {
+    "tag": "c:ingots/copper"
+  },
+  "input2": {
+    "tag": "c:gems/amethyst"
+  },
+  "minimumDrain": 32.0,
+  "output": {
+    "id": "bloodmagic:amethystthrowingdagger",
+    "count": 16
+  }
+}

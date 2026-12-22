@@ -1,0 +1,23 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "item": "minecraft:lava_bucket"
+    },
+    {
+      "tag": "c:dusts/redstone"
+    },
+    {
+      "tag": "c:cobblestones"
+    },
+    {
+      "tag": "c:storage_blocks/coal"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:reagentlava"
+  },
+  "syphon": 1000,
+  "ticks": 200,
+  "upgradeLevel": 1
+}

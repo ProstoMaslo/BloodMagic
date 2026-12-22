@@ -1,0 +1,18 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "tag": "bloodmagic:fragments/iron"
+    },
+    {
+      "item": "bloodmagic:corrupted_dust"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:irongravel",
+    "count": 2
+  },
+  "syphon": 100,
+  "ticks": 50,
+  "upgradeLevel": 3
+}

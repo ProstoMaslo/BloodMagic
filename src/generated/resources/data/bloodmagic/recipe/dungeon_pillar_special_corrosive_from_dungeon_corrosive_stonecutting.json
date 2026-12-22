@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "bloodmagic:dungeon_corrosive"
+  },
+  "result": {
+    "id": "bloodmagic:dungeon_pillar_special_corrosive",
+    "count": 1
+  }
+}

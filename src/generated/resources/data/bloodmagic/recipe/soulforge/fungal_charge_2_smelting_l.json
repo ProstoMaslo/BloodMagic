@@ -1,0 +1,17 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 4.0,
+  "input0": {
+    "item": "bloodmagic:fungal_charge_2"
+  },
+  "input1": {
+    "item": "bloodmagic:smelting_anointment_l"
+  },
+  "minimumDrain": 300.0,
+  "output": {
+    "id": "bloodmagic:fungal_charge_2",
+    "components": {
+      "minecraft:custom_data": "{anointment_holder:{anointments:[{damage:1,key:\"bloodmagic:smelting\",level:1,max_damage:1}]}}"
+    }
+  }
+}

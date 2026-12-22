@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "a": {
+      "tag": "c:obsidians"
+    },
+    "b": {
+      "item": "bloodmagic:ritualstone"
+    },
+    "c": {
+      "type": "bloodmagic:bloodorb",
+      "orb_tier": 3
+    }
+  },
+  "pattern": [
+    "aba",
+    "bcb",
+    "aba"
+  ],
+  "result": {
+    "id": "bloodmagic:masterritualstone"
+  },
+  "show_notification": true
+}

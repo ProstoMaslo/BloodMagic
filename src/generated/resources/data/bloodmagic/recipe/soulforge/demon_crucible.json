@@ -1,0 +1,20 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 100.0,
+  "input0": {
+    "item": "minecraft:cauldron"
+  },
+  "input1": {
+    "tag": "c:stones"
+  },
+  "input2": {
+    "tag": "c:gems/lapis"
+  },
+  "input3": {
+    "tag": "c:gems/diamond"
+  },
+  "minimumDrain": 400.0,
+  "output": {
+    "id": "bloodmagic:demoncrucible"
+  }
+}

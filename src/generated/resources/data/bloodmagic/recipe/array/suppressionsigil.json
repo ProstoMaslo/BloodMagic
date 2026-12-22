@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:array",
+  "addedinput": {
+    "item": "bloodmagic:demonslate"
+  },
+  "baseinput": {
+    "item": "bloodmagic:reagentsuppression"
+  },
+  "output": {
+    "id": "bloodmagic:sigilofsuppression"
+  },
+  "texture": "bloodmagic:textures/models/alchemyarrays/suppressionsigil.png"
+}

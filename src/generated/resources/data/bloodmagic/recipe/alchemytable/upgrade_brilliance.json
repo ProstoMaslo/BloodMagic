@@ -1,0 +1,32 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "tag": "c:gems/diamond"
+    },
+    {
+      "item": "bloodmagic:reagentbinding"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:upgradetome",
+    "components": {
+      "minecraft:custom_data": "{livingStats:{maxPoints:6,upgrades:[{exp:5.0d,key:\"bloodmagic:diamond_protect\"}]}}"
+    }
+  },
+  "syphon": 2000,
+  "ticks": 150,
+  "upgradeLevel": 3
+}

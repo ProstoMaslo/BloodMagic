@@ -1,0 +1,20 @@
+{
+  "type": "bloodmagic:soulforge",
+  "drain": 20.0,
+  "input0": {
+    "item": "bloodmagic:soulgempetty"
+  },
+  "input1": {
+    "tag": "c:gems/diamond"
+  },
+  "input2": {
+    "tag": "c:storage_blocks/redstone"
+  },
+  "input3": {
+    "tag": "c:storage_blocks/lapis"
+  },
+  "minimumDrain": 60.0,
+  "output": {
+    "id": "bloodmagic:soulgemlesser"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "bloodmagic:alchemytable",
+  "input": [
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "bloodmagic:soulsnare"
+    },
+    {
+      "tag": "c:dusts/iron"
+    },
+    {
+      "tag": "c:ingots/gold"
+    }
+  ],
+  "output": {
+    "id": "bloodmagic:upgradetome",
+    "components": {
+      "minecraft:custom_data": "{livingStats: {maxPoints: 10, upgrades: [{exp: 1.0d, key: \"bloodmagic:curios_socket\"}]}}"
+    }
+  },
+  "syphon": 2000,
+  "ticks": 200,
+  "upgradeLevel": 3
+}

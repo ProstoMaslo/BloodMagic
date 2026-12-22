@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "bloodmagic:dungeon_brick1_steadfast"
+    }
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "bloodmagic:dungeon_brick1_slab_steadfast",
+    "count": 6
+  },
+  "show_notification": true
+}

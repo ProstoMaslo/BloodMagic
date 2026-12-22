@@ -22,7 +22,7 @@ public class BloodMagicTags
 
 	public static final TagKey<Item> CRYSTAL_DEMON = ItemTags.create(ResourceLocation.parse("bloodmagic:crystals/demon"));
 
-	public static final TagKey<Fluid> LIFE_ESSENCE = FluidTags.create(ResourceLocation.parse("forge:life"));
+	public static final TagKey<Fluid> LIFE_ESSENCE = FluidTags.create(ResourceLocation.parse("c:life"));
 
 	public static final TagKey<Item> MUSHROOM_STEM = ItemTags.create(ResourceLocation.parse("minecraft:mushroom_stem"));
 	public static final TagKey<Item> MUSHROOM_HYPHAE = ItemTags.create(ResourceLocation.parse("minecraft:mushroom_hyphae"));
@@ -39,7 +39,7 @@ public class BloodMagicTags
 	public static final TagKey<Block> BLOCK_SLAG = getForgeBlockStorageTag("slag");
 	public static final TagKey<Block> BLOCK_FLUIX = BlockTags.create(ResourceLocation.parse("appliedenergistics2:fluix_block"));
 	public static final TagKey<Block> BLOCK_SKY_STONE = BlockTags.create(ResourceLocation.parse("appliedenergistics2:sky_stone_block"));
-	public static final TagKey<Item> STORAGE_BLOCKS_HELLFORGED = ItemTags.create(ResourceLocation.parse("forge:storage_blocks/hellforged"));
+	public static final TagKey<Item> STORAGE_BLOCKS_HELLFORGED = ItemTags.create(ResourceLocation.parse("c:storage_blocks/hellforged"));
 
 	public static final TagKey<Block> TELEPOSE_BLOCK_BLACKLIST = BlockTags.create(BloodMagic.rl("telepose_blacklist"));
 	public static final TagKey<EntityType<?>> TELEPOSE_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, BloodMagic.rl("telepose_blacklist"));
@@ -127,16 +127,16 @@ public class BloodMagicTags
 	public static final TagKey<Item> GRAVEL_NETHERITE_SCRAP = getGravelTag("netherite_scrap");
 
 	// Vanilla
-	public static final TagKey<Item> SWORDS = ItemTags.create(ResourceLocation.parse("forge:swords"));
-	public static final TagKey<Item> AXES = ItemTags.create(ResourceLocation.parse("forge:axes"));
-	public static final TagKey<Item> SHOVELS = ItemTags.create(ResourceLocation.parse("forge:shovels"));
-	public static final TagKey<Item> PICKAXES = ItemTags.create(ResourceLocation.parse("forge:pickaxes"));
-	public static final TagKey<Item> HOES = ItemTags.create(ResourceLocation.parse("forge:hoes"));
-    public static final TagKey<Item> SCYTHES = ItemTags.create(ResourceLocation.parse("forge:tool/scythes"));
+	public static final TagKey<Item> SWORDS = ItemTags.create(ResourceLocation.parse("minecraft:swords"));
+	public static final TagKey<Item> AXES = ItemTags.create(ResourceLocation.parse("minecraft:axes"));
+	public static final TagKey<Item> SHOVELS = ItemTags.create(ResourceLocation.parse("minecraft:shovels"));
+	public static final TagKey<Item> PICKAXES = ItemTags.create(ResourceLocation.parse("minecraft:pickaxes"));
+	public static final TagKey<Item> HOES = ItemTags.create(ResourceLocation.parse("minecraft:hoes"));
+    public static final TagKey<Item> SCYTHES = ItemTags.create(ResourceLocation.parse("c:tool/scythes"));
 
 	// Modded (for meteor rituals)
 	public static final TagKey<Item> ADVANCED_ALLOY = getForgeAlloyTag("advanced");
-	public static final TagKey<Item> DRAGON_BONE = ItemTags.create(ResourceLocation.parse("forge:bones"));
+	public static final TagKey<Item> DRAGON_BONE = ItemTags.create(ResourceLocation.parse("c:bones"));
     public static final TagKey<Item> CHARGES = ItemTags.create(BloodMagic.rl("charges"));
 
     public static class Blocks
@@ -163,42 +163,42 @@ public class BloodMagicTags
 
 	public static TagKey<Item> getForgeOreTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:ores/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:ores/" + name));
 	}
 
 	public static TagKey<Block> getForgeBlockOreTag(String name)
 	{
-		return BlockTags.create(ResourceLocation.parse("forge:ores/" + name));
+		return BlockTags.create(ResourceLocation.parse("c:ores/" + name));
 	}
 
 	public static TagKey<Block> getForgeBlockStorageTag(String name)
 	{
-		return BlockTags.create(ResourceLocation.parse("forge:storage_blocks/" + name));
+		return BlockTags.create(ResourceLocation.parse("c:storage_blocks/" + name));
 	}
 
 	public static TagKey<Item> getForgeGemTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:gems/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:gems/" + name));
 	}
 
 	public static TagKey<Item> getForgeAlloyTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:alloys/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:alloys/" + name));
 	}
 
 	public static TagKey<Item> getForgeBoneTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:bones/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:bones/" + name));
 	}
 
 	public static TagKey<Item> getForgeIngotTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:ingots/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:ingots/" + name));
 	}
 
 	public static TagKey<Item> getForgeRawTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:raw_materials/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:raw_materials/" + name));
 	}
 
 	public static TagKey<Item> getBMDustTag(String name)
@@ -213,7 +213,7 @@ public class BloodMagicTags
 
 	public static TagKey<Item> getForgeDustTag(String name)
 	{
-		return ItemTags.create(ResourceLocation.parse("forge:dusts/" + name));
+		return ItemTags.create(ResourceLocation.parse("c:dusts/" + name));
 	}
 
 	public static TagKey<Item> getFragmentTag(String name)

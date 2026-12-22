@@ -1,0 +1,13 @@
+{
+  "type": "bloodmagic:array",
+  "addedinput": {
+    "tag": "c:ingots/iron"
+  },
+  "baseinput": {
+    "item": "minecraft:cobblestone"
+  },
+  "output": {
+    "id": "minecraft:bedrock"
+  },
+  "texture": "bloodmagic:textures/models/alchemyarrays/spikearray.png"
+}

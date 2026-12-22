@@ -60,3 +60,31 @@ jobs:
       # A server that dies while loading ends with exit code 0.
       - name: All tests passed
         run: grep -E 'All [0-9]+ required tests passed' run/gametest/logs/latest.log
+
+  # The client on a virtual screen: does it start, does everything draw, do the menus open.
+  client-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Screen
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libopenal1 | tail -1
+      - name: Client test
+        run: |
+          mkdir -p run/clienttest
+          printf 'onboardAccessibility:false\nrenderDistance:4\nsimulationDistance:5\npauseOnLostFocus:false\ntutorialStep:none\n' > run/clienttest/options.txt
+          LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null timeout 900 xvfb-run -a -s '-screen 0 1280x720x24 +extension GLX' ./gradlew runClientTest --no-daemon --console=plain > client.out 2>&1 || true
+      - name: Client log
+        if: always()
+        run: |
+          grep -vE '/(DEBUG|TRACE)\]' run/clienttest/logs/latest.log | cut -c1-1500 | head -n 2500 || tail -n 100 client.out
+          head -c 30000 run/clienttest/crash-reports/* || true
+      - name: Client passed
+        run: grep 'CLIENT TEST PASSED' run/clienttest/logs/latest.log

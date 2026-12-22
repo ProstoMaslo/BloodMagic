@@ -62,6 +62,14 @@ neoForge {
             sourceSet = sourceSets.gametest
             loadedMods = [neoForge.mods.bloodmagic_tests]
         }
+        // Starts a client with the full jar, enters a world, looks at every block, item, entity and screen, and quits.
+        clientTest {
+            client()
+            gameDirectory = file('run/clienttest')
+            sourceSet = sourceSets.gametest
+            loadedMods = [neoForge.mods.bloodmagic_tests]
+            systemProperty 'bloodmagic.clientTest', 'true'
+        }
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'bloodmagic_tests'
             logLevel = org.slf4j.event.Level.INFO
@@ -163,4 +171,10 @@ def serverModForTests = tasks.register('serverModForTests', Copy) {
     into 'run/gametest/mods'
     rename { 'bloodmagic-server.jar' }
 }
+def fullModForTests = tasks.register('fullModForTests', Copy) {
+    from jar
+    into 'run/clienttest/mods'
+    rename { 'bloodmagic.jar' }
+}
+tasks.matching { it.name == 'runClientTest' }.configureEach { dependsOn fullModForTests }
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn serverModForTests }

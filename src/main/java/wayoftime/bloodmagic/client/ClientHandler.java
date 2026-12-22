@@ -1,7 +1,6 @@
 package wayoftime.bloodmagic.client;
 
 
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -35,7 +34,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -59,8 +57,6 @@ import wayoftime.bloodmagic.will.DemonWillHolder;
 import java.util.HashMap;
 import java.util.List;
 
-@EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
-//@OnlyIn(Dist.CLIENT)
 public class ClientHandler
 {
 	public static final boolean SUPPRESS_ASSET_ERRORS = true;

@@ -62,7 +62,7 @@ public class RitualManager
 						}
 					} catch (Exception e)
 					{
-						e.printStackTrace();
+						BMLog.DEFAULT.error("Could not create a ritual", e);
 					}
 				}
 			});
@@ -76,7 +76,7 @@ public class RitualManager
 					{
 
 //						Class<?> clazz = Class.forName(a.getClassType().getClassName());
-						Class<?> clazz = Class.forName(a.annotationType().getClassName());
+						Class<?> clazz = Class.forName(a.clazz().getClassName());
 						RitualRegister.Imperfect ritualRegister = clazz.getAnnotation(RitualRegister.Imperfect.class);
 						String id = ritualRegister.value();
 						if (ImperfectRitual.class.isAssignableFrom(clazz))
@@ -91,7 +91,7 @@ public class RitualManager
 						}
 					} catch (Exception e)
 					{
-						e.printStackTrace();
+						BMLog.DEFAULT.error("Could not create an imperfect ritual", e);
 					}
 				}
 			});

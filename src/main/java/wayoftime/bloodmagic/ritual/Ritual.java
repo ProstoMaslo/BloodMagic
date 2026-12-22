@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.ritual;
 
+import com.google.common.collect.ImmutableList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -11,7 +12,6 @@ import org.apache.commons.lang3.builder.ToStringBuilder;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.will.DemonWillHolder;
-
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
@@ -32,6 +32,7 @@ public abstract class Ritual
 	private final int activationCost;
 	private final RitualRenderer renderer;
 	private final String unlocalizedName;
+	private List<RitualComponent> components;
 
 	public Ritual(String name, int crystalLevel, int activationCost, RitualRenderer renderer, String unlocalizedName)
 	{
@@ -291,6 +292,18 @@ public abstract class Ritual
 	}
 
 	public abstract void gatherComponents(Consumer<RitualComponent> components);
+
+	/** The runes of this ritual. A running ritual is checked against them each time it works, so they are kept. */
+	public final List<RitualComponent> getComponents()
+	{
+		if (components == null)
+		{
+			ImmutableList.Builder<RitualComponent> builder = ImmutableList.builder();
+			gatherComponents(builder::add);
+			components = builder.build();
+		}
+		return components;
+	}
 
 	protected final void addRune(Consumer<RitualComponent> components, int offset1, int y, int offset2, EnumRuneType rune)
 	{

@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
+import net.minecraft.world.phys.Vec3;
+import wayoftime.bloodmagic.util.Utils;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.world.item.Item;
 
 import net.minecraft.ChatFormatting;
@@ -37,7 +39,6 @@ import wayoftime.bloodmagic.util.helper.NetworkHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 import wayoftime.bloodmagic.util.helper.TextHelper;
 import wayoftime.bloodmagic.ConfigManager;
-
 import java.util.List;
 
 public class ItemSigilTeleposition extends ItemSigilBase
@@ -68,14 +69,14 @@ public class ItemSigilTeleposition extends ItemSigilBase
 		Level storedWorld = getStoredWorld(stack, world);
 		if (storedWorld != null && storedWorld instanceof ServerLevel)
 		{
-			ResourceKey<Level> key = getStoredKey(stack);
 			BlockPos telePos = getStoredPos(stack);
 			BlockEntity tile = storedWorld.getBlockEntity(telePos);
 			if (tile instanceof TileTeleposer)
 			{
 				if (!player.isCreative() && !NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
 					return InteractionResultHolder.fail(stack);
-				((TileTeleposer) tile).teleportPlayerToLocation((ServerLevel) storedWorld, player, key, telePos.getX() + 0.5, telePos.getY() + 1, telePos.getZ() + 0.5);
+				if (!Utils.teleport(player, (ServerLevel) storedWorld, Vec3.upFromBottomCenterOf(telePos, 1)))
+					return InteractionResultHolder.fail(stack);
 
 				storedWorld.playSound(null, telePos.getX(), telePos.getY(), telePos.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);
 				world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);

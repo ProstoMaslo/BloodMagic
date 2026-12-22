@@ -78,7 +78,8 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 			active = true;
 			ItemStack crystalStack = ItemActivationCrystal.CrystalType.getStack(getCurrentRitual().getCrystalLevel());
 			BindableHelper.applyBinding(crystalStack, new Binding(owner, PlayerHelper.getUsernameFromUUID(owner)));
-			activateRitual(crystalStack, null, getCurrentRitual());
+			if (!activateRitual(crystalStack, null, getCurrentRitual()))
+				active = false;
 			redstoned = false;
 		}
 
@@ -118,6 +119,8 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		direction = Direction.values()[tag.getInt(Constants.NBT.DIRECTION)];
 		redstoned = tag.getBoolean(Constants.NBT.IS_REDSTONED);
 
+		// Every sync runs through here again on the client.
+		currentActiveWillConfig = new ArrayList<>();
 		for (EnumDemonWillType type : EnumDemonWillType.values())
 		{
 			if (tag.getBoolean("EnumWill" + type))
@@ -163,6 +166,9 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 	public boolean activateRitual(ItemStack activationCrystal, @Nullable Player activator, Ritual ritual)
 	{
 		if (PlayerHelper.isFakePlayer(activator))
+			return false;
+		// The ritual would run on the blood and with the rights of whoever the crystal is bound to.
+		if (activator != null && !BindableHelper.checkUse(activator, activationCrystal))
 			return false;
 
 		Binding binding = ((IBindable) activationCrystal.getItem()).getBinding(activationCrystal);
@@ -382,7 +388,8 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 	@Override
 	public void setActiveWillConfig(Player player, List<EnumDemonWillType> typeList)
 	{
-		this.currentActiveWillConfig = typeList;
+		this.currentActiveWillConfig = new ArrayList<>(typeList);
+		setChanged();
 	}
 
 	@Override

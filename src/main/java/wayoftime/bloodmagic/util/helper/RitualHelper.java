@@ -6,7 +6,6 @@ import java.util.Map;
 
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.google.common.collect.Lists;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -75,8 +74,7 @@ public class RitualHelper
 			return false;
 		}
 
-		List<RitualComponent> components = Lists.newArrayList();
-		ritual.gatherComponents(components::add);
+		List<RitualComponent> components = ritual.getComponents();
 
 		for (RitualComponent component : components)
 		{
@@ -118,8 +116,7 @@ public class RitualHelper
 	public static boolean createRitual(Level world, BlockPos pos, Direction direction, Ritual ritual, boolean safe)
 	{
 
-		List<RitualComponent> components = Lists.newArrayList();
-		ritual.gatherComponents(components::add);
+		List<RitualComponent> components = ritual.getComponents();
 
 		if (abortConstruction(world, pos, direction, safe, components))
 			return false;
@@ -161,8 +158,7 @@ public class RitualHelper
 		Level world = tile.getLevel();
 		BlockPos pos = tile.getBlockPos();
 
-		List<RitualComponent> components = Lists.newArrayList();
-		ritual.gatherComponents(components::add);
+		List<RitualComponent> components = ritual.getComponents();
 
 		if (abortConstruction(world, pos, direction, safe, components))
 			return false;
@@ -195,8 +191,7 @@ public class RitualHelper
 				for (int i = 0; i < 4; i++)
 				{
 					Direction direction = Direction.from2DDataValue(i);
-					List<RitualComponent> components = Lists.newArrayList();
-					ritual.gatherComponents(components::add);
+					List<RitualComponent> components = ritual.getComponents();
 					int currentCount = 0;
 
 					for (RitualComponent component : components)
@@ -228,8 +223,7 @@ public class RitualHelper
 	public static Tuple<Integer, Map<EnumRuneType, Integer>> countRunes(Ritual ritual)
 	{
 		Map<EnumRuneType, Integer> runeMap = new EnumMap<>(EnumRuneType.class);
-		List<RitualComponent> components = Lists.newArrayList();
-		ritual.gatherComponents(components::add);
+		List<RitualComponent> components = ritual.getComponents();
 		int totalRunes = components.size();
 		for (RitualComponent component : components)
 		{

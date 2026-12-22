@@ -1,7 +1,10 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import wayoftime.bloodmagic.util.Constants;
 import javax.annotation.Nonnull;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +17,12 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeAlchemyArray extends BloodMagicRecipe
 {
-	private final ResourceLocation id;
+	public static final MapCodec<RecipeAlchemyArray> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			ResourceLocation.CODEC.optionalFieldOf(Constants.JSON.TEXTURE).forGetter(r -> Optional.ofNullable(r.texture)),
+			Ingredient.CODEC.fieldOf(Constants.JSON.BASEINPUT).forGetter(RecipeAlchemyArray::getBaseInput),
+			Ingredient.CODEC.fieldOf(Constants.JSON.ADDEDINPUT).forGetter(RecipeAlchemyArray::getAddedInput),
+			RecipeCodecs.OPTIONAL_OUTPUT.forGetter(RecipeAlchemyArray::getOutput)).apply(i, (texture, base, added, output) -> new RecipeAlchemyArray(texture.orElse(null), base, added, output)));
+
 	private final ResourceLocation texture;
 	@Nonnull
 	private final Ingredient baseInput;
@@ -23,20 +31,12 @@ public class RecipeAlchemyArray extends BloodMagicRecipe
 	@Nonnull
 	private final ItemStack output;
 
-	public RecipeAlchemyArray(ResourceLocation id, ResourceLocation texture, @Nonnull Ingredient baseIngredient, @Nonnull Ingredient addedIngredient, @Nonnull ItemStack result)
+	public RecipeAlchemyArray(ResourceLocation texture, @Nonnull Ingredient baseIngredient, @Nonnull Ingredient addedIngredient, @Nonnull ItemStack result)
 	{
-		super(id);
-		this.id = id;
 		this.texture = texture;
 		this.baseInput = baseIngredient;
 		this.addedInput = addedIngredient;
 		this.output = result;
-	}
-
-	@Nonnull
-	public final ResourceLocation getId()
-	{
-		return id;
 	}
 
 	@Nonnull
@@ -70,23 +70,6 @@ public class RecipeAlchemyArray extends BloodMagicRecipe
 	public final ItemStack getOutput()
 	{
 		return output;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		if (texture != null)
-		{
-			buffer.writeBoolean(true);
-			buffer.writeResourceLocation(texture);
-		} else
-		{
-			buffer.writeBoolean(false);
-		}
-
-		baseInput.toNetwork(buffer);
-		addedInput.toNetwork(buffer);
-		buffer.writeItem(output);
 	}
 
 	@Override

@@ -1,12 +1,9 @@
 package wayoftime.bloodmagic.recipe;
 
+import net.minecraft.core.HolderLookup;
 
-import com.google.gson.JsonObject;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+
 import net.minecraft.util.GsonHelper;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
@@ -38,7 +35,7 @@ public class RecipeAnointmentApply implements SmithingRecipe {
     }
 
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(SmithingRecipeInput container, Level level) {
         // 0 Template, 1 Base, 2 Extra
         ItemStack anointmentStack = container.getItem(0);
         ItemStack toolStack = container.getItem(1);
@@ -50,7 +47,7 @@ public class RecipeAnointmentApply implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess registries) {
+    public ItemStack assemble(SmithingRecipeInput container, HolderLookup.Provider registries) {
         // 0 Template, 1 Base, 2 Extra
         ItemAnointmentProvider anointmentStack = (ItemAnointmentProvider) container.getItem(0).getItem();
         ItemStack weaponStack = container.getItem(1).copy();
@@ -71,31 +68,12 @@ public class RecipeAnointmentApply implements SmithingRecipe {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registries) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return ItemStack.EMPTY;
-    }
-
-    @Override
-    public ResourceLocation getId() {
-        return BloodMagic.rl("anointment_apply");
     }
 
     @Override
     public RecipeSerializer<?> getSerializer() {
         return BloodMagicRecipeSerializers.ANOINTMENT_APPLY.getRecipeSerializer();
-    }
-
-    public static class Serializer implements RecipeSerializer<RecipeAnointmentApply> {
-        public RecipeAnointmentApply fromJson(ResourceLocation p_266953_, JsonObject p_266720_) {
-            return new RecipeAnointmentApply();
-        }
-
-        public RecipeAnointmentApply fromNetwork(ResourceLocation p_267117_, FriendlyByteBuf p_267316_) {
-            return new RecipeAnointmentApply();
-        }
-
-        @Override
-        public void toNetwork(FriendlyByteBuf p_44101_, RecipeAnointmentApply p_44102_) {
-        }
     }
 }

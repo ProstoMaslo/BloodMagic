@@ -32,9 +32,8 @@ public abstract class RecipePotionFlaskBase extends BloodMagicRecipe
 
 	public static final int MAX_INPUTS = 5;
 
-	public RecipePotionFlaskBase(ResourceLocation id, List<Ingredient> input, int syphon, int ticks, int minimumTier)
+	public RecipePotionFlaskBase(List<Ingredient> input, int syphon, int ticks, int minimumTier)
 	{
-		super(id);
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		Preconditions.checkArgument(syphon >= 0, "syphon cannot be negative.");
 		Preconditions.checkArgument(ticks >= 0, "ticks cannot be negative.");
@@ -85,19 +84,6 @@ public abstract class RecipePotionFlaskBase extends BloodMagicRecipe
 	public final int getMinimumTier()
 	{
 		return minimumTier;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		buffer.writeInt(input.size());
-		for (int i = 0; i < input.size(); i++)
-		{
-			input.get(i).toNetwork(buffer);
-		}
-		buffer.writeInt(syphon);
-		buffer.writeInt(ticks);
-		buffer.writeInt(minimumTier);
 	}
 
 //	@Override

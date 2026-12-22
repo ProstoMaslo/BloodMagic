@@ -1,10 +1,16 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
+import com.mojang.serialization.Codec;
+import wayoftime.bloodmagic.recipe.RecipeCodecs;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.apache.commons.lang3.tuple.Pair;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -19,12 +25,23 @@ import wayoftime.bloodmagic.recipe.EffectHolder;
 
 public class RecipePotionTransform extends RecipePotionFlaskBase
 {
-	public List<Pair<MobEffect, Integer>> outputEffectList;
-	public List<MobEffect> inputEffectList;
+	private static final Codec<Pair<Holder<MobEffect>, Integer>> OUTPUT_EFFECT = RecordCodecBuilder.create(i -> i.group(
+			BuiltInRegistries.MOB_EFFECT.holderByNameCodec().fieldOf(Constants.JSON.EFFECT).forGetter(Pair::getLeft),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.DURATION).forGetter(Pair::getRight)).apply(i, Pair::of));
+	public static final MapCodec<RecipePotionTransform> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(RecipePotionFlaskBase::getInput),
+			OUTPUT_EFFECT.listOf().fieldOf(Constants.JSON.OUTPUT_EFFECT).forGetter(r -> r.outputEffectList),
+			BuiltInRegistries.MOB_EFFECT.holderByNameCodec().listOf().fieldOf(Constants.JSON.INPUT_EFFECT).forGetter(r -> r.inputEffectList),
+			RecipeCodecs.SYPHON.forGetter(RecipePotionFlaskBase::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipePotionFlaskBase::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipePotionFlaskBase::getMinimumTier)).apply(i, RecipePotionTransform::new));
 
-	public RecipePotionTransform(ResourceLocation id, List<Ingredient> input, List<Pair<MobEffect, Integer>> outputEffectList, List<MobEffect> inputEffectList, int syphon, int ticks, int minimumTier)
+	public List<Pair<Holder<MobEffect>, Integer>> outputEffectList;
+	public List<Holder<MobEffect>> inputEffectList;
+
+	public RecipePotionTransform(List<Ingredient> input, List<Pair<Holder<MobEffect>, Integer>> outputEffectList, List<Holder<MobEffect>> inputEffectList, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, syphon, ticks, minimumTier);
+		super(input, syphon, ticks, minimumTier);
 		this.outputEffectList = outputEffectList;
 		this.inputEffectList = inputEffectList;
 	}
@@ -56,16 +73,16 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 			return false;
 		}
 
-		List<MobEffect> recipeInput = new ArrayList<>(inputEffectList);
+		List<Holder<MobEffect>> recipeInput = new ArrayList<>(inputEffectList);
 
 		for (int i = 0; i < flaskEffectList.size(); i++)
 		{
-			MobEffect flaskEffect = flaskEffectList.get(i).getPotion();
+			Holder<MobEffect> flaskEffect = flaskEffectList.get(i).getPotion();
 
 			boolean matched = false;
 			for (int j = 0; j < recipeInput.size(); j++)
 			{
-				MobEffect ingredient = recipeInput.get(j);
+				Holder<MobEffect> ingredient = recipeInput.get(j);
 				if (ingredient.equals(flaskEffect))
 				{
 					recipeInput.remove(j);
@@ -86,16 +103,16 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 	protected int getDuplicateEffects(List<EffectHolder> flaskEffectList)
 	{
 		int duplicateCount = 0;
-		List<Pair<MobEffect, Integer>> recipeOutput = new ArrayList<>(outputEffectList);
+		List<Pair<Holder<MobEffect>, Integer>> recipeOutput = new ArrayList<>(outputEffectList);
 
 		for (int i = 0; i < flaskEffectList.size(); i++)
 		{
-			MobEffect flaskEffect = flaskEffectList.get(i).getPotion();
+			Holder<MobEffect> flaskEffect = flaskEffectList.get(i).getPotion();
 			int flaskBaseDuration = flaskEffectList.get(i).getBaseDuration();
 
 			for (int j = 0; j < recipeOutput.size(); j++)
 			{
-				Pair<MobEffect, Integer> output = recipeOutput.get(j);
+				Pair<Holder<MobEffect>, Integer> output = recipeOutput.get(j);
 				if (output.getKey().equals(flaskEffect) && output.getValue() <= flaskBaseDuration)
 				{
 					recipeOutput.remove(j);
@@ -106,24 +123,6 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 		}
 
 		return duplicateCount;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		super.write(buffer);
-		buffer.writeInt(outputEffectList.size());
-		for (Pair<MobEffect, Integer> effectHolder : outputEffectList)
-		{
-			buffer.writeInt(MobEffect.getId(effectHolder.getKey()));
-			buffer.writeInt(effectHolder.getValue());
-		}
-
-		buffer.writeInt(inputEffectList.size());
-		for (MobEffect effect : inputEffectList)
-		{
-			buffer.writeInt(MobEffect.getId(effect));
-		}
 	}
 
 	@Override
@@ -140,7 +139,7 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 		List<EffectHolder> flaskEffectCopyList = new ArrayList<>(flaskEffectList);
 		for (int i = 0; i < inputEffectList.size(); i++)
 		{
-			MobEffect inputEffect = inputEffectList.get(i);
+			Holder<MobEffect> inputEffect = inputEffectList.get(i);
 //			int outputBaseDuration = outputEffectList.get(i).getValue();
 
 			for (int j = 0; j < flaskEffectCopyList.size(); j++)
@@ -167,7 +166,7 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 
 		outputLoop: for (int i = 0; i < outputEffectList.size(); i++)
 		{
-			MobEffect outputEffect = outputEffectList.get(i).getKey();
+			Holder<MobEffect> outputEffect = outputEffectList.get(i).getKey();
 			int outputBaseDuration = outputEffectList.get(i).getValue();
 
 			for (int j = 0; j < flaskEffectCopyList.size(); j++)
@@ -221,7 +220,7 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 	public List<EffectHolder> getExampleEffectList()
 	{
 		List<EffectHolder> holderList = new ArrayList<>();
-		for (MobEffect inputEffect : inputEffectList)
+		for (Holder<MobEffect> inputEffect : inputEffectList)
 		{
 			holderList.add(new EffectHolder(inputEffect, 3600, 0, 1, 1));
 		}

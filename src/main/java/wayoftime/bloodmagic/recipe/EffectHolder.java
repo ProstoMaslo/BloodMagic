@@ -1,18 +1,24 @@
 package wayoftime.bloodmagic.recipe;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+
+import net.minecraft.nbt.Tag;
+import net.minecraft.core.Holder;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class EffectHolder
 {
-	private final MobEffect potion;
+	private final Holder<MobEffect> potion;
 	private int baseDuration;
 	private int amplifier;
 	private double ampDurationMod;
 	private double lengthDurationMod;
 
-	public EffectHolder(MobEffect potion, int baseDuration, int amplifier, double ampDurationMod, double lengthDurationMod)
+	public EffectHolder(Holder<MobEffect> potion, int baseDuration, int amplifier, double ampDurationMod, double lengthDurationMod)
 	{
 		this.potion = potion;
 		this.baseDuration = baseDuration;
@@ -31,7 +37,7 @@ public class EffectHolder
 		return new MobEffectInstance(potion, (int) (baseDuration * ampDurationMod * lengthDurationMod * durationModifier), amplifier, ambientIn, showParticlesIn);
 	}
 
-	public MobEffect getPotion()
+	public Holder<MobEffect> getPotion()
 	{
 		return potion;
 	}
@@ -78,7 +84,7 @@ public class EffectHolder
 
 	public CompoundTag write(CompoundTag nbt)
 	{
-		nbt.putInt("Id", MobEffect.getId(this.getPotion()));
+		nbt.putString("Id", this.getPotion().getRegisteredName());
 		this.writeInternal(nbt);
 		return nbt;
 	}
@@ -93,12 +99,11 @@ public class EffectHolder
 
 	public static EffectHolder read(CompoundTag nbt)
 	{
-		int i = nbt.getInt("Id");
-		MobEffect effect = MobEffect.byId(i);
+		Holder<MobEffect> effect = readEffect(nbt);
 		return effect == null ? null : readInternal(effect, nbt);
 	}
 
-	private static EffectHolder readInternal(MobEffect effect, CompoundTag nbt)
+	private static EffectHolder readInternal(Holder<MobEffect> effect, CompoundTag nbt)
 	{
 		int amplifier = nbt.getByte("Amplifier");
 		int baseDuration = nbt.getInt("Duration");
@@ -116,4 +121,16 @@ public class EffectHolder
 //		buffer.writeDouble(getAmpDurationMod());
 //		buffer.writeDouble(getLengthDurationMod());
 //	}
+
+	/** Older worlds saved the numeric id. It is only reliable for the vanilla effects, which came first and counted from one. */
+	private static Holder<MobEffect> readEffect(CompoundTag nbt)
+	{
+		if (nbt.contains("Id", Tag.TAG_STRING))
+		{
+			ResourceLocation id = ResourceLocation.tryParse(nbt.getString("Id"));
+			return id == null ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id).orElse(null);
+		}
+		int id = nbt.getInt("Id");
+		return id < 1 || id > 33 ? null : BuiltInRegistries.MOB_EFFECT.getHolder(id - 1).orElse(null);
+	}
 }

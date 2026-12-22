@@ -1,19 +1,20 @@
 package wayoftime.bloodmagic.common.meteor;
 
+import net.minecraft.util.ExtraCodecs;
+import com.mojang.serialization.DataResult;
+
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-
 import javax.annotation.Nonnull;
 
 import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.tuple.Pair;
-
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -33,6 +34,16 @@ import wayoftime.bloodmagic.util.Constants;
 
 public class MeteorLayer
 {
+	public static final Codec<MeteorLayer> CODEC = ExtraCodecs.JSON.comapFlatMap(json -> {
+		try
+		{
+			return DataResult.success(deserialize(GsonHelper.convertToJsonObject(json, "layer")));
+		} catch (RuntimeException e)
+		{
+			return DataResult.error(() -> "Bad meteor layer: " + e.getMessage());
+		}
+	}, MeteorLayer::serialize);
+
 	public int layerRadius;
 	public int additionalTotalWeight;
 	public int minWeight = 0;
@@ -309,69 +320,6 @@ public class MeteorLayer
 			}
 
 			layer.addShellBlock(shellBlock);
-		}
-
-		layer.setMinWeight(minWeight);
-
-		return layer;
-	}
-
-	public void write(FriendlyByteBuf buffer)
-	{
-		buffer.writeInt(layerRadius);
-		buffer.writeInt(additionalTotalWeight);
-		buffer.writeInt(minWeight);
-		buffer.writeInt(weightList.size());
-		for (int i = 0; i < weightList.size(); i++)
-		{
-//			input.get(i).write(buffer);
-//			ITag<Block> tag = weightList.get(i).getKey();
-//
-//			ResourceLocation rl = TagCollectionManager.getManager().getBlockTags().getDirectIdFromTag(tag);
-//			buffer.writeString(rl == null ? "" : rl.toString());
-			buffer.writeUtf(weightList.get(i).getKey().getEntry());
-			buffer.writeInt(weightList.get(i).getValue());
-//			tag = Tags.Blocks.BARRELS;
-//			BlockTags.getCollection().get(ResourceLocation.parse(name));
-//			ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(resourcelocation);
-		}
-
-		buffer.writeUtf(fillBlock.getEntry());
-		if (shellBlock == null)
-		{
-			buffer.writeUtf("");
-		} else
-		{
-			buffer.writeUtf(shellBlock.getEntry());
-		}
-	}
-
-	public static MeteorLayer read(@Nonnull FriendlyByteBuf buffer)
-	{
-		int layerRadius = buffer.readInt();
-		int maxWeight = buffer.readInt();
-		int minWeight = buffer.readInt();
-		int listSize = buffer.readInt();
-		List<Pair<RandomBlockContainer, Integer>> weightList = new ArrayList<>();
-		for (int i = 0; i < listSize; i++)
-		{
-			String entry = buffer.readUtf();
-			int weight = buffer.readInt();
-			if (!entry.isEmpty())
-			{
-				RandomBlockContainer container = RandomBlockContainer.parseEntry(entry);
-
-				weightList.add(Pair.of(container, weight));
-			}
-		}
-
-		RandomBlockContainer fillBlock = RandomBlockContainer.parseEntry(buffer.readUtf());
-
-		MeteorLayer layer = new MeteorLayer(layerRadius, maxWeight, weightList, fillBlock);
-		String shellEntry = buffer.readUtf();
-		if (!shellEntry.isEmpty())
-		{
-			layer.addShellBlock(RandomBlockContainer.parseEntry(shellEntry));
 		}
 
 		layer.setMinWeight(minWeight);

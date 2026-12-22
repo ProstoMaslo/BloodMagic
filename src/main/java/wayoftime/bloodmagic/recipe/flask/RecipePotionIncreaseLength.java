@@ -1,8 +1,13 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.Constants;
+import com.mojang.serialization.Codec;
+import wayoftime.bloodmagic.recipe.RecipeCodecs;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -17,12 +22,20 @@ import wayoftime.bloodmagic.recipe.EffectHolder;
 
 public class RecipePotionIncreaseLength extends RecipePotionFlaskBase
 {
-	public MobEffect outputEffect;
+	public static final MapCodec<RecipePotionIncreaseLength> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(RecipePotionFlaskBase::getInput),
+			RecipeCodecs.EFFECT.forGetter(r -> r.outputEffect),
+			Codec.DOUBLE.fieldOf(Constants.JSON.LENGTH_DUR_MOD).forGetter(r -> r.lengthDurationMod),
+			RecipeCodecs.SYPHON.forGetter(RecipePotionFlaskBase::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipePotionFlaskBase::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipePotionFlaskBase::getMinimumTier)).apply(i, RecipePotionIncreaseLength::new));
+
+	public Holder<MobEffect> outputEffect;
 	public double lengthDurationMod;
 
-	public RecipePotionIncreaseLength(ResourceLocation id, List<Ingredient> input, MobEffect outputEffect, double lengthDurationMod, int syphon, int ticks, int minimumTier)
+	public RecipePotionIncreaseLength(List<Ingredient> input, Holder<MobEffect> outputEffect, double lengthDurationMod, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, syphon, ticks, minimumTier);
+		super(input, syphon, ticks, minimumTier);
 		this.outputEffect = outputEffect;
 		this.lengthDurationMod = lengthDurationMod;
 	}
@@ -51,14 +64,6 @@ public class RecipePotionIncreaseLength extends RecipePotionFlaskBase
 		}
 
 		return false;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		super.write(buffer);
-		buffer.writeInt(MobEffect.getId(outputEffect));
-		buffer.writeDouble(lengthDurationMod);
 	}
 
 	@Override

@@ -1,10 +1,11 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import wayoftime.bloodmagic.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.annotation.Nonnull;
-
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -16,11 +17,19 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeFilterMergeAlchemyTable extends RecipeAlchemyTable
 {
+	public static final MapCodec<RecipeFilterMergeAlchemyTable> FILTER_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			Ingredient.CODEC_NONEMPTY.fieldOf(Constants.JSON.FILTER).forGetter(r -> r.filterIngredient),
+			RecipeCodecs.inputs(MAX_INPUTS - 1).forGetter(r -> r.input),
+			RecipeCodecs.OUTPUT.forGetter(r -> r.getOutput()),
+			RecipeCodecs.SYPHON.forGetter(RecipeAlchemyTable::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipeAlchemyTable::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipeAlchemyTable::getMinimumTier)).apply(i, RecipeFilterMergeAlchemyTable::new));
+
 	final Ingredient filterIngredient;
 
-	public RecipeFilterMergeAlchemyTable(ResourceLocation id, Ingredient filterIngredient, List<Ingredient> input, ItemStack output, int syphon, int ticks, int minimumTier)
+	public RecipeFilterMergeAlchemyTable(Ingredient filterIngredient, List<Ingredient> input, ItemStack output, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, output, syphon, ticks, minimumTier);
+		super(input, output, syphon, ticks, minimumTier);
 		this.filterIngredient = filterIngredient;
 	}
 
@@ -80,13 +89,6 @@ public class RecipeFilterMergeAlchemyTable extends RecipeAlchemyTable
 		List<Ingredient> returnInputs = new ArrayList<Ingredient>(input);
 		returnInputs.add(filterIngredient);
 		return returnInputs;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		filterIngredient.toNetwork(buffer);
-		super.write(buffer);
 	}
 
 	@Override

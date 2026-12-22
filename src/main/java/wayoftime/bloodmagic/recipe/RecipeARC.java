@@ -1,14 +1,17 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-
 import javax.annotation.Nonnull;
-
 import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.tuple.Pair;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -23,6 +26,16 @@ import wayoftime.bloodmagic.recipe.helper.FluidStackIngredient;
 
 public class RecipeARC extends BloodMagicRecipe
 {
+	public static final MapCodec<RecipeARC> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.INPUT.forGetter(RecipeARC::getInput),
+			ExtraCodecs.POSITIVE_INT.fieldOf(Constants.JSON.INPUT_SIZE).forGetter(RecipeARC::getRequiredInputCount),
+			Ingredient.CODEC_NONEMPTY.fieldOf(Constants.JSON.TOOL).forGetter(RecipeARC::getTool),
+			RecipeCodecs.INPUT_FLUID.forGetter(r -> Optional.ofNullable(r.getFluidIngredient())),
+			RecipeCodecs.OUTPUT.forGetter(r -> r.output),
+			RecipeCodecs.ADDED_OUTPUTS.forGetter(r -> r.addedItems),
+			RecipeCodecs.OUTPUT_FLUID.forGetter(RecipeARC::getFluidOutput),
+			Codec.BOOL.fieldOf("consumeingredient").forGetter(RecipeARC::getConsumeIngredient)).apply(i, (input, size, tool, fluid, output, added, outFluid, consume) -> new RecipeARC(input, size, tool, fluid.orElse(null), output, added, outFluid, consume)));
+
 	public static final int MAX_RANDOM_OUTPUTS = 3;
 
 	@Nonnull
@@ -38,14 +51,13 @@ public class RecipeARC extends BloodMagicRecipe
 
 	protected final List<Pair<ItemStack, Pair<Double, Double>>> addedItems;
 
-	public RecipeARC(ResourceLocation id, Ingredient input, Ingredient arc_tool, FluidStackIngredient inputFluid, ItemStack output, FluidStack outputFluid, boolean consumeIngredient)
+	public RecipeARC(Ingredient input, Ingredient arc_tool, FluidStackIngredient inputFluid, ItemStack output, FluidStack outputFluid, boolean consumeIngredient)
 	{
-		this(id, input, 1, arc_tool, inputFluid, output, new ArrayList<Pair<ItemStack, Pair<Double, Double>>>(), outputFluid, consumeIngredient);
+		this(input, 1, arc_tool, inputFluid, output, new ArrayList<Pair<ItemStack, Pair<Double, Double>>>(), outputFluid, consumeIngredient);
 	}
 
-	public RecipeARC(ResourceLocation id, Ingredient input, int inputSize, Ingredient arc_tool, FluidStackIngredient inputFluid, ItemStack output, List<Pair<ItemStack, Pair<Double, Double>>> addedItems, FluidStack outputFluid, boolean consumeIngredient)
+	public RecipeARC(Ingredient input, int inputSize, Ingredient arc_tool, FluidStackIngredient inputFluid, ItemStack output, List<Pair<ItemStack, Pair<Double, Double>>> addedItems, FluidStack outputFluid, boolean consumeIngredient)
 	{
-		super(id);
 		this.input = input;
 		this.arc_tool = arc_tool;
 		this.inputFluid = inputFluid;
@@ -169,35 +181,6 @@ public class RecipeARC extends BloodMagicRecipe
 	public boolean breakTool()
 	{
 		return true;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		input.toNetwork(buffer);
-		buffer.writeInt(inputSize);
-		arc_tool.toNetwork(buffer);
-		buffer.writeItem(output);
-		buffer.writeInt(addedItems.size());
-		for (Pair<ItemStack, Pair<Double, Double>> pair : addedItems)
-		{
-			buffer.writeItem(pair.getLeft());
-			buffer.writeDouble(pair.getValue().getKey());
-			buffer.writeDouble(pair.getValue().getValue());
-		}
-
-		buffer.writeBoolean(inputFluid != null);
-		if (inputFluid != null)
-		{
-			inputFluid.write(buffer);
-		}
-
-		buffer.writeBoolean(outputFluid != null);
-		if (outputFluid != null)
-		{
-			outputFluid.writeToPacket(buffer);
-		}
-		buffer.writeBoolean(consumeIngredient);
 	}
 
 	@Override

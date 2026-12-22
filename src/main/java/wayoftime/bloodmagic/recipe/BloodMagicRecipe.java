@@ -1,56 +1,29 @@
 package wayoftime.bloodmagic.recipe;
 
-import javax.annotation.Nonnull;
-
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
-import wayoftime.bloodmagic.recipe.helper.IgnoredIInventory;
 
-public abstract class BloodMagicRecipe implements Recipe<IgnoredIInventory>
+/** Recipes the mod's own machines look up through {@code BloodMagicRecipeRegistrar}; vanilla crafting never matches them. */
+public abstract class BloodMagicRecipe implements Recipe<RecipeInput>
 {
-	private final ResourceLocation id;
-
-	protected BloodMagicRecipe(ResourceLocation id)
-	{
-		this.id = id;
-	}
-
-	/**
-	 * Writes this recipe to a PacketBuffer.
-	 *
-	 * @param buffer The buffer to write to.
-	 */
-	public abstract void write(FriendlyByteBuf buffer);
-
-	@Nonnull
 	@Override
-	public ResourceLocation getId()
+	public boolean matches(RecipeInput input, Level level)
 	{
-		return id;
-	}
-
-	@Override
-	public boolean matches(@Nonnull IgnoredIInventory inv, @Nonnull Level world)
-	{
-		return true;
+		return false;
 	}
 
 	@Override
 	public boolean isSpecial()
 	{
-		// Note: If we make this non dynamic, we can make it show in vanilla's crafting
-		// book and also then obey the recipe locking.
-		// For now none of that works/makes sense in our concept so don't lock it
 		return true;
 	}
 
-	@Nonnull
 	@Override
-	public ItemStack assemble(IgnoredIInventory inventory, RegistryAccess access) {
+	public ItemStack assemble(RecipeInput input, HolderLookup.Provider registries)
+	{
 		return ItemStack.EMPTY;
 	}
 
@@ -61,7 +34,8 @@ public abstract class BloodMagicRecipe implements Recipe<IgnoredIInventory>
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess access) {
+	public ItemStack getResultItem(HolderLookup.Provider registries)
+	{
 		return ItemStack.EMPTY;
 	}
 }

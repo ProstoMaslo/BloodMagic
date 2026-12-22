@@ -1,10 +1,12 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
 import javax.annotation.Nonnegative;
 import javax.annotation.Nonnull;
-
 import com.google.common.base.Preconditions;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +19,14 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeBloodAltar extends BloodMagicRecipe
 {
+	public static final MapCodec<RecipeBloodAltar> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.INPUT.forGetter(RecipeBloodAltar::getInput),
+			RecipeCodecs.OUTPUT.forGetter(RecipeBloodAltar::getOutput),
+			RecipeCodecs.TIER.forGetter(RecipeBloodAltar::getMinimumTier),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.ALTAR_SYPHON).forGetter(RecipeBloodAltar::getSyphon),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.ALTAR_CONSUMPTION_RATE).forGetter(RecipeBloodAltar::getConsumeRate),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.ALTAR_DRAIN_RATE).forGetter(RecipeBloodAltar::getDrainRate)).apply(i, RecipeBloodAltar::new));
+
 	@Nonnull
 	private final Ingredient input;
 	@Nonnull
@@ -30,9 +40,8 @@ public class RecipeBloodAltar extends BloodMagicRecipe
 	@Nonnegative
 	private final int drainRate;
 
-	public RecipeBloodAltar(ResourceLocation id, @Nonnull Ingredient input, @Nonnull ItemStack output, @Nonnegative int minimumTier, @Nonnegative int syphon, @Nonnegative int consumeRate, @Nonnegative int drainRate)
+	public RecipeBloodAltar(@Nonnull Ingredient input, @Nonnull ItemStack output, @Nonnegative int minimumTier, @Nonnegative int syphon, @Nonnegative int consumeRate, @Nonnegative int drainRate)
 	{
-		super(id);
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		Preconditions.checkNotNull(output, "output cannot be null.");
 		Preconditions.checkArgument(minimumTier >= 0, "minimumTier cannot be negative.");
@@ -90,17 +99,6 @@ public class RecipeBloodAltar extends BloodMagicRecipe
 	public final int getDrainRate()
 	{
 		return drainRate;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		input.toNetwork(buffer);
-		buffer.writeItem(output);
-		buffer.writeInt(minimumTier);
-		buffer.writeInt(syphon);
-		buffer.writeInt(consumeRate);
-		buffer.writeInt(drainRate);
 	}
 
 	@Override

@@ -1,8 +1,13 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
+import wayoftime.bloodmagic.recipe.RecipeCodecs;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -17,12 +22,20 @@ import wayoftime.bloodmagic.recipe.EffectHolder;
 
 public class RecipePotionEffect extends RecipePotionFlaskBase
 {
-	public MobEffect outputEffect;
+	public static final MapCodec<RecipePotionEffect> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(RecipePotionFlaskBase::getInput),
+			RecipeCodecs.EFFECT.forGetter(r -> r.outputEffect),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.DURATION).forGetter(r -> r.baseDuration),
+			RecipeCodecs.SYPHON.forGetter(RecipePotionFlaskBase::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipePotionFlaskBase::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipePotionFlaskBase::getMinimumTier)).apply(i, RecipePotionEffect::new));
+
+	public Holder<MobEffect> outputEffect;
 	public int baseDuration;
 
-	public RecipePotionEffect(ResourceLocation id, List<Ingredient> input, MobEffect outputEffect, int baseDuration, int syphon, int ticks, int minimumTier)
+	public RecipePotionEffect(List<Ingredient> input, Holder<MobEffect> outputEffect, int baseDuration, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, syphon, ticks, minimumTier);
+		super(input, syphon, ticks, minimumTier);
 		this.outputEffect = outputEffect;
 		this.baseDuration = baseDuration;
 	}
@@ -51,14 +64,6 @@ public class RecipePotionEffect extends RecipePotionFlaskBase
 		}
 
 		return true;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		super.write(buffer);
-		buffer.writeInt(MobEffect.getId(outputEffect));
-		buffer.writeInt(baseDuration);
 	}
 
 	@Override

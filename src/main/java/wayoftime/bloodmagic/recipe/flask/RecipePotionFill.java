@@ -1,8 +1,12 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
+import wayoftime.bloodmagic.recipe.RecipeCodecs;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
@@ -18,11 +22,18 @@ import wayoftime.bloodmagic.recipe.EffectHolder;
 
 public class RecipePotionFill extends RecipePotionFlaskBase
 {
+	public static final MapCodec<RecipePotionFill> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(RecipePotionFlaskBase::getInput),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.MAX).forGetter(r -> r.maxEffects),
+			RecipeCodecs.SYPHON.forGetter(RecipePotionFlaskBase::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipePotionFlaskBase::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipePotionFlaskBase::getMinimumTier)).apply(i, RecipePotionFill::new));
+
 	public int maxEffects;
 
-	public RecipePotionFill(ResourceLocation id, List<Ingredient> input, int maxEffects, int syphon, int ticks, int minimumTier)
+	public RecipePotionFill(List<Ingredient> input, int maxEffects, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, syphon, ticks, minimumTier);
+		super(input, syphon, ticks, minimumTier);
 		this.maxEffects = maxEffects;
 	}
 
@@ -42,13 +53,6 @@ public class RecipePotionFill extends RecipePotionFlaskBase
 	public boolean canModifyFlask(ItemStack flaskStack, List<EffectHolder> flaskEffectList)
 	{
 		return flaskEffectList.size() > 0;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		super.write(buffer);
-		buffer.writeInt(maxEffects);
 	}
 
 	@Override

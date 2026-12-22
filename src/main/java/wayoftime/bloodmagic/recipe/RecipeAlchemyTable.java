@@ -1,12 +1,11 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-
 import javax.annotation.Nonnegative;
 import javax.annotation.Nonnull;
-
 import com.google.common.base.Preconditions;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +17,13 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeAlchemyTable extends BloodMagicRecipe
 {
+	public static final MapCodec<RecipeAlchemyTable> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(r -> r.input),
+			RecipeCodecs.OUTPUT.forGetter(r -> r.output),
+			RecipeCodecs.SYPHON.forGetter(RecipeAlchemyTable::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipeAlchemyTable::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipeAlchemyTable::getMinimumTier)).apply(i, RecipeAlchemyTable::new));
+
 	@Nonnull
 	protected final List<Ingredient> input;
 	@Nonnull
@@ -31,9 +37,8 @@ public class RecipeAlchemyTable extends BloodMagicRecipe
 
 	public static final int MAX_INPUTS = 6;
 
-	public RecipeAlchemyTable(ResourceLocation id, List<Ingredient> input, @Nonnull ItemStack output, int syphon, int ticks, int minimumTier)
+	public RecipeAlchemyTable(List<Ingredient> input, @Nonnull ItemStack output, int syphon, int ticks, int minimumTier)
 	{
-		super(id);
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		Preconditions.checkNotNull(output, "output cannot be null.");
 		Preconditions.checkArgument(syphon >= 0, "syphon cannot be negative.");
@@ -78,20 +83,6 @@ public class RecipeAlchemyTable extends BloodMagicRecipe
 	public final int getMinimumTier()
 	{
 		return minimumTier;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		buffer.writeInt(input.size());
-		for (int i = 0; i < input.size(); i++)
-		{
-			input.get(i).toNetwork(buffer);
-		}
-		buffer.writeItem(output);
-		buffer.writeInt(syphon);
-		buffer.writeInt(ticks);
-		buffer.writeInt(minimumTier);
 	}
 
 	@Override

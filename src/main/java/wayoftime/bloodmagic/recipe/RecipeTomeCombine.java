@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.recipe;
 
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.core.HolderLookup;
+
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -14,20 +14,19 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 import wayoftime.bloodmagic.core.living.ILivingContainer;
 import wayoftime.bloodmagic.core.living.LivingStats;
 import wayoftime.bloodmagic.core.living.LivingUpgrade;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class RecipeTomeCombine extends CustomRecipe {
 
-    public RecipeTomeCombine(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+    public RecipeTomeCombine(CraftingBookCategory category) {
+        super(category);
     }
 
     @Override
-    public boolean matches(CraftingContainer grid, Level level) {
-        List<ItemStack> inputs = grid.getItems();
+    public boolean matches(CraftingInput grid, Level level) {
+        List<ItemStack> inputs = grid.items();
         Map<LivingUpgrade, Double> allUpgrades = new HashMap<>();
         int count = 0;
         for (int i = 0; i < inputs.size(); i++) {
@@ -47,8 +46,8 @@ public class RecipeTomeCombine extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer grid, RegistryAccess registries) {
-        List<ItemStack> inputs = grid.getItems();
+    public ItemStack assemble(CraftingInput grid, HolderLookup.Provider registries) {
+        List<ItemStack> inputs = grid.items();
         Map<LivingUpgrade, Double> allUpgrades = new HashMap<>();
         for (int i = 0; i < inputs.size(); i++) {
             ItemStack inputStack = inputs.get(i);

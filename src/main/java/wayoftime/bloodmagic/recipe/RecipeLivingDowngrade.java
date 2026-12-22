@@ -1,9 +1,10 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import wayoftime.bloodmagic.util.Constants;
 import javax.annotation.Nonnull;
-
 import com.google.common.base.Preconditions;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -15,14 +16,17 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeLivingDowngrade extends BloodMagicRecipe
 {
+	public static final MapCodec<RecipeLivingDowngrade> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.INPUT.forGetter(RecipeLivingDowngrade::getInput),
+			ResourceLocation.CODEC.fieldOf(Constants.JSON.RESOURCE).forGetter(RecipeLivingDowngrade::getLivingArmourResource)).apply(i, RecipeLivingDowngrade::new));
+
 	@Nonnull
 	private final Ingredient input;
 	@Nonnull
 	private final ResourceLocation livingArmourRL;
 
-	public RecipeLivingDowngrade(ResourceLocation id, @Nonnull Ingredient input, @Nonnull ResourceLocation livingArmourRL)
+	public RecipeLivingDowngrade(@Nonnull Ingredient input, @Nonnull ResourceLocation livingArmourRL)
 	{
-		super(id);
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		Preconditions.checkNotNull(livingArmourRL, "output cannot be null.");
 
@@ -48,13 +52,6 @@ public class RecipeLivingDowngrade extends BloodMagicRecipe
 	public final ResourceLocation getLivingArmourResource()
 	{
 		return livingArmourRL;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		input.toNetwork(buffer);
-		buffer.writeResourceLocation(livingArmourRL);
 	}
 
 	@Override

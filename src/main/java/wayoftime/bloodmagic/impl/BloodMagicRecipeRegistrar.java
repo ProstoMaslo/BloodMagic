@@ -1,19 +1,19 @@
 package wayoftime.bloodmagic.impl;
 
+import wayoftime.bloodmagic.recipe.BloodMagicRecipe;
+import net.minecraft.world.item.crafting.RecipeType;
+
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 import com.google.common.collect.ImmutableList;
 import org.apache.commons.lang3.tuple.Pair;
-
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableSet;
-
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
@@ -38,7 +38,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeBloodAltar> altarRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ALTAR.get());
+		List<RecipeBloodAltar> altarRecipes = recipes(world, BloodMagicRecipeType.ALTAR.get());
 
 		for (RecipeBloodAltar recipe : altarRecipes) if (recipe.getInput().test(input))
 			return recipe;
@@ -53,7 +53,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty() || arcToolInput.isEmpty())
 			return null;
 
-		List<RecipeARC> arcRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARC.get());
+		List<RecipeARC> arcRecipes = recipes(world, BloodMagicRecipeType.ARC.get());
 
 		for (RecipeARC recipe : arcRecipes)
 		{
@@ -87,7 +87,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeAlchemyTable> tartaricForgeRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ALCHEMYTABLE.get());
+		List<RecipeAlchemyTable> tartaricForgeRecipes = recipes(world, BloodMagicRecipeType.ALCHEMYTABLE.get());
 		mainLoop: for (RecipeAlchemyTable recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
@@ -126,7 +126,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeMeteor> meteorRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.METEOR.get());
+		List<RecipeMeteor> meteorRecipes = recipes(world, BloodMagicRecipeType.METEOR.get());
 //		System.out.println("Number of recipes: " + meteorRecipes.size());
 
 		for (RecipeMeteor recipe : meteorRecipes) if (recipe.getInput().test(input))
@@ -145,7 +145,7 @@ public class BloodMagicRecipeRegistrar
 //		List<EffectHolder> holderList = ((ItemAlchemyFlask) flaskStack.getItem()).getEffectHoldersOfFlask(flaskStack);
 //		Collection<EffectInstance> instanceList = PotionUtils.getEffectsFromStack(flaskStack);
 
-		List<RecipePotionFlaskBase> potionRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.POTIONFLASK.get());
+		List<RecipePotionFlaskBase> potionRecipes = recipes(world, BloodMagicRecipeType.POTIONFLASK.get());
 //		System.out.println("Number of recipes: " + potionRecipes.size());
 
 		RecipePotionFlaskBase validRecipe = null;
@@ -200,7 +200,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeTartaricForge> tartaricForgeRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.TARTARICFORGE.get());
+		List<RecipeTartaricForge> tartaricForgeRecipes = recipes(world, BloodMagicRecipeType.TARTARICFORGE.get());
 		mainLoop: for (RecipeTartaricForge recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
@@ -247,7 +247,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeAlchemyArray> altarRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARRAY.get());
+		List<RecipeAlchemyArray> altarRecipes = recipes(world, BloodMagicRecipeType.ARRAY.get());
 
 		RecipeAlchemyArray partialMatch = null;
 		for (RecipeAlchemyArray recipe : altarRecipes)
@@ -274,7 +274,7 @@ public class BloodMagicRecipeRegistrar
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeLivingDowngrade> downgradeRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.LIVINGDOWNGRADE.get());
+		List<RecipeLivingDowngrade> downgradeRecipes = recipes(world, BloodMagicRecipeType.LIVINGDOWNGRADE.get());
 
 		for (RecipeLivingDowngrade recipe : downgradeRecipes) if (recipe.getInput().test(input))
 			return recipe;
@@ -284,37 +284,37 @@ public class BloodMagicRecipeRegistrar
 
 	public List<RecipeBloodAltar> getAltarRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ALTAR.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.ALTAR.get()));
 	}
 
 	public List<RecipeTartaricForge> getTartaricForgeRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.TARTARICFORGE.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.TARTARICFORGE.get()));
 	}
 
 	public List<RecipeAlchemyArray> getAlchemyArrayRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARRAY.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.ARRAY.get()));
 	}
 
 	public List<RecipeARC> getARCRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARC.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.ARC.get()));
 	}
 
 	public List<RecipeAlchemyTable> getAlchemyTableRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ALCHEMYTABLE.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.ALCHEMYTABLE.get()));
 	}
 
 	public List<RecipePotionFlaskBase> getPotionFlaskRecipes(Level world)
 	{
-		return ImmutableList.copyOf(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.POTIONFLASK.get()));
+		return ImmutableList.copyOf(recipes(world, BloodMagicRecipeType.POTIONFLASK.get()));
 	}
 
 	public Set<RecipeAlchemyArray> getCraftingAlchemyArrayRecipes(Level world)
 	{
-		Set<RecipeAlchemyArray> recipes = new HashSet<RecipeAlchemyArray>(world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARRAY.get()));
+		Set<RecipeAlchemyArray> recipes = new HashSet<RecipeAlchemyArray>(recipes(world, BloodMagicRecipeType.ARRAY.get()));
 
 		Set<RecipeAlchemyArray> copyRecipes = new HashSet<RecipeAlchemyArray>();
 		for (RecipeAlchemyArray recipe : recipes)
@@ -326,5 +326,13 @@ public class BloodMagicRecipeRegistrar
 		}
 
 		return copyRecipes;
+	}
+
+	private static <R extends BloodMagicRecipe> List<R> recipes(Level world, RecipeType<R> type)
+	{
+		List<RecipeHolder<R>> holders = world.getRecipeManager().getAllRecipesFor(type);
+		List<R> recipes = new ArrayList<>(holders.size());
+		for (RecipeHolder<R> holder : holders) recipes.add(holder.value());
+		return recipes;
 	}
 }

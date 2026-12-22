@@ -1,8 +1,14 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.Constants;
+import net.minecraft.util.ExtraCodecs;
+import com.mojang.serialization.Codec;
+import wayoftime.bloodmagic.recipe.RecipeCodecs;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -17,13 +23,22 @@ import wayoftime.bloodmagic.recipe.EffectHolder;
 
 public class RecipePotionIncreasePotency extends RecipePotionFlaskBase
 {
-	public MobEffect outputEffect;
+	public static final MapCodec<RecipePotionIncreasePotency> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.inputs(MAX_INPUTS).forGetter(RecipePotionFlaskBase::getInput),
+			RecipeCodecs.EFFECT.forGetter(r -> r.outputEffect),
+			ExtraCodecs.NON_NEGATIVE_INT.fieldOf(Constants.JSON.AMPLIFIER).forGetter(r -> r.amplifier),
+			Codec.DOUBLE.fieldOf(Constants.JSON.AMP_DUR_MOD).forGetter(r -> r.ampDurationMod),
+			RecipeCodecs.SYPHON.forGetter(RecipePotionFlaskBase::getSyphon),
+			RecipeCodecs.TICKS.forGetter(RecipePotionFlaskBase::getTicks),
+			RecipeCodecs.TIER.forGetter(RecipePotionFlaskBase::getMinimumTier)).apply(i, RecipePotionIncreasePotency::new));
+
+	public Holder<MobEffect> outputEffect;
 	public int amplifier;
 	public double ampDurationMod;
 
-	public RecipePotionIncreasePotency(ResourceLocation id, List<Ingredient> input, MobEffect outputEffect, int amplifier, double ampDurationMod, int syphon, int ticks, int minimumTier)
+	public RecipePotionIncreasePotency(List<Ingredient> input, Holder<MobEffect> outputEffect, int amplifier, double ampDurationMod, int syphon, int ticks, int minimumTier)
 	{
-		super(id, input, syphon, ticks, minimumTier);
+		super(input, syphon, ticks, minimumTier);
 		this.outputEffect = outputEffect;
 		this.amplifier = amplifier;
 		this.ampDurationMod = ampDurationMod;
@@ -53,15 +68,6 @@ public class RecipePotionIncreasePotency extends RecipePotionFlaskBase
 		}
 
 		return false;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		super.write(buffer);
-		buffer.writeInt(MobEffect.getId(outputEffect));
-		buffer.writeInt(amplifier);
-		buffer.writeDouble(ampDurationMod);
 	}
 
 	@Override

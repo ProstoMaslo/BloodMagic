@@ -1,16 +1,17 @@
 package wayoftime.bloodmagic.recipe;
 
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import wayoftime.bloodmagic.util.Constants;
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import javax.annotation.Nonnegative;
 import javax.annotation.Nonnull;
-
 import com.google.common.base.Preconditions;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +27,11 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeMeteor extends BloodMagicRecipe
 {
+	public static final MapCodec<RecipeMeteor> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			RecipeCodecs.INPUT.forGetter(RecipeMeteor::getInput),
+			RecipeCodecs.SYPHON.forGetter(RecipeMeteor::getSyphon),
+			Codec.floatRange(0, 64).fieldOf(Constants.JSON.EXPLOSION).forGetter(r -> r.explosionRadius),
+			MeteorLayer.CODEC.listOf().optionalFieldOf(Constants.JSON.LAYER, List.of()).forGetter(r -> r.layerList)).apply(i, RecipeMeteor::new));
 
 	@Nonnull
 	protected final Ingredient input;
@@ -37,9 +43,8 @@ public class RecipeMeteor extends BloodMagicRecipe
 
 	private final List<MeteorLayer> layerList;
 
-	public RecipeMeteor(ResourceLocation id, Ingredient input, int syphon, float explosionRadius, List<MeteorLayer> layerList)
+	public RecipeMeteor(Ingredient input, int syphon, float explosionRadius, List<MeteorLayer> layerList)
 	{
-		super(id);
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		Preconditions.checkArgument(syphon >= 0, "syphon cannot be negative.");
 		Preconditions.checkArgument(explosionRadius >= 0, "explosionRadius cannot be negative.");
@@ -85,22 +90,6 @@ public class RecipeMeteor extends BloodMagicRecipe
 	public final int getSyphon()
 	{
 		return syphon;
-	}
-
-	@Override
-	public void write(FriendlyByteBuf buffer)
-	{
-		input.toNetwork(buffer);
-		buffer.writeInt(getSyphon());
-		buffer.writeFloat(explosionRadius);
-
-		buffer.writeInt(layerList.size());
-		for (int i = 0; i < layerList.size(); i++)
-		{
-			layerList.get(i).write(buffer);
-		}
-//		Block.getBlockFromItem(itemIn)
-//		Registry.BLOCK.g
 	}
 
 	@Override

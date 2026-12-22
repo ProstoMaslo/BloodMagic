@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.client.screens;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -309,9 +311,9 @@ public class ScreenFilter extends ScreenBase<ContainerFilter>
                 componentList.add(Component.translatable("filter.bloodmagic.novalidtag"));
             }
         } else { // could do the same thing as for enchant BUT idk if tag order is consistent in like any way, so we let the server put it on and just read it out here
-            CompoundTag ghostTag = ghostStack.getOrCreateTag();
+            CompoundTag ghostTag = NBTHelper.read(ghostStack);
             String tagname = ghostTag.getString(Constants.NBT.TAG);
-            ResourceLocation rl = new ResourceLocation(tagname);
+            ResourceLocation rl = ResourceLocation.parse(tagname);
             componentList.add(Component.translatable("filter.bloodmagic.specifiedtag"));
             componentList.add(Component.literal(rl.toString()));
         }

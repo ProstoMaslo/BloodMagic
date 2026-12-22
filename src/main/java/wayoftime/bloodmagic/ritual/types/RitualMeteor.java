@@ -39,7 +39,6 @@ public class RitualMeteor extends Ritual
 
 		if (world.isClientSide)
 		{
-			return;
 		}
 
 		AreaDescriptor itemRange = masterRitualStone.getBlockRange(CHECK_RANGE);
@@ -50,7 +49,6 @@ public class RitualMeteor extends Ritual
 		{
 			if (!entityItem.isAlive())
 			{
-				continue;
 			}
 
 			ItemStack stack = entityItem.getItem();
@@ -64,7 +62,6 @@ public class RitualMeteor extends Ritual
 
 				if (currentEssence < syphonAmount)
 				{
-					return;
 				}
 
 				if (syphonAmount > 0)
@@ -81,8 +78,6 @@ public class RitualMeteor extends Ritual
 //				entityItem.getItem().setCount(newStack.getCount());
 
 //				masterRitualStone.setActive(false);
-
-				return;
 			}
 		}
 	}

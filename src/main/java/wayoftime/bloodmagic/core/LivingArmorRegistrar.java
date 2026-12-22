@@ -16,7 +16,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraftforge.common.ForgeMod;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.registration.impl.LivingUpgradeDeferredRegister;
 import wayoftime.bloodmagic.common.registration.impl.LivingUpgradeRegistryObject;
@@ -89,78 +89,78 @@ public class LivingArmorRegistrar
 //	public static final ItemLivingTrainer TRAINER = new ItemLivingTrainer();
 //	public static final ItemLivingTome TOME = new ItemLivingTome();
 
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_ARROW_PROTECT = UPGRADES.register("arrow_protect", () -> parseDefinition("arrow_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_ARROW_PROTECT = UPGRADES.register("arrow_protect", () -> parseDefinition("arrow_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
 		if (source.is(DamageTypeTags.IS_PROJECTILE))
 		{
 			return upgrade.getBonusValue("protection", level).doubleValue();
 		}
 		return 0;
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_FALL_PROTECT = UPGRADES.register("fall_protect", () -> parseDefinition("fall_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_FALL_PROTECT = UPGRADES.register("fall_protect", () -> parseDefinition("fall_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
 		if (source.is(DamageTypes.FALL))
 		{
 			return upgrade.getBonusValue("protection", level).doubleValue();
 		}
 		return 0;
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_PHYSICAL_PROTECT = UPGRADES.register("physical_protect", () -> parseDefinition("physical_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_PHYSICAL_PROTECT = UPGRADES.register("physical_protect", () -> parseDefinition("physical_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
 		if (Utils.isMeleeDamage(source))
 		{
 			return upgrade.getBonusValue("protection", level).doubleValue();
 		}
 		return 0;
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_JUMP = UPGRADES.register("jump", () -> parseDefinition("jump"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_JUMP = UPGRADES.register("jump", () -> parseDefinition("jump"));
 
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_HEALTH = UPGRADES.register("health", () -> parseDefinition("health").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Health Modifier", upgrade.getBonusValue("hp", level).intValue(), AttributeModifier.Operation.ADDITION));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_HEALTH = UPGRADES.register("health", () -> parseDefinition("health").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Health Modifier", upgrade.getBonusValue("hp", level).intValue(), AttributeModifier.Operation.ADD_VALUE));
 	}));
 
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_EXPERIENCE = UPGRADES.register("experienced", () -> parseDefinition("experienced"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_SPRINT_ATTACK = UPGRADES.register("sprint_attack", () -> parseDefinition("sprint_attack").withDamageProvider((player, weapon, damage, stats, attackedEntity, upgrade, level) -> {
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_EXPERIENCE = UPGRADES.register("experienced", () -> parseDefinition("experienced"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_SPRINT_ATTACK = UPGRADES.register("sprint_attack", () -> parseDefinition("sprint_attack").withDamageProvider((player, weapon, damage, stats, attackedEntity, upgrade, level) -> {
 		if (player.isSprinting())
 		{
 			return damage * upgrade.getBonusValue("damage_boost", level).doubleValue();
 		}
 		return 0;
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_SELF_SACRIFICE = UPGRADES.register("self_sacrifice", () -> parseDefinition("self_sacrifice"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_SPEED = UPGRADES.register("speed", () -> parseDefinition("speed").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(uuid, "Movement Modifier 2", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.MULTIPLY_BASE));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_SELF_SACRIFICE = UPGRADES.register("self_sacrifice", () -> parseDefinition("self_sacrifice"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_SPEED = UPGRADES.register("speed", () -> parseDefinition("speed").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(uuid, "Movement Modifier 2", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_POISON_RESIST = UPGRADES.register("poison_resist", () -> parseDefinition("poison_resist"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_FIRE_RESIST = UPGRADES.register("fire_resist", () -> parseDefinition("fire_resist"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_DIGGING = UPGRADES.register("digging", () -> parseDefinition("digging"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_KNOCKBACK_RESIST = UPGRADES.register("knockback_resist", () -> parseDefinition("knockback_resist").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "KB Modifier", upgrade.getBonusValue("kb", level).doubleValue(), AttributeModifier.Operation.ADDITION));
-		attributeMap.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Health Modifier 2", upgrade.getBonusValue("hp", level).intValue(), AttributeModifier.Operation.ADDITION));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_POISON_RESIST = UPGRADES.register("poison_resist", () -> parseDefinition("poison_resist"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_FIRE_RESIST = UPGRADES.register("fire_resist", () -> parseDefinition("fire_resist"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_DIGGING = UPGRADES.register("digging", () -> parseDefinition("digging"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_KNOCKBACK_RESIST = UPGRADES.register("knockback_resist", () -> parseDefinition("knockback_resist").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(uuid, "KB Modifier", upgrade.getBonusValue("kb", level).doubleValue(), AttributeModifier.Operation.ADD_VALUE));
+		attributeMap.put(Attributes.MAX_HEALTH, new AttributeModifier(uuid, "Health Modifier 2", upgrade.getBonusValue("hp", level).intValue(), AttributeModifier.Operation.ADD_VALUE));
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_DIAMOND = UPGRADES.register("diamond_protect", () -> parseDefinition("diamond_protect").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.ARMOR, new AttributeModifier(uuid, "Armor Modifier", upgrade.getBonusValue("armor", level).intValue(), AttributeModifier.Operation.ADDITION));
-		attributeMap.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "Toughness Modifier", upgrade.getBonusValue("toughness", level).intValue(), AttributeModifier.Operation.ADDITION));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_DIAMOND = UPGRADES.register("diamond_protect", () -> parseDefinition("diamond_protect").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.ARMOR, new AttributeModifier(uuid, "Armor Modifier", upgrade.getBonusValue("armor", level).intValue(), AttributeModifier.Operation.ADD_VALUE));
+		attributeMap.put(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(uuid, "Toughness Modifier", upgrade.getBonusValue("toughness", level).intValue(), AttributeModifier.Operation.ADD_VALUE));
 	}));
 
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_ELYTRA = UPGRADES.register("elytra", () -> parseDefinition("elytra"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_CURIOS_SOCKET = UPGRADES.register("curios_socket", () -> parseDefinition("curios_socket"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_MELEE_DAMAGE = UPGRADES.register("melee_damage", () -> parseDefinition("melee_damage").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Damage Modifier 3", upgrade.getBonusValue("damage", level).doubleValue(), AttributeModifier.Operation.ADDITION));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_ELYTRA = UPGRADES.register("elytra", () -> parseDefinition("elytra"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_CURIOS_SOCKET = UPGRADES.register("curios_socket", () -> parseDefinition("curios_socket"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_MELEE_DAMAGE = UPGRADES.register("melee_damage", () -> parseDefinition("melee_damage").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Damage Modifier 3", upgrade.getBonusValue("damage", level).doubleValue(), AttributeModifier.Operation.ADD_VALUE));
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_REPAIR = UPGRADES.register("repair", () -> parseDefinition("repair"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> UPGRADE_GILDED = UPGRADES.register("gilded", () -> parseDefinition("gilded"));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_QUENCHED = UPGRADES.register("downgrade/quenched", () -> parseDefinition("downgrade/quenched").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_STORM_TROOPER = UPGRADES.register("downgrade/storm_trooper", () -> parseDefinition("downgrade/storm_trooper").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_BATTLE_HUNGRY = UPGRADES.register("downgrade/battle_hungry", () -> parseDefinition("downgrade/battle_hungry").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_MELEE_DECREASE = UPGRADES.register("downgrade/melee_decrease", () -> parseDefinition("downgrade/melee_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Damage Modifier 2", upgrade.getBonusValue("damage", level).doubleValue(), AttributeModifier.Operation.MULTIPLY_BASE));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_REPAIR = UPGRADES.register("repair", () -> parseDefinition("repair"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> UPGRADE_GILDED = UPGRADES.register("gilded", () -> parseDefinition("gilded"));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_QUENCHED = UPGRADES.register("downgrade/quenched", () -> parseDefinition("downgrade/quenched").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_STORM_TROOPER = UPGRADES.register("downgrade/storm_trooper", () -> parseDefinition("downgrade/storm_trooper").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_BATTLE_HUNGRY = UPGRADES.register("downgrade/battle_hungry", () -> parseDefinition("downgrade/battle_hungry").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_MELEE_DECREASE = UPGRADES.register("downgrade/melee_decrease", () -> parseDefinition("downgrade/melee_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Damage Modifier 2", upgrade.getBonusValue("damage", level).doubleValue(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_DIG_SLOWDOWN = UPGRADES.register("downgrade/dig_slowdown", () -> parseDefinition("downgrade/dig_slowdown").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_SLOW_HEAL = UPGRADES.register("downgrade/slow_heal", () -> parseDefinition("downgrade/slow_heal").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_CRIPPLED_ARM = UPGRADES.register("downgrade/crippled_arm", () -> parseDefinition("downgrade/crippled_arm").asDowngrade());
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_SWIM_DECREASE = UPGRADES.register("downgrade/swim_decrease", () -> parseDefinition("downgrade/swim_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(ForgeMod.SWIM_SPEED.get(), new AttributeModifier(uuid, "Swim Speed", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.MULTIPLY_BASE));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_DIG_SLOWDOWN = UPGRADES.register("downgrade/dig_slowdown", () -> parseDefinition("downgrade/dig_slowdown").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_SLOW_HEAL = UPGRADES.register("downgrade/slow_heal", () -> parseDefinition("downgrade/slow_heal").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_CRIPPLED_ARM = UPGRADES.register("downgrade/crippled_arm", () -> parseDefinition("downgrade/crippled_arm").asDowngrade());
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_SWIM_DECREASE = UPGRADES.register("downgrade/swim_decrease", () -> parseDefinition("downgrade/swim_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(NeoForgeMod.SWIM_SPEED.get(), new AttributeModifier(uuid, "Swim Speed", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 	}));
-	public static final LivingUpgradeRegistryObject<LivingUpgrade> DOWNGRADE_SPEED_DECREASE = UPGRADES.register("downgrade/speed_decrease", () -> parseDefinition("downgrade/speed_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-		attributeMap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(uuid, "Movement Modifier 3", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.MULTIPLY_BASE));
+	public static final LivingUpgradeDeferredHolder<?, LivingUpgrade> DOWNGRADE_SPEED_DECREASE = UPGRADES.register("downgrade/speed_decrease", () -> parseDefinition("downgrade/speed_decrease").asDowngrade().withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+		attributeMap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(uuid, "Movement Modifier 3", upgrade.getBonusValue("speed_modifier", level).doubleValue(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 	}));
 
 //	public static final LivingUpgrade UPGRADE_ARROW_PROTECT = parseDefinition("arrow_protect").withArmorProvider((player, stats, source, upgrade, level) -> {
@@ -172,9 +172,9 @@ public class LivingArmorRegistrar
 //	});
 //	public static final LivingUpgrade UPGRADE_ARROW_SHOT = parseDefinition("arrow_shot");
 //	public static final LivingUpgrade UPGRADE_CRITICAL_STRIKE = parseDefinition("critical_strike").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-//		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Weapon modifier", upgrade.getBonusValue("damage_boost", level).doubleValue(), AttributeModifier.Operation.ADDITION));
-////        attributeMap.put(EntityAttributes.ATTACK_DAMAGE.getId(), AttributeModifiers.create(upgrade, "damage_boost", upgrade.getBonusValue("damage_boost", level).doubleValue(), EntityAttributeModifier.Operation.ADDITION));
-////        attributeMap.put(EntityAttributes.ATTACK_DAMAGE.getId(), AttributeModifiers.create(upgrade, "damage_boost", level, EntityAttributeModifier.Operation.ADDITION));
+//		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Weapon modifier", upgrade.getBonusValue("damage_boost", level).doubleValue(), AttributeModifier.Operation.ADD_VALUE));
+////        attributeMap.put(EntityAttributes.ATTACK_DAMAGE.getId(), AttributeModifiers.create(upgrade, "damage_boost", upgrade.getBonusValue("damage_boost", level).doubleValue(), EntityAttributeModifier.Operation.ADD_VALUE));
+////        attributeMap.put(EntityAttributes.ATTACK_DAMAGE.getId(), AttributeModifiers.create(upgrade, "damage_boost", level, EntityAttributeModifier.Operation.ADD_VALUE));
 //	});
 //	public static final LivingUpgrade UPGRADE_JUMP = parseDefinition("jump");
 
@@ -265,7 +265,7 @@ public class LivingArmorRegistrar
 //		{
 //			e.printStackTrace();
 //			MutableRegistry<T> registry = new DefaultedRegistry(defaultId, null, null);
-//			registry.add(new ResourceLocation(defaultId), defaultProvider.get());
+//			registry.add(ResourceLocation.parse(defaultId), defaultProvider.get());
 //			return registry;
 //		}
 //	}

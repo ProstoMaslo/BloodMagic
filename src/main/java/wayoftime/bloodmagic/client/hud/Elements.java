@@ -21,7 +21,7 @@ public class Elements
 {
 	public static void registerElements()
 	{
-		ElementRegistry.registerHandler(new ResourceLocation(BloodMagic.MODID, "demon_will_aura"), new ElementDemonAura(), new Vec2(0.01f, 0.01f));
+		ElementRegistry.registerHandler(BloodMagic.rl("demon_will_aura"), new ElementDemonAura(), new Vec2(0.01f, 0.01f));
 
 		ElementRegistry.registerHandler(BloodMagic.rl("blood_altar"), new ElementDivinedInformation<TileAltar>(2, true, TileAltar.class)
 		{
@@ -29,31 +29,31 @@ public class Elements
 			public void gatherInformation(Consumer<Pair<Sprite, Function<TileAltar, String>>> information)
 			{
 				// Current tier
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 0, 46, 16, 16), altar -> altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 0, 46, 16, 16), altar -> altar == null
 						? "IV"
 						: NumeralHelper.toRoman(altar.getTier())));
 				// Stored/Capacity
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 16, 46, 16, 16), altar -> String.format("%d/%d", altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 16, 46, 16, 16), altar -> String.format("%d/%d", altar == null
 						? 0
 						: altar.getCurrentBlood(), altar == null ? 10000 : altar.getCapacity())));
 			}
 		}, new Vec2(0.01f, 0.01f));
 
-		ElementRegistry.registerHandler(new ResourceLocation(BloodMagic.MODID, "blood_altar_adv"), new ElementDivinedInformation<TileAltar>(5, false, TileAltar.class)
+		ElementRegistry.registerHandler(BloodMagic.rl("blood_altar_adv"), new ElementDivinedInformation<TileAltar>(5, false, TileAltar.class)
 		{
 			@Override
 			public void gatherInformation(Consumer<Pair<Sprite, Function<TileAltar, String>>> information)
 			{
 				// Current tier
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 0, 46, 16, 16), altar -> altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 0, 46, 16, 16), altar -> altar == null
 						? "IV"
 						: NumeralHelper.toRoman(altar.getTier())));
 				// Stored/Capacity
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 16, 46, 16, 16), altar -> String.format("%d/%d", altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 16, 46, 16, 16), altar -> String.format("%d/%d", altar == null
 						? 0
 						: altar.getCurrentBlood(), altar == null ? 10000 : altar.getCapacity())));
 				// Crafting progress/Crafting requirement
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 32, 46, 16, 16), altar -> {
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 32, 46, 16, 16), altar -> {
 					if (altar == null || !altar.isActive())
 						return I18n.get("hud.bloodmagic.inactive");
 					int progress = altar.getProgress();
@@ -61,32 +61,32 @@ public class Elements
 					return String.format("%d/%d", progress, totalLiquidRequired);
 				}));
 				// Consumption rate
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 48, 46, 16, 16), altar -> altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 48, 46, 16, 16), altar -> altar == null
 						? "0"
 						: String.valueOf((int) (altar.getConsumptionRate() * (altar.getConsumptionMultiplier() + 1)))));
 				// Total charge
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 64, 46, 16, 16), altar -> altar == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 64, 46, 16, 16), altar -> altar == null
 						? "0"
 						: String.valueOf(altar.getTotalCharge())));
 			}
 		}, new Vec2(0.01f, 0.01f));
 
-		ElementRegistry.registerHandler(new ResourceLocation(BloodMagic.MODID, "incense_altar"), new ElementDivinedInformation<TileIncenseAltar>(2, true, TileIncenseAltar.class)
+		ElementRegistry.registerHandler(BloodMagic.rl("incense_altar"), new ElementDivinedInformation<TileIncenseAltar>(2, true, TileIncenseAltar.class)
 		{
 			@Override
 			public void gatherInformation(Consumer<Pair<Sprite, Function<TileIncenseAltar, String>>> information)
 			{
 				// Current tranquility
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 80, 46, 16, 16), incense -> incense == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 80, 46, 16, 16), incense -> incense == null
 						? "0"
 						: String.valueOf((int) ((100D * (int) (100 * incense.tranquility)) / 100D))));
 				// Sacrifice bonus
-				information.accept(Pair.of(new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 96, 46, 16, 16), incense -> incense == null
+				information.accept(Pair.of(new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 96, 46, 16, 16), incense -> incense == null
 						? "0"
 						: String.valueOf((int) (100 * incense.incenseAddition))));
 			}
 		}, new Vec2(0.01f, 0.01f));
 
-		ElementRegistry.registerHandler(new ResourceLocation(BloodMagic.MODID, "holding"), new ElementHolding(), new Vec2(0.72F, 0.9F));
+		ElementRegistry.registerHandler(BloodMagic.rl("holding"), new ElementHolding(), new Vec2(0.72F, 0.9F));
 	}
 }

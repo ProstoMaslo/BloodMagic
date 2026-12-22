@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.registries.Registries;
@@ -11,8 +13,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
 import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
@@ -53,13 +55,12 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack filterStack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack filterStack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.tagfilter.desc").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
 
-		if (filterStack.getTag() == null)
+		if (NBTHelper.read(filterStack) == null)
 		{
-			return;
 		}
 
 		int whitelistState = this.getCurrentButtonState(filterStack, Constants.BUTTONID.BLACKWHITELIST, 0);
@@ -79,7 +80,6 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
-				continue;
 			}
 
 			ResourceLocation tag = getItemTagResource(filterStack, i);
@@ -135,11 +135,11 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 	public int getItemTagIndex(ItemStack filterStack, int slot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		return tag.getInt(Constants.NBT.ITEMTAG + slot);
@@ -147,11 +147,11 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 	public void setItemTagIndex(ItemStack filterStack, int slot, int index)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		tag.putInt(Constants.NBT.ITEMTAG + slot, index);
@@ -164,7 +164,6 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		ItemStack ghostStack = inv.getStackInSlot(slot);
 		if (ghostStack.isEmpty())
 		{
-			return;
 		}
 
 		int index = getItemTagIndex(filterStack, slot);
@@ -183,11 +182,10 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 	public void setItemTag(ItemStack filterStack, int slot, TagKey<Item> tag)
 	{
-		CompoundTag nbt = filterStack.getOrCreateTag();
+		CompoundTag nbt = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			nbt.putString(Constants.NBT.TAG + slot, "");
-			return;
 		}
 
 		ResourceLocation rl = tag.location();
@@ -223,7 +221,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 //		List<ResourceLocation> tagRLs = new ArrayList<ResourceLocation>(ghostStack.getItem().getTags());
 
-		String tagName = filterStack.getOrCreateTag().getString(Constants.NBT.TAG + slot);
+		String tagName = NBTHelper.read(filterStack).getString(Constants.NBT.TAG + slot);
 		if (tagName.isEmpty())
 		{
 			List<TagKey<Item>> tags = getAllItemTags(ghostStack);
@@ -237,7 +235,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 			return tag;
 		} else
 		{
-			ResourceLocation rl = new ResourceLocation(tagName);
+			ResourceLocation rl = ResourceLocation.parse(tagName);
 			TagKey<Item> tag = TagKey.create(Registries.ITEM, rl);
 			return tag;
 		}
@@ -288,11 +286,11 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
 	{
 		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
-			filterStack.setTag(new CompoundTag());
-			tag = filterStack.getTag();
+			NBTHelper.setTag(filterStack, new CompoundTag());
+			tag = NBTHelper.read(filterStack);
 		}
 
 		if (buttonKey.equals(Constants.BUTTONID.ITEMTAG))
@@ -306,7 +304,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag != null)
 		{
 			if (buttonKey.equals(Constants.BUTTONID.ITEMTAG))

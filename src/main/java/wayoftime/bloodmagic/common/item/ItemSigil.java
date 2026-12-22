@@ -6,8 +6,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.common.item.sigil.ISigil;
 import wayoftime.bloodmagic.core.data.Binding;
 import wayoftime.bloodmagic.util.Constants;
@@ -31,16 +31,14 @@ public class ItemSigil extends Item implements IBindable, ISigil
 
 	public boolean isUnusable(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		return stack.getTag().getBoolean(Constants.NBT.UNUSABLE);
+		return NBTHelper.read(stack).getBoolean(Constants.NBT.UNUSABLE);
 	}
 
 	public ItemStack setUnusable(ItemStack stack, boolean unusable)
 	{
-		NBTHelper.checkNBT(stack);
 
-		stack.getTag().putBoolean(Constants.NBT.UNUSABLE, unusable);
+		NBTHelper.putBoolean(stack, Constants.NBT.UNUSABLE, unusable);
 		return stack;
 	}
 
@@ -51,10 +49,9 @@ public class ItemSigil extends Item implements IBindable, ISigil
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		Binding binding = getBinding(stack);
 		if (binding != null)

@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -10,10 +14,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.extensions.IForgeItem;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.core.data.Binding;
 import wayoftime.bloodmagic.core.data.SoulNetwork;
 import wayoftime.bloodmagic.core.data.SoulTicket;
@@ -57,7 +60,7 @@ public class ItemBloodOrb extends ItemBindableBase implements IBloodOrb, IForgeI
 		if (PlayerHelper.isFakePlayer(player))
 			return super.use(world, player, hand);
 
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 			return super.use(world, player, hand);
 
 		Binding binding = getBinding(stack);
@@ -79,13 +82,13 @@ public class ItemBloodOrb extends ItemBindableBase implements IBloodOrb, IForgeI
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, @Nullable Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.orb.desc").withStyle(ChatFormatting.GRAY));
 
 		BloodOrb orb = getOrb(stack);
 		if (flag.isAdvanced() && orb != null)
-			tooltip.add(Component.translatable("tooltip.bloodmagic.orb.owner", ForgeRegistries.ITEMS.getKey(stack.getItem())).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.bloodmagic.orb.owner", BuiltInRegistries.ITEM.getKey(stack.getItem())).withStyle(ChatFormatting.GRAY));
 
 		super.appendHoverText(stack, world, tooltip, flag);
 	}

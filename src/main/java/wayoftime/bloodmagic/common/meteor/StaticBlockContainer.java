@@ -7,7 +7,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.util.Constants;
 
 public class StaticBlockContainer extends RandomBlockContainer
@@ -28,7 +28,7 @@ public class StaticBlockContainer extends RandomBlockContainer
 	@Override
 	public String getEntry()
 	{
-		return ForgeRegistries.BLOCKS.getKey(block).toString();
+		return BuiltInRegistries.BLOCK.getKey(block).toString();
 	}
 
 	@Override

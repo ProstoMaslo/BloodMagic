@@ -17,7 +17,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.util.Constants;
 
 public abstract class RandomBlockContainer
@@ -37,9 +37,9 @@ public abstract class RandomBlockContainer
 
 			int index = -1;
 			String tagName = splitStr[1];
-//			ForgeRegistries.BLOCKS.tags().tag
-			TagKey<Block> tag = TagKey.create(Registries.BLOCK, new ResourceLocation(tagName));
-//			TagKey<Block> tag = SerializationTags.getInstance().getBlocks().getTag(new ResourceLocation(tagName));
+//			BuiltInRegistries.BLOCK.tags().tag
+			TagKey<Block> tag = TagKey.create(Registries.BLOCK, ResourceLocation.parse(tagName));
+//			TagKey<Block> tag = SerializationTags.getInstance().getBlocks().getTag(ResourceLocation.parse(tagName));
 
 			if (splitStr.length > 2)
 			{
@@ -89,7 +89,7 @@ public abstract class RandomBlockContainer
 			{
 				// Using the old method of parsing the entry
 				RandomBlockContainer container = RandomBlockContainer.parseEntry(entry);
-//				ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(new ResourceLocation(JSONUtils.getString(obj, Constants.JSON.TAG)));
+//				ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(ResourceLocation.parse(JSONUtils.getString(obj, Constants.JSON.TAG)));
 
 				if (container != null)
 				{
@@ -140,7 +140,7 @@ public abstract class RandomBlockContainer
 			{
 				// Using the old method of parsing the entry
 				RandomBlockContainer container = RandomBlockContainer.parseEntry(entry);
-//				ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(new ResourceLocation(JSONUtils.getString(obj, Constants.JSON.TAG)));
+//				ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(ResourceLocation.parse(JSONUtils.getString(obj, Constants.JSON.TAG)));
 
 				if (container != null)
 				{
@@ -172,13 +172,13 @@ public abstract class RandomBlockContainer
 
 	public static RandomBlockContainer parseTagEntry(String str, int index)
 	{
-		TagKey<Block> tag = TagKey.create(Registries.BLOCK, new ResourceLocation(str));
+		TagKey<Block> tag = TagKey.create(Registries.BLOCK, ResourceLocation.parse(str));
 		return new RandomBlockTagContainer(tag, index);
 	}
 
 	public static RandomBlockContainer parseBlockEntry(String str)
 	{
-		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(str));
+		Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(str));
 		if (block == null)
 		{
 			return null;
@@ -190,7 +190,7 @@ public abstract class RandomBlockContainer
 	public static RandomBlockContainer parseFluidEntry(String str)
 	{
 		String fluidName = str;
-		Optional<Holder<Fluid>> holderOptional = ForgeRegistries.FLUIDS.getHolder(new ResourceLocation(fluidName));
+		Optional<Holder<Fluid>> holderOptional = BuiltInRegistries.FLUID.getHolder(ResourceLocation.parse(fluidName));
 		if (holderOptional.isPresent())
 		{
 			Fluid fluid = holderOptional.get().value();

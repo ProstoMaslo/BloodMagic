@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.structures;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import java.util.Random;
 
 import net.minecraft.core.BlockPos;
@@ -15,7 +17,7 @@ public class DungeonTester
 	public static void testDungeonElementWithOutput(ServerLevel world, BlockPos pos)
 	{
 		Dungeon.placeStructureAtPosition(world.random, world, pos);
-//		ResourceLocation resource = new ResourceLocation(BloodMagic.MODID, "t_corridor");
+//		ResourceLocation resource = BloodMagic.rl("t_corridor");
 //
 ////		DungeonStructure structure = new DungeonStructure(resource);
 ////		Map<DungeonStructure, BlockPos> structureMap = new HashMap<DungeonStructure, BlockPos>();

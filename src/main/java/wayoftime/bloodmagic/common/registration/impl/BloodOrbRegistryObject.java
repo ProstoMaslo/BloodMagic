@@ -1,6 +1,6 @@
 package wayoftime.bloodmagic.common.registration.impl;
 
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.common.item.BloodOrb;
 import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 

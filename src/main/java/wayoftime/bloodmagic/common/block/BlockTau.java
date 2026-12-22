@@ -71,7 +71,7 @@ public class BlockTau extends CropBlock
 			if (i < this.getMaxAge())
 			{
 				float f = getGrowthSpeed(this, worldIn, pos);
-				if (net.minecraftforge.common.ForgeHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt((int) (25.0F / f) + 1) == 0))
+				if (net.minecraftforge.common.CommonHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt((int) (25.0F / f) + 1) == 0))
 				{
 					boolean doTransform = false;
 					boolean doGrow = !isStrong;
@@ -85,11 +85,9 @@ public class BlockTau extends CropBlock
 							if (isStrong)
 							{
 								doGrow = true;
-								break;
 							} else if (random.nextDouble() <= TRANSFORM_CHANCE)
 							{
 								doTransform = true;
-								break;
 							}
 						}
 					}
@@ -104,7 +102,7 @@ public class BlockTau extends CropBlock
 							worldIn.setBlock(pos, this.getStateForAge(i + 1), 2);
 						}
 
-						net.minecraftforge.common.ForgeHooks.onCropsGrowPost(worldIn, pos, state);
+						net.minecraftforge.common.CommonHooks.onCropsGrowPost(worldIn, pos, state);
 					}
 				}
 			}
@@ -137,11 +135,9 @@ public class BlockTau extends CropBlock
 					if (isStrong)
 					{
 						doGrow = true;
-						break;
 					} else if (worldIn.random.nextDouble() <= TRANSFORM_CHANCE)
 					{
 						doTransform = true;
-						break;
 					}
 				}
 			}
@@ -156,7 +152,7 @@ public class BlockTau extends CropBlock
 					worldIn.setBlock(pos, this.getStateForAge(newAge), 2);
 				}
 
-				net.minecraftforge.common.ForgeHooks.onCropsGrowPost(worldIn, pos, state);
+				net.minecraftforge.common.CommonHooks.onCropsGrowPost(worldIn, pos, state);
 			}
 		}
 	}

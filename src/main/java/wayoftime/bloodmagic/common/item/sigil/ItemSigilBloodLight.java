@@ -98,16 +98,16 @@ public class ItemSigilBloodLight extends ItemSigilBase
 
 	public int getCooldownRemainder(ItemStack stack)
 	{
-		return NBTHelper.checkNBT(stack).getTag().getInt(Constants.NBT.TICKS_REMAINING);
+		return NBTHelper.read(stack).getInt(Constants.NBT.TICKS_REMAINING);
 	}
 
 	public void reduceCooldown(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack).getTag().putInt(Constants.NBT.TICKS_REMAINING, getCooldownRemainder(stack) - 1);
+		NBTHelper.putInt(stack, Constants.NBT.TICKS_REMAINING, getCooldownRemainder(stack) - 1);
 	}
 
 	public void resetCooldown(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack).getTag().putInt(Constants.NBT.TICKS_REMAINING, 10);
+		NBTHelper.putInt(stack, Constants.NBT.TICKS_REMAINING, 10);
 	}
 }

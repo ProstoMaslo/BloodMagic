@@ -24,7 +24,7 @@ import wayoftime.bloodmagic.common.tile.routing.TileRoutingNode;
 
 public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNode>
 {
-	private static final ResourceLocation beamTexture = new ResourceLocation(BloodMagic.MODID, "textures/entities/nodebeam.png");
+	private static final ResourceLocation beamTexture = BloodMagic.rl("textures/entities/nodebeam.png");
 	private static final Minecraft mc = Minecraft.getInstance();
 
 	public RenderItemRoutingNode(BlockEntityRendererProvider.Context context)
@@ -89,7 +89,6 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 				boolean doRender = wantedPos.equals(masterPos) || (xd > 0 || (xd == 0 && zd > 0 || (zd == 0 && yd > 0)));
 				if (!doRender)
 				{
-					continue;
 				}
 
 				double distance = Math.sqrt(xd * xd + yd * yd + zd * zd);

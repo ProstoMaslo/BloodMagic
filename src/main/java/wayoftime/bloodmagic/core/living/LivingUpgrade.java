@@ -36,7 +36,7 @@ import net.minecraft.Util;
 @JsonAdapter(LivingUpgrade.Deserializer.class)
 public class LivingUpgrade
 {
-	public static final LivingUpgrade DUMMY = new LivingUpgrade(new ResourceLocation("dummy"), levels -> levels.add(new Level(0, 0)));
+	public static final LivingUpgrade DUMMY = new LivingUpgrade(ResourceLocation.parse("dummy"), levels -> levels.add(new Level(0, 0)));
 
 	private final ResourceLocation key;
 	private final Set<ResourceLocation> incompatible;
@@ -248,7 +248,7 @@ public class LivingUpgrade
 				throws JsonParseException
 		{
 			JsonObject json = element.getAsJsonObject();
-			ResourceLocation id = new ResourceLocation(json.getAsJsonPrimitive("id").getAsString());
+			ResourceLocation id = ResourceLocation.parse(json.getAsJsonPrimitive("id").getAsString());
 			List<Level> levels = context.deserialize(json.getAsJsonArray("levels"), new TypeToken<List<Level>>()
 			{
 			}.getType());
@@ -262,7 +262,7 @@ public class LivingUpgrade
 			{
 				String[] incompatibilities = context.deserialize(json.getAsJsonArray("incompatibilities"), String[].class);
 				for (String incompatible : incompatibilities)
-					upgrade.addIncompatibility(new ResourceLocation(incompatible));
+					upgrade.addIncompatibility(ResourceLocation.parse(incompatible));
 			}
 
 			if (json.has("bonuses"))

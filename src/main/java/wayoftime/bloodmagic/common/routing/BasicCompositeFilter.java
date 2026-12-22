@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.common.item.routing.IFilterKey;
 import wayoftime.bloodmagic.util.Utils;
 
@@ -58,7 +58,6 @@ public class BasicCompositeFilter implements IItemFilter
         for (int i = 0; i < itemHandler.getSlots(); i++) {
             ItemStack testStack = itemHandler.getStackInSlot(i);
             if (testStack.isEmpty()) {
-                continue;
             }
             if (doesStackPassFilter(testStack)) {
                 maxCount -= testStack.getCount();
@@ -121,7 +120,6 @@ public class BasicCompositeFilter implements IItemFilter
 		{
 			ItemStack inputStack = itemHandler.getStackInSlot(slot);
 			if (inputStack.isEmpty() || itemHandler.extractItem(slot, inputStack.getCount(), true).isEmpty()) {
-				continue;
 			}
 
 			int allowedAmount = 0;
@@ -132,7 +130,6 @@ public class BasicCompositeFilter implements IItemFilter
 
 			if (allowedAmount <= 0)
 			{
-				continue;
 			}
 
 			ItemStack testStack = inputStack.copy();
@@ -143,7 +140,6 @@ public class BasicCompositeFilter implements IItemFilter
 			if (!remainderStack.isEmpty() && remainderStack.getCount() == allowedAmount)
 			{
 				// Nothing has changed. Moving on!
-				continue;
 			}
 
 			itemHandler.extractItem(slot, changeAmount, false);

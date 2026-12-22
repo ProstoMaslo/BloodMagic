@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import java.util.EnumMap;
 
 import javax.annotation.Nullable;
@@ -88,19 +90,14 @@ public class BlockDemonCrystal extends Block implements EntityBlock
 		{
 		case CORROSIVE:
 			stack = new ItemStack(BloodMagicItems.CORROSIVE_CRYSTAL.get());
-			break;
 		case DEFAULT:
 			stack = new ItemStack(BloodMagicItems.RAW_CRYSTAL.get());
-			break;
 		case DESTRUCTIVE:
 			stack = new ItemStack(BloodMagicItems.DESTRUCTIVE_CRYSTAL.get());
-			break;
 		case STEADFAST:
 			stack = new ItemStack(BloodMagicItems.STEADFAST_CRYSTAL.get());
-			break;
 		case VENGEFUL:
 			stack = new ItemStack(BloodMagicItems.VENGEFUL_CRYSTAL.get());
-			break;
 		}
 
 		stack.setCount(crystalNumber);

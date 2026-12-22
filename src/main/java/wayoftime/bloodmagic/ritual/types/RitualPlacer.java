@@ -12,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -53,7 +53,6 @@ public class RitualPlacer extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		AreaDescriptor areaDescriptor = masterRitualStone.getBlockRange(PLACER_RANGE);
@@ -64,20 +63,17 @@ public class RitualPlacer extends Ritual
 
 			if (itemHandler == null)
 			{
-				return;
 			}
 
 			posLoop: for (BlockPos blockPos : areaDescriptor.getContainedPositions(masterRitualStone.getMasterBlockPos()))
 			{
 				BlockPlaceContext ctx = new BlockPlaceContext(world, null, InteractionHand.MAIN_HAND, ItemStack.EMPTY, BlockHitResult.miss(new Vec3(0, 0, 0), Direction.UP, blockPos));
 				if (!world.getBlockState(blockPos).canBeReplaced(ctx))
-					continue;
 
 				for (int invSlot = 0; invSlot < itemHandler.getSlots(); invSlot++)
 				{
 					ItemStack stack = itemHandler.extractItem(invSlot, 1, true);
 					if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem))
-						continue;
 
 					Block blockToPlace = Block.byItem(stack.getItem());
 					if (!BlockProtectionHelper.tryPlaceBlock(world, blockPos, blockToPlace.defaultBlockState(), masterRitualStone.getOwner()))

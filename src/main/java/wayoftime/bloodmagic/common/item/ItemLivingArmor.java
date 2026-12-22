@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item;
 
+import net.minecraft.world.item.Item;
+
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -17,9 +19,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.extensions.IForgeItem;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.core.LivingArmorRegistrar;
 import wayoftime.bloodmagic.core.living.ILivingContainer;
 import wayoftime.bloodmagic.core.living.LivingStats;
@@ -157,7 +158,6 @@ public class ItemLivingArmor extends ArmorItem implements ILivingContainer, Expa
 //			livingEntity.attackEntityFrom(source, amount)
 //		}
 			livingEntity.hurt(livingEntity.damageSources().magic(), 2.0F);
-			return;
 		}
 
 //        stack.damage((int) damage, livingEntity, entity -> {});
@@ -170,7 +170,7 @@ public class ItemLivingArmor extends ArmorItem implements ILivingContainer, Expa
 
     @Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		ILivingContainer.appendLivingTooltip(stack, getLivingStats(stack), tooltip, true);
 	}

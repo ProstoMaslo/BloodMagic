@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.anointment;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,13 +36,13 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.core.living.LivingUpgrade.Level;
 
 @JsonAdapter(Anointment.Deserializer.class)
 public class Anointment
 {
-	public static final Anointment DUMMY = new Anointment(new ResourceLocation("dummy"));
+	public static final Anointment DUMMY = new Anointment(ResourceLocation.parse("dummy"));
 
 	private final ResourceLocation key;
 	private final Set<ResourceLocation> incompatible;
@@ -124,10 +126,10 @@ public class Anointment
 			Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
 			this.getAttributeProvider().handleAttributes(holder, modifiers, UUID.nameUUIDFromBytes(this.getKey().toString().getBytes()), this, 1);
 
-			if (stack.hasTag() && stack.getTag().contains("AttributeModifiers", 9))
+			if (NBTHelper.hasTag(stack) && NBTHelper.read(stack).contains("AttributeModifiers", 9))
 			{
 //		         multimap = HashMultimap.create();
-				ListTag listnbt = stack.getTag().getList("AttributeModifiers", 10);
+				ListTag listnbt = NBTHelper.read(stack).getList("AttributeModifiers", 10);
 				List<Integer> removeList = new ArrayList<Integer>();
 
 				for (int i = 0; i < listnbt.size(); i++)
@@ -135,7 +137,7 @@ public class Anointment
 					CompoundTag compoundnbt = listnbt.getCompound(i);
 					if (!compoundnbt.contains("Slot", 8) || compoundnbt.getString("Slot").equals(slot.getName()))
 					{
-						Optional<Attribute> optional = Optional.ofNullable(ForgeRegistries.ATTRIBUTES.getValue(ResourceLocation.tryParse(compoundnbt.getString("AttributeName"))));
+						Optional<Attribute> optional = Optional.ofNullable(BuiltInRegistries.ATTRIBUTES.get(ResourceLocation.tryParse(compoundnbt.getString("AttributeName"))));
 						if (optional.isPresent())
 						{
 							AttributeModifier attributemodifier = AttributeModifier.load(compoundnbt);
@@ -161,10 +163,10 @@ public class Anointment
 
 				if (removeList.size() >= 1)
 				{
-					stack.getTag().put("AttributeModifiers", listnbt);
+					NBTHelper.put(stack, "AttributeModifiers", listnbt);
 					if (listnbt.isEmpty())
 					{
-						stack.getTag().remove("AttributeModifiers");
+						NBTHelper.remove(stack, "AttributeModifiers");
 					}
 				}
 			}
@@ -285,7 +287,7 @@ public class Anointment
 				throws JsonParseException
 		{
 			JsonObject json = element.getAsJsonObject();
-			ResourceLocation id = new ResourceLocation(json.getAsJsonPrimitive("id").getAsString());
+			ResourceLocation id = ResourceLocation.parse(json.getAsJsonPrimitive("id").getAsString());
 			List<Level> levels = context.deserialize(json.getAsJsonArray("levels"), new TypeToken<List<Level>>()
 			{
 			}.getType());
@@ -299,7 +301,7 @@ public class Anointment
 //			{
 //				String[] incompatibilities = context.deserialize(json.getAsJsonArray("incompatibilities"), String[].class);
 //				for (String incompatible : incompatibilities)
-//					upgrade.addIncompatibility(new ResourceLocation(incompatible));
+//					upgrade.addIncompatibility(ResourceLocation.parse(incompatible));
 //			}
 
 			if (json.has("bonuses"))

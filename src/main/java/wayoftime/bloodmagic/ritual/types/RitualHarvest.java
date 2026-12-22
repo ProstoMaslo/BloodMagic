@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -60,7 +60,6 @@ public class RitualHarvest extends Ritual
 		if (masterRitualStone.getOwnerNetwork().getCurrentEssence() < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		int harvested = 0;
@@ -125,7 +124,6 @@ public class RitualHarvest extends Ritual
 					for (ItemStack stack : drops)
 					{
 						if (stack.isEmpty())
-							continue;
 
 						// TODO I wrote this, but didn't actually think about whether it should be a
 						// thing. Remove the true if we want to keep it

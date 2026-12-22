@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.core.data;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -8,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraftforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
 public class Binding implements INBTSerializable<CompoundTag>
 {
@@ -68,10 +70,10 @@ public class Binding implements INBTSerializable<CompoundTag>
 	@Nullable
 	public static Binding fromStack(ItemStack stack)
 	{
-		if (!stack.hasTag()) // Definitely hasn't been bound yet.
+		if (!NBTHelper.hasTag(stack)) // Definitely hasn't been bound yet.
 			return null;
 
-		Tag bindingTag = stack.getTag().get("binding");
+		Tag bindingTag = NBTHelper.read(stack).get("binding");
 		if (bindingTag == null || bindingTag.getId() != 10) // Make sure it's both a tag compound and that it has actual
 															// data.
 			return null;

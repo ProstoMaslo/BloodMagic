@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.entity.projectile;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -55,10 +57,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.item.BloodMagicItems;
 import wayoftime.bloodmagic.will.PlayerDemonWillHandler;
@@ -166,7 +167,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 	public static int getCustomColor(ItemStack p_36885_)
 	{
-		CompoundTag compoundtag = p_36885_.getTag();
+		CompoundTag compoundtag = NBTHelper.read(p_36885_);
 		return compoundtag != null && compoundtag.contains("CustomPotionColor", 99)
 				? compoundtag.getInt("CustomPotionColor")
 				: -1;
@@ -249,7 +250,6 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 					if (aabb.move(blockpos).contains(vec31))
 					{
 						this.inGround = true;
-						break;
 					}
 				}
 			}
@@ -306,7 +306,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 					}
 				}
 
-				if (hitresult != null && hitresult.getType() != HitResult.Type.MISS && !flag && !net.minecraftforge.event.ForgeEventFactory.onProjectileImpact(this, hitresult))
+				if (hitresult != null && hitresult.getType() != HitResult.Type.MISS && !flag && !net.neoforged.neoforge.event.EventHooks.onProjectileImpact(this, hitresult))
 				{
 					this.onHit(hitresult);
 					this.hasImpulse = true;
@@ -314,7 +314,6 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 				if (entityhitresult == null || this.getPierceLevel() <= 0)
 				{
-					break;
 				}
 
 				hitresult = null;
@@ -418,7 +417,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 		compound.putDouble("damage", this.damage);
 //	      compound.putBoolean("crit", this.getIsCritical());
 //	      compound.putByte("PierceLevel", this.getPierceLevel());
-		compound.putString("SoundEvent", ForgeRegistries.SOUND_EVENTS.getKey(this.hitSound).toString());
+		compound.putString("SoundEvent", BuiltInRegistries.SOUND_EVENT.getKey(this.hitSound).toString());
 //	      compound.putBoolean("ShotFromCrossbow", this.getShotFromCrossbow());
 		compound.putDouble("willDrop", willDrop);
 //		this.containedStack.write(compound);
@@ -426,7 +425,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 		if (this.potion != Potions.EMPTY)
 		{
-			compound.putString("Potion", ForgeRegistries.POTIONS.getKey(this.potion).toString());
+			compound.putString("Potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
 		}
 
 		if (this.fixedColor)
@@ -481,7 +480,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 //	      this.setIsCritical(compound.getBoolean("crit"));
 //	      this.setPierceLevel(compound.getByte("PierceLevel"));
 //	      if (compound.contains("SoundEvent", 8)) {
-//	         this.hitSound = Registry.SOUND_EVENT.getOptional(new ResourceLocation(compound.getString("SoundEvent"))).orElse(this.getHitEntitySound());
+//	         this.hitSound = Registry.SOUND_EVENT.getOptional(ResourceLocation.parse(compound.getString("SoundEvent"))).orElse(this.getHitEntitySound());
 //	      }
 //
 //	      this.setShotFromCrossbow(compound.getBoolean("ShotFromCrossbow"));
@@ -536,7 +535,6 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 			if (this.piercedEntities.size() >= this.getPierceLevel() + 1)
 			{
 				this.discard();
-				return;
 			}
 
 			this.piercedEntities.add(entity.getId());
@@ -573,7 +571,6 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 		{
 			if (flag)
 			{
-				return;
 			}
 
 			if (!entity.isAlive() && entity1 instanceof Player && entity instanceof LivingEntity)

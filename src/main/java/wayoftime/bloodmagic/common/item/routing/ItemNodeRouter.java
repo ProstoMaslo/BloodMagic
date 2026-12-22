@@ -12,8 +12,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.routing.IMasterRoutingNode;
 import wayoftime.bloodmagic.common.routing.INodeRenderer;
@@ -33,11 +33,10 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
-		CompoundTag tag = stack.getTag();
+		if (!NBTHelper.hasTag(stack))
+		CompoundTag tag = NBTHelper.read(stack);
 		BlockPos coords = getBlockPos(stack);
 
 		if (coords != null && tag != null)
@@ -211,14 +210,12 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 
 	public BlockPos getBlockPos(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		return new BlockPos(stack.getTag().getInt(Constants.NBT.X_COORD), stack.getTag().getInt(Constants.NBT.Y_COORD), stack.getTag().getInt(Constants.NBT.Z_COORD));
+		return new BlockPos(NBTHelper.read(stack).getInt(Constants.NBT.X_COORD), NBTHelper.read(stack).getInt(Constants.NBT.Y_COORD), NBTHelper.read(stack).getInt(Constants.NBT.Z_COORD));
 	}
 
 	public ItemStack setBlockPos(ItemStack stack, BlockPos pos)
 	{
-		NBTHelper.checkNBT(stack);
-		CompoundTag itemTag = stack.getTag();
+		CompoundTag itemTag = NBTHelper.read(stack);
 		itemTag.putInt(Constants.NBT.X_COORD, pos.getX());
 		itemTag.putInt(Constants.NBT.Y_COORD, pos.getY());
 		itemTag.putInt(Constants.NBT.Z_COORD, pos.getZ());

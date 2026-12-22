@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.recipe.helper;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import javax.annotation.Nonnull;
 
 import com.google.gson.Gson;
@@ -17,8 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.util.Constants;
 
 /**
@@ -54,14 +56,14 @@ public class SerializerHelper
 	public static JsonElement serializeItemStack(@Nonnull ItemStack stack)
 	{
 		JsonObject json = new JsonObject();
-		json.addProperty(Constants.JSON.ITEM, ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
+		json.addProperty(Constants.JSON.ITEM, BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
 		if (stack.getCount() > 1)
 		{
 			json.addProperty(Constants.JSON.COUNT, stack.getCount());
 		}
-		if (stack.hasTag())
+		if (NBTHelper.hasTag(stack))
 		{
-			json.addProperty(Constants.JSON.NBT, stack.getTag().toString());
+			json.addProperty(Constants.JSON.NBT, NBTHelper.read(stack).toString());
 		}
 		return json;
 	}
@@ -88,8 +90,8 @@ public class SerializerHelper
 		{
 			throw new JsonSyntaxException("Expected amount to be greater than zero.");
 		}
-		ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, Constants.JSON.FLUID));
-		Fluid fluid = ForgeRegistries.FLUIDS.getValue(resourceLocation);
+		ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.getAsString(json, Constants.JSON.FLUID));
+		Fluid fluid = BuiltInRegistries.FLUID.get(resourceLocation);
 		if (fluid == null || fluid == Fluids.EMPTY)
 		{
 			throw new JsonSyntaxException("Invalid fluid type '" + resourceLocation + "'");
@@ -118,11 +120,11 @@ public class SerializerHelper
 	public static JsonElement serializeFluidStack(@Nonnull FluidStack stack)
 	{
 		JsonObject json = new JsonObject();
-		json.addProperty(Constants.JSON.FLUID, ForgeRegistries.FLUIDS.getKey(stack.getFluid()).toString());
+		json.addProperty(Constants.JSON.FLUID, BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
 		json.addProperty(Constants.JSON.AMOUNT, stack.getAmount());
-		if (stack.hasTag())
+		if (NBTHelper.hasTag(stack))
 		{
-			json.addProperty(Constants.JSON.NBT, stack.getTag().toString());
+			json.addProperty(Constants.JSON.NBT, NBTHelper.read(stack).toString());
 		}
 		return json;
 	}

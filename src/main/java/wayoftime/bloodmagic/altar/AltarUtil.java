@@ -34,7 +34,6 @@ public class AltarUtil
 				BlockState worldState = world.getBlockState(componentPos);
 
 				if (component.getComponent() == ComponentType.NOTAIR && !worldState.isAir() && !worldState.liquid())
-					continue;
 
 				List<BlockState> validStates = BloodMagicAPI.INSTANCE.getComponentStates(component.getComponent());
 				if (!validStates.contains(worldState))
@@ -55,7 +54,6 @@ public class AltarUtil
 		for (AltarComponent component : currentTier.getAltarComponents())
 		{
 			if (!component.isUpgradeSlot() || component.getComponent() != ComponentType.BLOODRUNE)
-				continue;
 
 			BlockPos componentPos = pos.offset(component.getOffset());
 			BlockState state = world.getBlockState(componentPos);
@@ -79,7 +77,6 @@ public class AltarUtil
 				BlockPos componentPos = pos.offset(component.getOffset());
 				BlockState worldState = world.getBlockState(componentPos);
 				if (component.getComponent() == ComponentType.NOTAIR && !worldState.isAir() && !worldState.liquid())
-					continue;
 
 				List<BlockState> validStates = BloodMagicAPI.INSTANCE.getComponentStates(component.getComponent());
 				if (!validStates.contains(worldState))

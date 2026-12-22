@@ -8,8 +8,8 @@ import wayoftime.bloodmagic.BloodMagic;
 
 public class BloodMagicDamageTypes {
 
-    public static final ResourceKey<DamageType> SACRIFICE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(BloodMagic.MODID, "sacrifice"));
-    public static final ResourceKey<DamageType> RITUAL = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(BloodMagic.MODID, "ritual"));
-    public static final ResourceKey<DamageType> SPIKE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(BloodMagic.MODID, "spike"));
+    public static final ResourceKey<DamageType> SACRIFICE = ResourceKey.create(Registries.DAMAGE_TYPE, BloodMagic.rl("sacrifice"));
+    public static final ResourceKey<DamageType> RITUAL = ResourceKey.create(Registries.DAMAGE_TYPE, BloodMagic.rl("ritual"));
+    public static final ResourceKey<DamageType> SPIKE = ResourceKey.create(Registries.DAMAGE_TYPE, BloodMagic.rl("spike"));
 
 }

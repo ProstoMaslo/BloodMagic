@@ -34,14 +34,12 @@ public class HarvestHandlerNetherWart implements IHarvestHandler
 		for (ItemStack stack : blockDrops)
 		{
 			if (stack.isEmpty())
-				continue;
 
 			// This hurts my soul.
 			if (stack.getItem() instanceof BlockItem && ((BlockItem) stack.getItem()).getBlock() == state.getBlock())
 			{
 				stack.shrink(1);
 				foundSeed = true;
-				break;
 			}
 		}
 
@@ -55,7 +53,6 @@ public class HarvestHandlerNetherWart implements IHarvestHandler
 			for (ItemStack stack : blockDrops)
 			{
 				if (stack.isEmpty())
-					continue;
 
 				drops.add(stack);
 			}

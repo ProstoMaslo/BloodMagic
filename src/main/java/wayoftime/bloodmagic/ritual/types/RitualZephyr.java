@@ -48,7 +48,6 @@ public class RitualZephyr extends Ritual
 			if (currentEssence < getRefreshCost())
 			{
 				masterRitualStone.getOwnerNetwork().causeNausea();
-				return;
 			}
 
 			AreaDescriptor zephyrRange = masterRitualStone.getBlockRange(ZEPHYR_RANGE);
@@ -60,7 +59,6 @@ public class RitualZephyr extends Ritual
 			{
 				if (!entityItem.isAlive())
 				{
-					continue;
 				}
 
 				ItemStack copyStack = entityItem.getItem().copy();

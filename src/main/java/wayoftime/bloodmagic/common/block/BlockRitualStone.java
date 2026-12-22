@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,7 +30,7 @@ public class BlockRitualStone extends Block implements IRitualStone
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, @Nullable BlockGetter world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.decoration.safe").withStyle(ChatFormatting.GRAY));
 		super.appendHoverText(stack, world, tooltip, flag);
@@ -60,25 +62,18 @@ public class BlockRitualStone extends Block implements IRitualStone
 		{
 		case AIR:
 			runeBlock = BloodMagicBlocks.AIR_RITUAL_STONE.get();
-			break;
 		case BLANK:
 			runeBlock = BloodMagicBlocks.BLANK_RITUAL_STONE.get();
-			break;
 		case DAWN:
 			runeBlock = BloodMagicBlocks.DAWN_RITUAL_STONE.get();
-			break;
 		case DUSK:
 			runeBlock = BloodMagicBlocks.DUSK_RITUAL_STONE.get();
-			break;
 		case EARTH:
 			runeBlock = BloodMagicBlocks.EARTH_RITUAL_STONE.get();
-			break;
 		case FIRE:
 			runeBlock = BloodMagicBlocks.FIRE_RITUAL_STONE.get();
-			break;
 		case WATER:
 			runeBlock = BloodMagicBlocks.WATER_RITUAL_STONE.get();
-			break;
 		}
 
 		BlockState newState = runeBlock.defaultBlockState();

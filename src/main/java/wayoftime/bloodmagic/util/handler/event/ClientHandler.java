@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,14 +36,14 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.IFluidTank;
+import net.neoforged.fml.common.Mod;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.joml.Matrix4f;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.client.render.BloodMagicRenderer;
@@ -57,7 +61,7 @@ import wayoftime.bloodmagic.will.DemonWillHolder;
 import java.util.HashMap;
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
 //@OnlyIn(Dist.CLIENT)
 public class ClientHandler
 {
@@ -69,7 +73,7 @@ public class ClientHandler
 	public static ResourceLocation ritualStoneAir = BloodMagic.rl("block/airritualstone");;
 	public static ResourceLocation ritualStoneDawn = BloodMagic.rl("block/dawnritualstone");;
 	public static ResourceLocation ritualStoneDusk = BloodMagic.rl("block/duskritualstone");;
-	public static ResourceLocation boarder = new ResourceLocation("block/chiseled_sandstone");
+	public static ResourceLocation boarder = ResourceLocation.parse("block/chiseled_sandstone");
 //	public static TextureAtlasSprite blankBloodRune;
 //	public static TextureAtlasSprite stoneBrick;
 //	public static TextureAtlasSprite glowstone;
@@ -105,7 +109,7 @@ public class ClientHandler
 
 	public static ResourceLocation getResource(String path)
 	{
-		ResourceLocation rl = resourceMap.containsKey(path) ? resourceMap.get(path) : new ResourceLocation(path);
+		ResourceLocation rl = resourceMap.containsKey(path) ? resourceMap.get(path) : ResourceLocation.parse(path);
 		if (!resourceMap.containsKey(path))
 			resourceMap.put(path, rl);
 		return rl;
@@ -127,10 +131,10 @@ public class ClientHandler
 //		ritualStoneDusk = forName(event.getMap(), "duskritualstone", BLOCKS);
 
 //		blankBloodRune = forName(event.getAtlas(), "blankrune", BLOCKS);
-//		stoneBrick = event.getAtlas().getSprite(new ResourceLocation("minecraft:block/stonebrick"));
-//		glowstone = event.getAtlas().getSprite(new ResourceLocation("minecraft:block/glowstone"));
+//		stoneBrick = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/stonebrick"));
+//		glowstone = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/glowstone"));
 //		bloodStoneBrick = forName(event.getMap(), "BloodStoneBrick", BLOCKS);
-//		beacon = event.getAtlas().getSprite(new ResourceLocation("minecraft:block/beacon"));
+//		beacon = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/beacon"));
 //		crystalCluster = forName(event.getMap(), "ShardCluster", BLOCKS);
 //	}
 
@@ -138,7 +142,6 @@ public class ClientHandler
 	public static void render(RenderLevelStageEvent event)
 	{
 		if(event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
-			return;
 		LocalPlayer player = minecraft.player;
 		Level world = player.getCommandSenderWorld();
 
@@ -181,7 +184,6 @@ public class ClientHandler
 		}
 
 		if (minecraft.hitResult == null || minecraft.hitResult.getType() != HitResult.Type.BLOCK)
-			return;
 
 		BlockEntity tileEntity = world.getBlockEntity(((BlockHitResult) minecraft.hitResult).getBlockPos());
 
@@ -197,7 +199,7 @@ public class ClientHandler
 
 	private static TextureAtlasSprite forName(TextureAtlas textureMap, String name, String dir)
 	{
-		return textureMap.getSprite(new ResourceLocation(BloodMagic.MODID + dir + "/" + name));
+		return textureMap.getSprite(ResourceLocation.parse(BloodMagic.MODID + dir + "/" + name));
 	}
 
 	private static void renderRitualStones(PoseStack stack, MultiBufferSource renderer, LocalPlayer player, float partialTicks)
@@ -211,7 +213,6 @@ public class ClientHandler
 		Ritual ritual = BloodMagic.RITUAL_MANAGER.getRitual(ritualDiviner.getCurrentRitual(player.getInventory().getSelected()));
 
 		if (ritual == null)
-			return;
 
 		BlockPos vec3, vX;
 		vec3 = ((BlockHitResult) minecraft.hitResult).getBlockPos();
@@ -236,25 +237,18 @@ public class ClientHandler
 				{
 				case BLANK:
 					rl = ritualStoneBlank;
-					break;
 				case WATER:
 					rl = ritualStoneWater;
-					break;
 				case FIRE:
 					rl = ritualStoneFire;
-					break;
 				case EARTH:
 					rl = ritualStoneEarth;
-					break;
 				case AIR:
 					rl = ritualStoneAir;
-					break;
 				case DAWN:
 					rl = ritualStoneDawn;
-					break;
 				case DUSK:
 					rl = ritualStoneDusk;
-					break;
 				}
 
 				Model3D model = getBlockModel(rl);
@@ -277,7 +271,6 @@ public class ClientHandler
 
 		if (ritual == null)
 		{
-			return;
 		}
 
 		BlockPos vec3, vX;
@@ -304,25 +297,18 @@ public class ClientHandler
 				{
 				case BLANK:
 					rl = ritualStoneBlank;
-					break;
 				case WATER:
 					rl = ritualStoneWater;
-					break;
 				case FIRE:
 					rl = ritualStoneFire;
-					break;
 				case EARTH:
 					rl = ritualStoneEarth;
-					break;
 				case AIR:
 					rl = ritualStoneAir;
-					break;
 				case DAWN:
 					rl = ritualStoneDawn;
-					break;
 				case DUSK:
 					rl = ritualStoneDusk;
-					break;
 				}
 
 				Model3D model = getBlockModel(rl);
@@ -352,7 +338,6 @@ public class ClientHandler
 				AreaDescriptor descriptor = masterRitualStone.getBlockRange(range);
 				if (descriptor == null)
 				{
-					return;
 				}
 
 				stack.pushPose();
@@ -546,11 +531,11 @@ public class ClientHandler
 			else
 			{
 				// TODO translation keys
-				tooltip.add(applyFormat(Component.literal("Fluid Registry: " + ForgeRegistries.FLUIDS.getKey(fluid.getFluid())), ChatFormatting.DARK_GRAY));
+				tooltip.add(applyFormat(Component.literal("Fluid Registry: " + BuiltInRegistries.FLUID.getKey(fluid.getFluid())), ChatFormatting.DARK_GRAY));
 				tooltip.add(applyFormat(Component.literal("Density: " + fluid.getFluid().getFluidType().getDensity(fluid)), ChatFormatting.DARK_GRAY));
 				tooltip.add(applyFormat(Component.literal("Temperature: " + fluid.getFluid().getFluidType().getTemperature(fluid)), ChatFormatting.DARK_GRAY));
 				tooltip.add(applyFormat(Component.literal("Viscosity: " + fluid.getFluid().getFluidType().getViscosity(fluid)), ChatFormatting.DARK_GRAY));
-				tooltip.add(applyFormat(Component.literal("NBT Data: " + fluid.getTag()), ChatFormatting.DARK_GRAY));
+				tooltip.add(applyFormat(Component.literal("NBT Data: " + NBTHelper.read(fluid)), ChatFormatting.DARK_GRAY));
 			}
 		}
 

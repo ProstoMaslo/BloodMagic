@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraftforge.registries.ObjectHolder;
+import net.neoforged.neoforge.registries.ObjectHolder;
 import wayoftime.bloodmagic.common.block.BlockSpikeTrap;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.tile.base.TileTicking;
@@ -35,7 +35,6 @@ public class TileSpikeTrap extends TileTicking
 	public void onUpdate()
 	{
 		if (level == null)
-			return;
 		if (!level.isClientSide)
 		{
 			boolean flag = getBlockState().getValue(BlockSpikeTrap.ACTIVE);

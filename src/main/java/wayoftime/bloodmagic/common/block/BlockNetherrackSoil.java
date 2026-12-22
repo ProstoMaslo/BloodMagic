@@ -111,7 +111,7 @@ public class BlockNetherrackSoil extends Block
 //	 */
 //	public void onFallenUpon(World worldIn, BlockPos pos, Entity entityIn, float fallDistance)
 //	{
-//		if (!worldIn.isRemote && net.minecraftforge.common.ForgeHooks.onFarmlandTrample(worldIn, pos, Blocks.NETHERRACK.getDefaultState(), fallDistance, entityIn))
+//		if (!worldIn.isRemote && net.minecraftforge.common.CommonHooks.onFarmlandTrample(worldIn, pos, Blocks.NETHERRACK.getDefaultState(), fallDistance, entityIn))
 //		{ // Forge: Move logic to Entity#canTrample
 //			turnToDirt(worldIn.getBlockState(pos), worldIn, pos);
 //		}

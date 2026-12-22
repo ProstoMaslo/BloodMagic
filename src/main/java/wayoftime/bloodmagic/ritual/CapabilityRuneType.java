@@ -3,11 +3,6 @@ package wayoftime.bloodmagic.ritual;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilitySerializable;
-import net.minecraftforge.common.util.LazyOptional;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.util.Constants;
 
@@ -17,7 +12,7 @@ public final class CapabilityRuneType implements ICapabilitySerializable<Compoun
 	public static final Capability<CapabilityRuneType> INSTANCE = CapabilityManager.get(new CapabilityToken<>()
 	{
 	});
-	public static final ResourceLocation ID = new ResourceLocation(BloodMagic.MODID, Constants.NAMES.RUNE_CAPABILITY_NAME);
+	public static final ResourceLocation ID = BloodMagic.rl(Constants.NAMES.RUNE_CAPABILITY_NAME);
 
 	private IRitualStoneTile instance;
 

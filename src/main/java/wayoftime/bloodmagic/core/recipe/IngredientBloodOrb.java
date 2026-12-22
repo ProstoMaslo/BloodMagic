@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.IIngredientSerializer;
-import net.minecraftforge.common.crafting.VanillaIngredientSerializer;
+import net.neoforged.neoforge.common.crafting.IIngredientSerializer;
+import net.neoforged.neoforge.common.crafting.VanillaIngredientSerializer;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.item.BloodOrb;
 import wayoftime.bloodmagic.core.registry.OrbRegistry;
@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 public class IngredientBloodOrb extends Ingredient
 {
-	public static final ResourceLocation NAME = new ResourceLocation(BloodMagic.MODID, "bloodorb");
+	public static final ResourceLocation NAME = BloodMagic.rl("bloodorb");
 
 	public final int orbTier;
 

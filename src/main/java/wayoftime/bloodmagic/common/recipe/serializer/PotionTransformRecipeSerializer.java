@@ -68,7 +68,7 @@ public class PotionTransformRecipeSerializer<RECIPE extends RecipePotionTransfor
 			for (JsonElement element : mainArray)
 			{
 				JsonObject obj = element.getAsJsonObject();
-				MobEffect outputEffect = BloodMagicPotions.getEffect(new ResourceLocation(GsonHelper.getAsString(obj, Constants.JSON.EFFECT)));
+				MobEffect outputEffect = BloodMagicPotions.getEffect(ResourceLocation.parse(GsonHelper.getAsString(obj, Constants.JSON.EFFECT)));
 				int baseDuration = GsonHelper.getAsInt(obj, Constants.JSON.DURATION);
 
 				outputEffectList.add(Pair.of(outputEffect, baseDuration));
@@ -82,7 +82,7 @@ public class PotionTransformRecipeSerializer<RECIPE extends RecipePotionTransfor
 
 			for (JsonElement element : mainArray)
 			{
-				MobEffect inputEffect = BloodMagicPotions.getEffect(new ResourceLocation(GsonHelper.convertToString(element, Constants.JSON.EFFECT)));
+				MobEffect inputEffect = BloodMagicPotions.getEffect(ResourceLocation.parse(GsonHelper.convertToString(element, Constants.JSON.EFFECT)));
 
 				inputEffectList.add(inputEffect);
 			}

@@ -35,7 +35,6 @@ public class RitualCrystalSplit extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -45,7 +44,6 @@ public class RitualCrystalSplit extends Ritual
 		BlockEntity tile = world.getBlockEntity(rawPos);
 		if (!(tile instanceof TileDemonCrystal) || ((TileDemonCrystal) tile).getWillType() != EnumDemonWillType.DEFAULT)
 		{
-			return;
 		}
 
 		BlockState rawState = world.getBlockState(rawPos);
@@ -72,7 +70,6 @@ public class RitualCrystalSplit extends Ritual
 				// #donothing, no point setting the crystal to 0 again
 			} else
 			{
-				return;
 			}
 
 			tile = world.getBlockEntity(corrosivePos);
@@ -84,7 +81,6 @@ public class RitualCrystalSplit extends Ritual
 
 			} else
 			{
-				return;
 			}
 
 			tile = world.getBlockEntity(steadfastPos);
@@ -96,7 +92,6 @@ public class RitualCrystalSplit extends Ritual
 
 			} else
 			{
-				return;
 			}
 
 			tile = world.getBlockEntity(destructivePos);
@@ -108,7 +103,6 @@ public class RitualCrystalSplit extends Ritual
 
 			} else
 			{
-				return;
 			}
 
 			rawTile.setCrystalCount(rawTile.getCrystalCount() - 4);
@@ -148,19 +142,14 @@ public class RitualCrystalSplit extends Ritual
 			{
 			case CORROSIVE:
 				state = BloodMagicBlocks.CORROSIVE_CRYSTAL_BLOCK.get().defaultBlockState();
-				break;
 			case DEFAULT:
 				state = BloodMagicBlocks.RAW_CRYSTAL_BLOCK.get().defaultBlockState();
-				break;
 			case DESTRUCTIVE:
 				state = BloodMagicBlocks.DESTRUCTIVE_CRYSTAL_BLOCK.get().defaultBlockState();
-				break;
 			case STEADFAST:
 				state = BloodMagicBlocks.STEADFAST_CRYSTAL_BLOCK.get().defaultBlockState();
-				break;
 			case VENGEFUL:
 				state = BloodMagicBlocks.VENGEFUL_CRYSTAL_BLOCK.get().defaultBlockState();
-				break;
 			default:
 				state = BloodMagicBlocks.RAW_CRYSTAL_BLOCK.get().defaultBlockState();
 			}

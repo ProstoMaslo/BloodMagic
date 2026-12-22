@@ -1,14 +1,14 @@
 package wayoftime.bloodmagic.network;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.network.simple.SimpleChannel;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.util.ChatUtil;
 
 public class BloodMagicPacketHandler extends BasePacketHandler
 {
-//	public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(new ResourceLocation(BloodMagic.MODID, "main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
-	public static final SimpleChannel INSTANCE = createChannel(new ResourceLocation(BloodMagic.MODID, "main"));
+//	public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(BloodMagic.rl("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+	public static final SimpleChannel INSTANCE = createChannel(BloodMagic.rl("main"));
 
 	@Override
 	public void initialize()

@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import com.google.common.base.Strings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.item.IBindable;
@@ -62,14 +64,12 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 	public void onUpdate()
 	{
 		if (getLevel().isClientSide)
-			return;
 
 		if (isPowered() && isActive())
 		{
 			active = false;
 			redstoned = true;
 			stopRitual(Ritual.BreakType.REDSTONE);
-			return;
 		}
 
 		if (!isActive() && !isPowered() && isRedstoned() && getCurrentRitual() != null)
@@ -187,7 +187,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 
 						RitualEvent.RitualActivatedEvent event = new RitualEvent.RitualActivatedEvent(this, binding.getOwnerId(), ritual, activator, activationCrystal, crystalLevel);
 
-						if (MinecraftForge.EVENT_BUS.post(event))
+						if (NeoForge.EVENT_BUS.post(event))
 						{
 							if (activator != null)
 								activator.displayClientMessage(Component.translatable("chat.bloodmagic.ritual.prevent"), true);
@@ -239,8 +239,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 				Ritual ritual = getCurrentRitual();
 				RitualEvent.RitualRunEvent event = new RitualEvent.RitualRunEvent(this, getOwner(), ritual);
 
-				if (MinecraftForge.EVENT_BUS.post(event))
-					return;
+				if (NeoForge.EVENT_BUS.post(event))
 
 				if (!checkBlockRanges(getCurrentRitual().getModableRangeMap()))
 					addBlockRanges(getCurrentRitual().getModableRangeMap());
@@ -260,8 +259,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		{
 			RitualEvent.RitualStopEvent event = new RitualEvent.RitualStopEvent(this, getOwner(), getCurrentRitual(), breakType);
 
-			if (MinecraftForge.EVENT_BUS.post(event))
-				return;
+			if (NeoForge.EVENT_BUS.post(event))
 
 			getCurrentRitual().stopRitual(this, breakType);
 			if (breakType != Ritual.BreakType.REDSTONE)

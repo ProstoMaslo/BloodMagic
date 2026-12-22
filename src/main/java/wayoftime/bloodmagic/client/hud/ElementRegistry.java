@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.client.hud;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
@@ -9,13 +11,13 @@ import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec2;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.client.hud.element.HUDElement;
 
@@ -27,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-@Mod.EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
 public class ElementRegistry
 {
 
@@ -109,7 +111,6 @@ public class ElementRegistry
 	public static void readConfig()
 	{
 		if (!CONFIG.exists())
-			return;
 
 		try (FileReader reader = new FileReader(CONFIG))
 		{
@@ -118,7 +119,7 @@ public class ElementRegistry
 			}.getType());
 			for (Map.Entry<String, Vec2> entry : toLoad.entrySet())
 			{
-				ElementInfo info = ELEMENT_INFO.get(new ResourceLocation(entry.getKey()));
+				ElementInfo info = ELEMENT_INFO.get(ResourceLocation.parse(entry.getKey()));
 				if (info != null)
 					info.setPosition(entry.getValue());
 			}
@@ -139,7 +140,6 @@ public class ElementRegistry
 			for (HUDElement element : HUD_ELEMENTS.values())
 			{
 				if (!element.shouldRender(Minecraft.getInstance()))
-					continue;
 
 				Vec2 position = ELEMENT_INFO.get(getKey(element)).getPosition();
 				int xPos = (int) (window.getGuiScaledWidth() * position.x);

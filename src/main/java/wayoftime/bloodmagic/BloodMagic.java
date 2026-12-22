@@ -18,26 +18,24 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.data.event.GatherDataEvent;
-import net.minecraftforge.event.AddPackFindersEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fluids.DispenseFluidContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.*;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.MissingMappingsEvent;
-import net.minecraftforge.registries.RegisterEvent;
-import net.minecraftforge.resource.PathPackResources;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.crafting.CraftingHelper;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.fluids.DispenseFluidContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.resource.PathPackResources;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import wayoftime.bloodmagic.anointment.Anointment;
@@ -152,18 +150,18 @@ public class BloodMagic {
         modBus.addListener(ConfigManager::onCommonReload);
         modBus.addListener(ConfigManager::onClientReload);
 
-        MinecraftForge.EVENT_BUS.register(new GenericHandler());
+        NeoForge.EVENT_BUS.register(new GenericHandler());
         modBus.addListener(this::registerColors);
 
-        MinecraftForge.EVENT_BUS.addListener(CommandBloodMagic::register);
+        NeoForge.EVENT_BUS.addListener(CommandBloodMagic::register);
 
-        MinecraftForge.EVENT_BUS.register(new WillHandler());
-//		MinecraftForge.EVENT_BUS.register(new BloodMagicBlocks());
-//		MinecraftForge.EVENT_BUS.addListener(this::commonSetup);
+        NeoForge.EVENT_BUS.register(new WillHandler());
+//		NeoForge.EVENT_BUS.register(new BloodMagicBlocks());
+//		NeoForge.EVENT_BUS.addListener(this::commonSetup);
 
         // Register ourselves for server and other game events we are interested in
-        MinecraftForge.EVENT_BUS.register(this);
-        MinecraftForge.EVENT_BUS.addListener(BloodMagic::handleMissingMappings);
+        NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(BloodMagic::handleMissingMappings);
 
         ModLoadingContext context = ModLoadingContext.get();
         context.registerConfig(ModConfig.Type.CLIENT, ConfigManager.CLIENT_SPEC);
@@ -174,7 +172,7 @@ public class BloodMagic {
     }
 
     public static ResourceLocation rl(String name) {
-        return new ResourceLocation(BloodMagic.MODID, name);
+        return BloodMagic.rl(name);
     }
 
     public static void handleMissingMappings(MissingMappingsEvent event) {
@@ -185,7 +183,7 @@ public class BloodMagic {
                     path = path.replaceAll("_s$", "_steadfast");
                     path = path.replaceAll("_v$", "_vengeful");
 
-                    mapping.remap(ForgeRegistries.BLOCKS.getValue(new ResourceLocation(MODID, path)));
+                    mapping.remap(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(MODID, path)));
                 });
 
         event.getMappings(Registries.ITEM, MODID)
@@ -195,7 +193,7 @@ public class BloodMagic {
                     path = path.replaceAll("_s$", "_steadfast");
                     path = path.replaceAll("_v$", "_vengeful");
 
-                    mapping.remap(ForgeRegistries.ITEMS.getValue(new ResourceLocation(MODID, path)));
+                    mapping.remap(BuiltInRegistries.ITEM.get(ResourceLocation.parse(MODID, path)));
                 });
     }
 
@@ -203,18 +201,17 @@ public class BloodMagic {
         for (String value : ConfigManager.COMMON.sacrificialValues.get()) {
             String[] split = value.split(";");
             if (split.length != 2) // Not valid format
-                continue;
 
-            api.getValueManager().setSacrificialValue(new ResourceLocation(split[0]), Integer.parseInt(split[1]));
+            api.getValueManager().setSacrificialValue(ResourceLocation.parse(split[0]), Integer.parseInt(split[1]));
         }
 
         for (String value : ConfigManager.COMMON.wellOfSuffering.get()) {
-            api.getBlacklist().addWellOfSuffering(new ResourceLocation(value));
+            api.getBlacklist().addWellOfSuffering(ResourceLocation.parse(value));
         }
     }
 
     private void registerRecipes(RegisterEvent event) {
-        if (event.getRegistryKey() == ForgeRegistries.Keys.RECIPE_SERIALIZERS) {
+        if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
             CraftingHelper.register(IngredientBloodOrb.NAME, IngredientBloodOrb.Serializer.INSTANCE);
         }
 
@@ -312,8 +309,8 @@ public class BloodMagic {
         ClientEvents.initClientEvents(event);
         Elements.registerElements();
         ElementRegistry.readConfig();
-        MinecraftForge.EVENT_BUS.register(new ClientEvents());
-        MinecraftForge.EVENT_BUS.register(new KeyBindingBloodMagic());
+        NeoForge.EVENT_BUS.register(new ClientEvents());
+        NeoForge.EVENT_BUS.register(new KeyBindingBloodMagic());
         new BloodMagicKeyHandler();
     }
 

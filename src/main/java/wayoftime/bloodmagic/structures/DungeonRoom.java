@@ -162,12 +162,9 @@ public class DungeonRoom
 		{
 		case CLOCKWISE_90:
 			oppositeSettings.setRotation(Rotation.COUNTERCLOCKWISE_90);
-			break;
 		case COUNTERCLOCKWISE_90:
 			oppositeSettings.setRotation(Rotation.CLOCKWISE_90);
-			break;
 		default:
-			break;
 		}
 
 		return StructureTemplate.calculateRelativePosition(oppositeSettings, worldDoorPos).subtract(offset);
@@ -257,8 +254,6 @@ public class DungeonRoom
 							BlockPos newDoorPos = StructureTemplate.calculateRelativePosition(settings, doorPos).offset(offset);
 							dungeonDoorList.add(new DungeonDoor(newDoorPos, rotatedFacing, doorType, roomTypeList, getDoorFillDescriptor(settings, doorPos, newDoorPos, originalFacing)));
 						}
-
-						continue;
 					}
 					for (Entry<Integer, List<BlockPos>> rotatedIndexEntry : indexToDoorMap.entrySet())
 					{
@@ -385,7 +380,7 @@ public class DungeonRoom
 
 		for (Entry<BlockPos, List<String>> entry : compositeMap.entrySet())
 		{
-			ResourceLocation location = new ResourceLocation(entry.getValue().get(rand.nextInt(entry.getValue().size())));
+			ResourceLocation location = ResourceLocation.parse(entry.getValue().get(rand.nextInt(entry.getValue().size())));
 			BlockPos offsetPos = StructureTemplate.calculateRelativePosition(settings, entry.getKey());
 			DungeonStructure structure = new DungeonStructure(location);
 

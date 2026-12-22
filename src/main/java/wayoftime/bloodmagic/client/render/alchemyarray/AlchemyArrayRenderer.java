@@ -21,7 +21,7 @@ public class AlchemyArrayRenderer
 
 	public AlchemyArrayRenderer()
 	{
-		this(new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/sightsigil.png"));
+		this(ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/sightsigil.png"));
 	}
 
 	public AlchemyArrayRenderer(ResourceLocation arrayResource)

@@ -26,7 +26,6 @@ public class SpecialDungeonRoomPoolRegistry
 			ResourceLocation roomPool = entry.getKey();
 			if (bufferRoomPools.contains(roomPool) || timeSincePlacement.containsKey(roomPool))
 			{
-				continue;
 			}
 
 			if (entry.getValue().test(minimumRooms, minimumDepth))

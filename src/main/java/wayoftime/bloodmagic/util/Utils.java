@@ -30,15 +30,12 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.IFluidBlock;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.PlayerMainInvWrapper;
-import net.minecraftforge.items.wrapper.SidedInvWrapper;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import wayoftime.bloodmagic.api.compat.IDemonWillViewer;
 import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.common.tile.TileInventory;
@@ -127,32 +124,26 @@ public class Utils
 			case DOWN:
 			{
 				velY = -velocity;
-				break;
 			}
 			case UP:
 			{
 				velY = velocity;
-				break;
 			}
 			case NORTH:
 			{
 				velZ = -velocity;
-				break;
 			}
 			case SOUTH:
 			{
 				velZ = velocity;
-				break;
 			}
 			case WEST:
 			{
 				velX = -velocity;
-				break;
 			}
 			case EAST:
 			{
 				velX = velocity;
-				break;
 			}
 			}
 		}
@@ -278,7 +269,7 @@ public class Utils
 			for (int slot = 0; slot < numberOfSlots; slot++)
 			{
 				ItemStack containedStack = handler.getStackInSlot(slot);
-				if (ItemHandlerHelper.canItemStacksStack(stack, containedStack))
+				if (ItemStack.isSameItemSameComponents(stack, containedStack))
 				{
 					copyStack = handler.insertItem(slot, copyStack, false);
 					if (copyStack.isEmpty())
@@ -364,7 +355,6 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
-				continue;
 			}
 
 			ItemStack[] combinedStacks = combineStacks(stack, inventory.getItem(i));
@@ -404,12 +394,11 @@ public class Utils
 			{
 				if (!canBeInserted[i])
 				{
-					continue;
 				}
 
 				ItemStack invStack = itemHandler.getStackInSlot(i);
 
-				if (!invStack.isEmpty() && ItemHandlerHelper.canItemStacksStack(stack, invStack))
+				if (!invStack.isEmpty() && ItemStack.isSameItemSameComponents(stack, invStack))
 				{
 					numberMatching += invStack.getCount();
 				}
@@ -425,7 +414,6 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
-				continue;
 			}
 
 			ItemStack invStack = itemHandler.getStackInSlot(i);
@@ -434,7 +422,7 @@ public class Utils
 				itemsLeft = 0;
 			} else
 			{
-				boolean canCombine = ItemHandlerHelper.canItemStacksStack(stack, invStack);
+				boolean canCombine = ItemStack.isSameItemSameComponents(stack, invStack);
 				if (canCombine)
 				{
 					if (invStack.isEmpty())
@@ -490,12 +478,11 @@ public class Utils
 			{
 				if (!canBeInserted[i])
 				{
-					continue;
 				}
 
 				ItemStack invStack = inventory.getItem(i);
 
-				if (!invStack.isEmpty() && ItemHandlerHelper.canItemStacksStack(stack, invStack))
+				if (!invStack.isEmpty() && ItemStack.isSameItemSameComponents(stack, invStack))
 				{
 					numberMatching += invStack.getCount();
 				}
@@ -511,11 +498,10 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
-				continue;
 			}
 
 			ItemStack invStack = inventory.getItem(i);
-			boolean canCombine = ItemHandlerHelper.canItemStacksStack(stack, invStack);
+			boolean canCombine = ItemStack.isSameItemSameComponents(stack, invStack);
 			if (canCombine)
 			{
 				if (invStack.isEmpty())
@@ -545,7 +531,7 @@ public class Utils
 	{
 		ItemStack[] returned = new ItemStack[2];
 
-		if (ItemHandlerHelper.canItemStacksStack(stack1, stack2))
+		if (ItemStack.isSameItemSameComponents(stack1, stack2))
 		{
 			int transferedAmount = stack2.isEmpty() ? stack1.getCount()
 					: Math.min(stack2.getMaxStackSize() - stack2.getCount(), stack1.getCount());
@@ -822,7 +808,7 @@ public class Utils
 
 	public static boolean hasUUID(ItemStack stack)
 	{
-		return stack.hasTag() && stack.getTag().contains(Constants.NBT.MOST_SIG) && stack.getTag().contains(Constants.NBT.LEAST_SIG);
+		return NBTHelper.hasTag(stack) && NBTHelper.read(stack).contains(Constants.NBT.MOST_SIG) && NBTHelper.read(stack).contains(Constants.NBT.LEAST_SIG);
 	}
 
 	public static UUID getUUID(ItemStack stack)
@@ -832,18 +818,17 @@ public class Utils
 			return null;
 		}
 
-		return new UUID(stack.getTag().getLong(Constants.NBT.MOST_SIG), stack.getTag().getLong(Constants.NBT.LEAST_SIG));
+		return new UUID(NBTHelper.read(stack).getLong(Constants.NBT.MOST_SIG), NBTHelper.read(stack).getLong(Constants.NBT.LEAST_SIG));
 	}
 
 	public static void setUUID(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
 
-		if (!stack.getTag().contains(Constants.NBT.MOST_SIG) && !stack.getTag().contains(Constants.NBT.LEAST_SIG))
+		if (!NBTHelper.read(stack).contains(Constants.NBT.MOST_SIG) && !NBTHelper.read(stack).contains(Constants.NBT.LEAST_SIG))
 		{
 			UUID itemUUID = UUID.randomUUID();
-			stack.getTag().putLong(Constants.NBT.MOST_SIG, itemUUID.getMostSignificantBits());
-			stack.getTag().putLong(Constants.NBT.LEAST_SIG, itemUUID.getLeastSignificantBits());
+			NBTHelper.putLong(stack, Constants.NBT.MOST_SIG, itemUUID.getMostSignificantBits());
+			NBTHelper.putLong(stack, Constants.NBT.LEAST_SIG, itemUUID.getLeastSignificantBits());
 		}
 	}
 

@@ -37,7 +37,7 @@ public class TartaricForgeProcessor implements IComponentProcessor
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		ResourceLocation id = new ResourceLocation(variables.get("recipe").asString());
+		ResourceLocation id = ResourceLocation.parse(variables.get("recipe").asString());
 		Optional<? extends Recipe<?>> recipeHandler = Minecraft.getInstance().level.getRecipeManager().byKey(id);
 		if (recipeHandler.isPresent())
 		{

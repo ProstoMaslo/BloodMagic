@@ -58,7 +58,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 	{
 		if (level.isClientSide)
 		{
-			return;
 		}
 
 		int currentInput = getLevel().getDirectSignalTo(worldPosition);
@@ -78,12 +77,10 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 	{
 		if (!(level instanceof ServerLevel))
 		{
-			return;
 		}
 
 		if (!canTeleport())
 		{
-			return;
 		}
 
 		ServerLevel serverWorld = (ServerLevel) level;
@@ -95,7 +92,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 		BlockPos linkedPos = focusItem.getStoredPos(focusStack);
 		if (linkedWorld == null || linkedPos.equals(worldPosition))
 		{
-			return;
 		}
 
 		ResourceKey<Level> linkedKey = linkedWorld.dimension();
@@ -106,7 +102,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			AABB entityRangeOffsetBB = focusItem.getEntityRangeOffset(linkedWorld, getBlockPos());
 			if (entityRangeOffsetBB == null)
 			{
-				return;
 			}
 
 			double transportCost = Math.min(0.5 * Math.sqrt(linkedPos.distSqr(worldPosition)), MAX_UNIT_COST);
@@ -134,14 +129,11 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			SoulNetwork network = getNetwork();
 			if (network.getCurrentEssence() < maxDrain)
 			{
-
-				return;
 			}
 
 			for (Entity entity : originalEntities)
 			{
                 if (entity.getType().is(BloodMagicTags.TELEPOSE_BLACKLIST)) {
-                    continue;
                 }
 
 				Vec3 newPosVec = entity.position().subtract(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()).add(linkedPos.getX(), linkedPos.getY(), linkedPos.getZ());
@@ -160,7 +152,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			for (Entity entity : focusEntities)
 			{
                 if (entity.getType().is(BloodMagicTags.TELEPOSE_BLACKLIST)) {
-                    continue;
                 }
 
 				Vec3 newPosVec = entity.position().add(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()).subtract(linkedPos.getX(), linkedPos.getY(), linkedPos.getZ());

@@ -49,42 +49,42 @@ public class AnointmentRegistrar
 		return def;
 	}).get();
 
-//	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_MELEE_DAMAGE = ANOINTMENTS.register("melee_damage", () -> parseDefinition("melee_damage").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
-//		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Weapon modifier", upgrade.getBonusValue("damage", level).intValue(), AttributeModifier.Operation.ADDITION));
+//	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_MELEE_DAMAGE = ANOINTMENTS.register("melee_damage", () -> parseDefinition("melee_damage").withAttributeProvider((stats, attributeMap, uuid, upgrade, level) -> {
+//		attributeMap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(uuid, "Weapon modifier", upgrade.getBonusValue("damage", level).intValue(), AttributeModifier.Operation.ADD_VALUE));
 //	}).setConsumeOnAttack());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_MELEE_DAMAGE = ANOINTMENTS.register("melee_damage", () -> parseDefinition("melee_damage").withDamageProvider((player, weapon, damage, holder, attacked, anoint, level) -> {
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_MELEE_DAMAGE = ANOINTMENTS.register("melee_damage", () -> parseDefinition("melee_damage").withDamageProvider((player, weapon, damage, holder, attacked, anoint, level) -> {
 		return anoint.getBonusValue("damage", level).doubleValue();
 	}).setConsumeOnAttack().addIncompatibility(BloodMagic.rl("holy_water")));
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_SILK_TOUCH = ANOINTMENTS.register("silk_touch", () -> new Anointment(BloodMagic.rl("silk_touch")).setConsumeOnHarvest().addIncompatibility(BloodMagic.rl("fortune")));
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_SILK_TOUCH = ANOINTMENTS.register("silk_touch", () -> new Anointment(BloodMagic.rl("silk_touch")).setConsumeOnHarvest().addIncompatibility(BloodMagic.rl("fortune")));
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_FORTUNE = ANOINTMENTS.register("fortune", () -> new Anointment(BloodMagic.rl("fortune")).setConsumeOnHarvest().addIncompatibility(BloodMagic.rl("silk_touch")));
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_FORTUNE = ANOINTMENTS.register("fortune", () -> new Anointment(BloodMagic.rl("fortune")).setConsumeOnHarvest().addIncompatibility(BloodMagic.rl("silk_touch")));
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_HOLY_WATER = ANOINTMENTS.register("holy_water", () -> parseDefinition("holy_water").withDamageProvider((player, weapon, damage, holder, attacked, anoint, level) -> {
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_HOLY_WATER = ANOINTMENTS.register("holy_water", () -> parseDefinition("holy_water").withDamageProvider((player, weapon, damage, holder, attacked, anoint, level) -> {
 		if (attacked.isInvertedHealAndHarm())
 			return anoint.getBonusValue("damage", level).doubleValue();
 		else
 			return 0;
 	}).setConsumeOnAttack().addIncompatibility(BloodMagic.rl("melee_damage")));
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_HIDDEN_KNOWLEDGE = ANOINTMENTS.register("hidden_knowledge", () -> parseDefinition("hidden_knowledge"));
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_HIDDEN_KNOWLEDGE = ANOINTMENTS.register("hidden_knowledge", () -> parseDefinition("hidden_knowledge"));
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_QUICK_DRAW = ANOINTMENTS.register("quick_draw", () -> parseDefinition("quick_draw").setConsumeOnUseFinish());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_QUICK_DRAW = ANOINTMENTS.register("quick_draw", () -> parseDefinition("quick_draw").setConsumeOnUseFinish());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_LOOTING = ANOINTMENTS.register("looting", () -> new Anointment(BloodMagic.rl("looting")).setConsumeOnAttack());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_LOOTING = ANOINTMENTS.register("looting", () -> new Anointment(BloodMagic.rl("looting")).setConsumeOnAttack());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_BOW_POWER = ANOINTMENTS.register("bow_power", () -> parseDefinition("bow_power").setConsumeOnUseFinish());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_BOW_POWER = ANOINTMENTS.register("bow_power", () -> parseDefinition("bow_power").setConsumeOnUseFinish());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_WILL_POWER = ANOINTMENTS.register("will_power", () -> new Anointment(BloodMagic.rl("will_power")).setConsumeOnAttack());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_WILL_POWER = ANOINTMENTS.register("will_power", () -> new Anointment(BloodMagic.rl("will_power")).setConsumeOnAttack());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_SMELTING = ANOINTMENTS.register("smelting", () -> new Anointment(BloodMagic.rl("smelting")).setConsumeOnHarvest());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_SMELTING = ANOINTMENTS.register("smelting", () -> new Anointment(BloodMagic.rl("smelting")).setConsumeOnHarvest());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_VOIDING = ANOINTMENTS.register("voiding", () -> new Anointment(BloodMagic.rl("voiding")).setConsumeOnHarvest());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_VOIDING = ANOINTMENTS.register("voiding", () -> new Anointment(BloodMagic.rl("voiding")).setConsumeOnHarvest());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_BOW_VELOCITY = ANOINTMENTS.register("bow_velocity", () -> parseDefinition("bow_velocity").setConsumeOnUseFinish());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_BOW_VELOCITY = ANOINTMENTS.register("bow_velocity", () -> parseDefinition("bow_velocity").setConsumeOnUseFinish());
 
-	public static final AnointmentRegistryObject<Anointment> ANOINTMENT_WEAPON_REPAIR = ANOINTMENTS.register("repairing", () -> parseDefinition("repairing").setConsumeOnUseFinish());
+	public static final AnointmentDeferredHolder<?, Anointment> ANOINTMENT_WEAPON_REPAIR = ANOINTMENTS.register("repairing", () -> parseDefinition("repairing").setConsumeOnUseFinish());
 
 	public static void register()
 	{
@@ -107,7 +107,7 @@ public class AnointmentRegistrar
 //		Registry.register(UPGRADES, UPGRADE_CRITICAL_STRIKE.getKey(), UPGRADE_CRITICAL_STRIKE);
 //		Registry.register(UPGRADES, UPGRADE_JUMP.getKey(), UPGRADE_JUMP);
 
-//        Registry.register(Registry.ITEM, new ResourceLocation("livingarmor", "living_helmet"), LIVING_HELMET);
+//        Registry.register(Registry.ITEM, ResourceLocation.fromNamespaceAndPath("livingarmor", "living_helmet"), LIVING_HELMET);
 //        Registry.register(Registry.ITEM, new Identifier("livingarmor", "living_chestplate"), LIVING_CHESTPLATE);
 //        Registry.register(Registry.ITEM, new Identifier("livingarmor", "living_leggings"), LIVING_LEGGINGS);
 //        Registry.register(Registry.ITEM, new Identifier("livingarmor", "living_boots"), LIVING_BOOTS);

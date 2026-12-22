@@ -83,7 +83,7 @@ public class RegisterPatchouliMultiblocks
 			); 
 			// @formatter:on
 
-			patAPI.registerMultiblock(new ResourceLocation(BloodMagic.MODID, ritualID), multiblock);
+			patAPI.registerMultiblock(BloodMagic.rl(ritualID), multiblock);
 		}
 
 		// Blood Altars
@@ -139,7 +139,7 @@ public class RegisterPatchouliMultiblocks
 			// @formatter:on
 			multiblock.offset(0, shiftMultiblock, 0);
 
-			patAPI.registerMultiblock(new ResourceLocation(BloodMagic.MODID, "altar_" + tier.name().toLowerCase(Locale.ROOT)), multiblock);
+			patAPI.registerMultiblock(BloodMagic.rl("altar_" + tier.name().toLowerCase(Locale.ROOT)), multiblock);
 		}
 	}
 

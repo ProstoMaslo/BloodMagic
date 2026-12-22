@@ -13,12 +13,12 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.NotCondition;
-import net.minecraftforge.common.crafting.conditions.TagEmptyCondition;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.conditions.ICondition;
+import net.neoforged.neoforge.common.crafting.conditions.NotCondition;
+import net.neoforged.neoforge.common.crafting.conditions.TagEmptyCondition;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.data.recipe.builder.ARCPotionRecipeBuilder;
@@ -106,13 +106,13 @@ public class ARCRecipeProvider implements ISubRecipeProvider
 	}
 
     private void solidifyConcrete(Consumer<FinishedRecipe> consumer, Block powder, Block concrete) {
-        ARCRecipeBuilder.arc(Ingredient.of(powder), hydration, water, new ItemStack(concrete), null).build(consumer, BloodMagic.rl("arc/solidify_" + ForgeRegistries.BLOCKS.getKey(concrete).getPath()));
+        ARCRecipeBuilder.arc(Ingredient.of(powder), hydration, water, new ItemStack(concrete), null).build(consumer, BloodMagic.rl("arc/solidify_" + BuiltInRegistries.BLOCK.getKey(concrete).getPath()));
     }
 
     private void oxidize(Consumer<FinishedRecipe> consumer, Block start, Block exposed, Block weathered, Block oxidized) {
-        ARCRecipeBuilder.arc(Ingredient.of(start), hydration, water, new ItemStack(exposed), null).build(consumer, BloodMagic.rl("arc/oxidize/" + ForgeRegistries.BLOCKS.getKey(start).getPath() + "_to_" + ForgeRegistries.BLOCKS.getKey(exposed).getPath()));
-        ARCRecipeBuilder.arc(Ingredient.of(exposed), hydration, water, new ItemStack(weathered), null).build(consumer, BloodMagic.rl("arc/oxidize/" + ForgeRegistries.BLOCKS.getKey(exposed).getPath() + "_to_" + ForgeRegistries.BLOCKS.getKey(weathered).getPath()));
-        ARCRecipeBuilder.arc(Ingredient.of(weathered), hydration, water, new ItemStack(oxidized), null).build(consumer, BloodMagic.rl("arc/oxidize/" + ForgeRegistries.BLOCKS.getKey(weathered).getPath() + "_to_" + ForgeRegistries.BLOCKS.getKey(oxidized).getPath()));
+        ARCRecipeBuilder.arc(Ingredient.of(start), hydration, water, new ItemStack(exposed), null).build(consumer, BloodMagic.rl("arc/oxidize/" + BuiltInRegistries.BLOCK.getKey(start).getPath() + "_to_" + BuiltInRegistries.BLOCK.getKey(exposed).getPath()));
+        ARCRecipeBuilder.arc(Ingredient.of(exposed), hydration, water, new ItemStack(weathered), null).build(consumer, BloodMagic.rl("arc/oxidize/" + BuiltInRegistries.BLOCK.getKey(exposed).getPath() + "_to_" + BuiltInRegistries.BLOCK.getKey(weathered).getPath()));
+        ARCRecipeBuilder.arc(Ingredient.of(weathered), hydration, water, new ItemStack(oxidized), null).build(consumer, BloodMagic.rl("arc/oxidize/" + BuiltInRegistries.BLOCK.getKey(weathered).getPath() + "_to_" + BuiltInRegistries.BLOCK.getKey(oxidized).getPath()));
     }
 
 	private ICondition getTagCondition(TagKey<Item> tag)

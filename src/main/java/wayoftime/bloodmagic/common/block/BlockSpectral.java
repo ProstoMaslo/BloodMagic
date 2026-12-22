@@ -39,14 +39,12 @@ public class BlockSpectral extends Block implements EntityBlock
 		case SOLID:
 			world.setBlock(pos, state.setValue(SPECTRAL_STATE, SpectralBlockType.LEAKING), 3);
 			world.scheduleTick(pos, this, BlockSpectral.DECAY_RATE);
-			break;
 		case LEAKING:
 			BlockEntity tile = world.getBlockEntity(pos);
 			if (tile instanceof TileSpectral)
 			{
 				((TileSpectral) tile).revertToFluid();
 			}
-			break;
 		}
 	}
 

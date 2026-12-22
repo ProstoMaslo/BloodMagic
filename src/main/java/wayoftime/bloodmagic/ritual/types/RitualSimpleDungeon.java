@@ -90,8 +90,8 @@ public class RitualSimpleDungeon extends Ritual
 
 				BlockPos dungeonSpawnLocation = NetworkHelper.getSpawnPositionOfDungeon();
 				DungeonSynthesizer dungeon = new DungeonSynthesizer();
-////			ResourceLocation initialType = new ResourceLocation("bloodmagic:room_pools/test_pool_1");
-				ResourceLocation initialType = new ResourceLocation("bloodmagic:room_pools/entrances/mini_dungeon_entrances");
+////			ResourceLocation initialType = ResourceLocation.parse("bloodmagic:room_pools/test_pool_1");
+				ResourceLocation initialType = ResourceLocation.parse("bloodmagic:room_pools/entrances/mini_dungeon_entrances");
 				BlockPos[] positions = dungeon.generateInitialRoom(initialType, world.random, dungeonWorld, dungeonSpawnLocation);
 
 				BlockPos pillarPos = masterPos.relative(Direction.UP, 2);
@@ -131,8 +131,8 @@ public class RitualSimpleDungeon extends Ritual
 ////			System.out.println("Test");
 ////			DungeonTester.testDungeonElementWithOutput((ServerWorld) world, player.getPosition());
 //			DungeonSynthesizer dungeon = new DungeonSynthesizer();
-////			ResourceLocation initialType = new ResourceLocation("bloodmagic:room_pools/test_pool_1");
-//			ResourceLocation initialType = new ResourceLocation("bloodmagic:room_pools/entrances/mini_dungeon_entrances");
+////			ResourceLocation initialType = ResourceLocation.parse("bloodmagic:room_pools/test_pool_1");
+//			ResourceLocation initialType = ResourceLocation.parse("bloodmagic:room_pools/entrances/mini_dungeon_entrances");
 //			BlockPos safePlayerPosition = dungeon.generateInitialRoom(initialType, world.rand, (ServerWorld) world, masterPos);
 //
 //			AxisAlignedBB bb = new AxisAlignedBB(masterPos).expand(5, 5, 5);

@@ -43,7 +43,6 @@ public class BloodMagicValueManager implements IBloodMagicValueManager
 			if (type.name().equalsIgnoreCase(tranquilityType))
 			{
 				tranquility = type;
-				break;
 			}
 		}
 

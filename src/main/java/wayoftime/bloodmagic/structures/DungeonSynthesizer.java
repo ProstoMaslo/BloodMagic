@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.structures;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import com.google.common.collect.Lists;
 import com.google.common.reflect.TypeToken;
 import net.minecraft.core.BlockPos;
@@ -140,14 +142,14 @@ public class DungeonSynthesizer
 		for (int i = 0; i < bufferNBTList.size(); i++)
 		{
 			CompoundTag compoundnbt = bufferNBTList.getCompound(i);
-			specialRoomBuffer.add(new ResourceLocation(compoundnbt.getString(Constants.NBT.ROOM_POOL)));
+			specialRoomBuffer.add(ResourceLocation.parse(compoundnbt.getString(Constants.NBT.ROOM_POOL)));
 		}
 
 		ListTag trackerNBTList = tag.getList(Constants.NBT.ROOM_POOL_TRACKER, 10);
 		for (int i = 0; i < trackerNBTList.size(); i++)
 		{
 			CompoundTag compoundnbt = trackerNBTList.getCompound(i);
-			placementsSinceLastSpecial.put(new ResourceLocation(compoundnbt.getString(Constants.NBT.ROOM_POOL)), compoundnbt.getInt(Constants.NBT.VALUE));
+			placementsSinceLastSpecial.put(ResourceLocation.parse(compoundnbt.getString(Constants.NBT.ROOM_POOL)), compoundnbt.getInt(Constants.NBT.VALUE));
 		}
 	}
 
@@ -168,7 +170,7 @@ public class DungeonSynthesizer
 //		settings.addProcessor(new StoneToOreProcessor(0.0f));
 		settings.setKnownShape(true);
 
-//		ResourceLocation initialType = new ResourceLocation("bloodmagic:room_pools/test_pool_1");
+//		ResourceLocation initialType = ResourceLocation.parse("bloodmagic:room_pools/test_pool_1");
 		DungeonRoom initialRoom = DungeonRoomRegistry.getRandomDungeonRoom(initialType, rand);
 		BlockPos roomPlacementPosition = initialRoom.getInitialSpawnOffsetForControllerPos(settings, spawningPosition);
 
@@ -482,8 +484,6 @@ public class DungeonSynthesizer
 
 				placedRoom = room;
 				finalRotation = initialRotation;
-
-				break;
 			}
 		}
 
@@ -540,7 +540,7 @@ public class DungeonSynthesizer
 			}
 		}
 
-		ResourceLocation pathPool = new ResourceLocation("bloodmagic:room_pools/connective_corridors");
+		ResourceLocation pathPool = ResourceLocation.parse("bloodmagic:room_pools/connective_corridors");
 		if (attemptPlacementOfRandomRoom(player, world, controllerPos, pathPool, rand, activatedDoorPos, doorFacing, activatedDoorType, activatedRoomDepth, highestBranchRoomDepth, potentialRooms, true))
 		{
 			tile.setChanged();
@@ -631,7 +631,6 @@ public class DungeonSynthesizer
 		{
 			if (addedDoor.getKey().equals(dungeonDoor.doorDir) && addedDoor.getRight().equals(dungeonDoor.doorPos))
 			{
-				continue;
 			}
 
 			int newRoomDepth = previousRoomDepth + (addedHigherPath ? world.random.nextInt(2) * 2 - 1 : 1);
@@ -797,7 +796,6 @@ public class DungeonSynthesizer
 		{
 			if (addedDoor.getKey().equals(dungeonDoor.doorDir) && addedDoor.getRight().equals(dungeonDoor.doorPos))
 			{
-				continue;
 			}
 
 			if (extendCorriDoors)

@@ -389,7 +389,6 @@ public abstract class AreaDescriptor implements Iterator<BlockPos>
 							if (i * i + j * j + k * k >= (radius + 0.5F) * (radius + 0.5F))
 							{
 								k++;
-								continue;
 							}
 
 							posList.add(pos.offset(i, j, k));

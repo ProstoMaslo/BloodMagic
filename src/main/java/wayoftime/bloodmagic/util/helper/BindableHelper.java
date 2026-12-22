@@ -18,10 +18,10 @@ public class BindableHelper
 
 	public static void applyBinding(ItemStack stack, Binding binding)
 	{
-		if (!stack.hasTag())
-			stack.setTag(new CompoundTag());
+		if (!NBTHelper.hasTag(stack))
+			NBTHelper.setTag(stack, new CompoundTag());
 
-		stack.getTag().put("binding", binding.serializeNBT());
+		NBTHelper.put(stack, "binding", binding.serializeNBT());
 	}
 
 	/**
@@ -33,9 +33,8 @@ public class BindableHelper
 	 */
 	public static void setItemOwnerName(ItemStack stack, String ownerName)
 	{
-		stack = NBTHelper.checkNBT(stack);
 
-		stack.getTag().putString(Constants.NBT.OWNER_NAME, ownerName);
+		NBTHelper.putString(stack, Constants.NBT.OWNER_NAME, ownerName);
 	}
 
 	/**
@@ -47,8 +46,7 @@ public class BindableHelper
 	 */
 	public static void setItemOwnerUUID(ItemStack stack, String ownerUUID)
 	{
-		stack = NBTHelper.checkNBT(stack);
 
-		stack.getTag().putString(Constants.NBT.OWNER_UUID, ownerUUID);
+		NBTHelper.putString(stack, Constants.NBT.OWNER_UUID, ownerUUID);
 	}
 }

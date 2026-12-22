@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.api.event;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.Event;
 
 public class BloodMagicCraftedEvent extends Event
 {

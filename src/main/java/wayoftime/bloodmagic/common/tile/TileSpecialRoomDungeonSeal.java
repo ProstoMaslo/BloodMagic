@@ -88,7 +88,7 @@ public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
 		CompoundTag masterTag = tag.getCompound(Constants.NBT.ROOM_LOCATION);
 		roomLocation = new BlockPos(masterTag.getInt(Constants.NBT.X_COORD), masterTag.getInt(Constants.NBT.Y_COORD), masterTag.getInt(Constants.NBT.Z_COORD));
 
-		chosenRoom = new ResourceLocation(tag.getString(Constants.NBT.ROOM_NAME));
+		chosenRoom = ResourceLocation.parse(tag.getString(Constants.NBT.ROOM_NAME));
 
 		rotation = Rotation.values()[Math.max(0, Math.min(3, tag.getInt(Constants.NBT.ROTATION)))];
 //		rotation = Rotation.values()[tag.getInt(Constants.NBT.ROTATION)];

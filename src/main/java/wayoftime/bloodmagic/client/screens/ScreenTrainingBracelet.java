@@ -353,7 +353,6 @@ public class ScreenTrainingBracelet extends ScreenBase<ContainerTrainingBracelet
 		{
 			if (screen.container.lastGhostSlotClicked == -1)
 			{
-				return;
 			}
 			if (id == 0)
 			{

@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.NeoForge;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
 import wayoftime.bloodmagic.event.SacrificeKnifeUsedEvent;
@@ -39,7 +39,7 @@ public class ItemSacrificialDagger extends Item
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 //		tooltip.addAll(Arrays.asList(TextHelper.cutLongString(TextHelper.localizeEffect("tooltip.bloodmagic.sacrificialDagger.desc"))));
 		tooltip.add(Component.translatable("tooltip.bloodmagic.sacrificialdagger.desc").withStyle(ChatFormatting.GRAY));
@@ -101,7 +101,7 @@ public class ItemSacrificialDagger extends Item
 		if (!player.getAbilities().instabuild)
 		{
 			SacrificeKnifeUsedEvent evt = new SacrificeKnifeUsedEvent(player, true, true, 2, lpAdded);
-			if (MinecraftForge.EVENT_BUS.post(evt))
+			if (NeoForge.EVENT_BUS.post(evt))
 				return super.use(world, player, hand);
 
 			if (evt.shouldDrainHealth)
@@ -157,14 +157,12 @@ public class ItemSacrificialDagger extends Item
 
 	public boolean canUseForSacrifice(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		return stack.getTag().getBoolean(Constants.NBT.SACRIFICE);
+		return NBTHelper.read(stack).getBoolean(Constants.NBT.SACRIFICE);
 	}
 
 	public void setUseForSacrifice(ItemStack stack, boolean sacrifice)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		stack.getTag().putBoolean(Constants.NBT.SACRIFICE, sacrifice);
+		NBTHelper.putBoolean(stack, Constants.NBT.SACRIFICE, sacrifice);
 	}
 
 //	@Override

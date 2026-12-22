@@ -47,30 +47,25 @@ public class AlchemyArrayEffectMovement extends AlchemyArrayEffect
 //                entity.motionY = motionY;
 //                entity.motionZ = -speed;
 			entity.setDeltaMovement(new Vec3(0, motionY, -speed));
-			break;
 
 		case SOUTH:
 //                entity.motionX = 0;
 //                entity.motionY = motionY;
 //                entity.motionZ = speed;
 			entity.setDeltaMovement(new Vec3(0, motionY, speed));
-			break;
 
 		case WEST:
 //                entity.motionX = -speed;
 //                entity.motionY = motionY;
 //                entity.motionZ = 0;
 			entity.setDeltaMovement(new Vec3(-speed, motionY, 0));
-			break;
 
 		case EAST:
 //                entity.motionX = speed;
 //                entity.motionY = motionY;
 //                entity.motionZ = 0;
 			entity.setDeltaMovement(new Vec3(speed, motionY, 0));
-			break;
 		default:
-			break;
 		}
 	}
 

@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
@@ -12,9 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.item.inventory.ItemInventory;
 import wayoftime.bloodmagic.util.Constants;
@@ -38,7 +41,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
 		{
 			if (player instanceof ServerPlayer)
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, this, buf -> {
+				((ServerPlayer) player).openMenu(this, buf -> {
                     buf.writeBoolean(hasTagButton());
                     buf.writeBoolean(hasEnchantButtons());
                 });
@@ -54,13 +57,12 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
     }
 
     @OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack filterStack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack filterStack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.basicfilter.desc").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
 
-		if (filterStack.getTag() == null)
+		if (NBTHelper.read(filterStack) == null)
 		{
-			return;
 		}
 
 		List<ItemStack> nestedFilters = getNestedFilters(filterStack);
@@ -97,7 +99,6 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
-				continue;
 			}
 
 			if (isWhitelist)
@@ -132,7 +133,6 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
             ItemStack testStack = inv.getStackInSlot(i);
             if (testStack.isEmpty())
             {
-                continue;
             }
 
             if (testStack.getItem() instanceof INestableItemFilterProvider)
@@ -164,7 +164,6 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
             if (testStack.isEmpty())
             {
                 hasEmpty = true;
-                continue;
             }
 
             if (testStack.getItem().equals(nestedFilterStack.getItem()))
@@ -190,7 +189,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
                 if (testStack.isEmpty())
                 {
                     inv.setStackInSlot(i, nestedFilterStack);
-                    CompoundTag tag = copyStack.getOrCreateTag();
+                    CompoundTag tag = NBTHelper.read(copyStack);
                     tag.put(Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
                     return copyStack;
                 }

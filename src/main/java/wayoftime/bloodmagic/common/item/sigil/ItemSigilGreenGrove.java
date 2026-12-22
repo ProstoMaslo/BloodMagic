@@ -48,7 +48,6 @@ public class ItemSigilGreenGrove extends ItemSigilToggleableBase
 	public void onSigilUpdate(ItemStack stack, Level worldIn, Player player, int itemSlot, boolean isSelected)
 	{
 		if (PlayerHelper.isFakePlayer(player))
-			return;
 
 		int range = 3;
 		int verticalRange = 2;
@@ -102,7 +101,7 @@ public class ItemSigilGreenGrove extends ItemSigilToggleableBase
 	private static boolean applyBonemeal(ItemStack stack, Level worldIn, BlockPos pos, Player player)
 	{
 		BlockState blockstate = worldIn.getBlockState(pos);
-		int hook = net.minecraftforge.event.ForgeEventFactory.onApplyBonemeal(player, worldIn, pos, blockstate, stack);
+		int hook = net.neoforged.neoforge.event.EventHooks.onApplyBonemeal(player, worldIn, pos, blockstate, stack);
 		if (hook != 0)
 			return hook > 0;
 		if (blockstate.getBlock() instanceof BonemealableBlock)

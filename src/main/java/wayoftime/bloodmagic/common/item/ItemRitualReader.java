@@ -19,8 +19,8 @@ import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDiscreteDemonWill;
@@ -52,10 +52,9 @@ public class ItemRitualReader extends Item
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		EnumRitualReaderState state = this.getState(stack);
 		tooltip.add(Component.translatable(tooltipBase + "currentState", TextHelper.localizeEffect(tooltipBase + state.toString().toLowerCase(Locale.ROOT))).withStyle(ChatFormatting.GRAY));
@@ -120,8 +119,6 @@ public class ItemRitualReader extends Item
 				{
 				case INFORMATION:
 					master.provideInformationOfRitualToPlayer(player);
-
-					break;
 				case SET_AREA:
 					if (player.isShiftKeyDown() && player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof ItemBloodOrb)
 					{
@@ -131,7 +128,6 @@ public class ItemRitualReader extends Item
 							AreaDescriptor aabb = ritual.getBlockRange(range);
 							master.setBlockRange(range, aabb);
 						}
-						break;
 					}
 
 					String range = this.getCurrentBlockRange(stack);
@@ -144,8 +140,6 @@ public class ItemRitualReader extends Item
 					}
 
 					master.provideInformationOfRangeToPlayer(player, range);
-
-					break;
 				case SET_WILL_TYPES:
 					List<EnumDemonWillType> typeList = new ArrayList<>();
 					NonNullList<ItemStack> inv = player.getInventory().items;
@@ -154,7 +148,6 @@ public class ItemRitualReader extends Item
 						ItemStack testStack = inv.get(i);
 						if (testStack.isEmpty())
 						{
-							continue;
 						}
 
 						if (testStack.getItem() instanceof IDiscreteDemonWill)
@@ -169,7 +162,6 @@ public class ItemRitualReader extends Item
 
 					master.setActiveWillConfig(player, typeList);
 					master.provideInformationOfWillConfigToPlayer(player, typeList);
-					break;
 				}
 
 				return InteractionResult.FAIL;
@@ -211,16 +203,12 @@ public class ItemRitualReader extends Item
 								{
 								case SUCCESS:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.success"), true);
-									break;
 								case NOT_WITHIN_BOUNDARIES:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.tooFar", maxVerticalRange, maxHorizontalRange), false);
-									break;
 								case VOLUME_TOO_LARGE:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.tooBig", maxVolume), false);
-									break;
 								default:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.noRange"), false);
-									break;
 								}
 							}
 							this.setBlockPos(stack, BlockPos.ZERO);
@@ -251,14 +239,12 @@ public class ItemRitualReader extends Item
 
 	public BlockPos getBlockPos(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		return new BlockPos(stack.getTag().getInt(Constants.NBT.X_COORD), stack.getTag().getInt(Constants.NBT.Y_COORD), stack.getTag().getInt(Constants.NBT.Z_COORD));
+		return new BlockPos(NBTHelper.read(stack).getInt(Constants.NBT.X_COORD), NBTHelper.read(stack).getInt(Constants.NBT.Y_COORD), NBTHelper.read(stack).getInt(Constants.NBT.Z_COORD));
 	}
 
 	public ItemStack setBlockPos(ItemStack stack, BlockPos pos)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		CompoundTag itemTag = stack.getTag();
+		CompoundTag itemTag = NBTHelper.read(stack);
 		itemTag.putInt(Constants.NBT.X_COORD, pos.getX());
 		itemTag.putInt(Constants.NBT.Y_COORD, pos.getY());
 		itemTag.putInt(Constants.NBT.Z_COORD, pos.getZ());
@@ -267,14 +253,12 @@ public class ItemRitualReader extends Item
 
 	public BlockPos getMasterBlockPos(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		return new BlockPos(stack.getTag().getInt(Constants.NBT.X_COORD + "master"), stack.getTag().getInt(Constants.NBT.Y_COORD + "master"), stack.getTag().getInt(Constants.NBT.Z_COORD + "master"));
+		return new BlockPos(NBTHelper.read(stack).getInt(Constants.NBT.X_COORD + "master"), NBTHelper.read(stack).getInt(Constants.NBT.Y_COORD + "master"), NBTHelper.read(stack).getInt(Constants.NBT.Z_COORD + "master"));
 	}
 
 	public ItemStack setMasterBlockPos(ItemStack stack, BlockPos pos)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		CompoundTag itemTag = stack.getTag();
+		CompoundTag itemTag = NBTHelper.read(stack);
 		itemTag.putInt(Constants.NBT.X_COORD + "master", pos.getX());
 		itemTag.putInt(Constants.NBT.Y_COORD + "master", pos.getY());
 		itemTag.putInt(Constants.NBT.Z_COORD + "master", pos.getZ());
@@ -283,18 +267,16 @@ public class ItemRitualReader extends Item
 
 	public String getCurrentBlockRange(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return tag.getString("range");
 	}
 
 	public void setCurrentBlockRange(ItemStack stack, String range)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putString("range", range);
 	}
@@ -317,22 +299,21 @@ public class ItemRitualReader extends Item
 
 	public void setState(ItemStack stack, EnumRitualReaderState state)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.RITUAL_READER, state.ordinal());
 	}
 
 	public EnumRitualReaderState getState(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 			return EnumRitualReaderState.INFORMATION;
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return EnumRitualReaderState.values()[tag.getInt(Constants.NBT.RITUAL_READER)];
 	}

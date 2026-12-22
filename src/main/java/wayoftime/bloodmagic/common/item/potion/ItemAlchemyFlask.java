@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.potion;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
@@ -15,8 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.recipe.EffectHolder;
 
@@ -33,7 +37,7 @@ public class ItemAlchemyFlask extends Item
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, @Nullable Level worldIn, List<Component> tooltip, TooltipFlag flagIn)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.arctool.uses", getRemainingUses(stack)).withStyle(ChatFormatting.GOLD));
 		PotionUtils.addPotionTooltip(stack, tooltip, 1.0F);
@@ -95,7 +99,7 @@ public class ItemAlchemyFlask extends Item
 			return stack;
 		} else
 		{
-			CompoundTag compoundnbt = stack.getOrCreateTag();
+			CompoundTag compoundnbt = NBTHelper.read(stack);
 			ListTag listnbt = new ListTag();
 
 			for (MobEffectInstance effectinstance : effects)
@@ -112,10 +116,9 @@ public class ItemAlchemyFlask extends Item
 	{
 		if (effects.isEmpty())
 		{
-			return;
 		} else
 		{
-			CompoundTag compoundnbt = stack.getOrCreateTag();
+			CompoundTag compoundnbt = NBTHelper.read(stack);
 			ListTag listnbt = new ListTag();
 
 			for (EffectHolder effectHolder : effects)
@@ -130,7 +133,7 @@ public class ItemAlchemyFlask extends Item
 	public List<EffectHolder> getEffectHoldersOfFlask(ItemStack stack)
 	{
 		List<EffectHolder> holderList = new ArrayList<EffectHolder>();
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		ListTag tags = tag.getList("effectholder", 10);
 		if (tags.isEmpty())
 		{

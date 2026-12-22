@@ -28,7 +28,6 @@ public class ItemSigilMagnetism extends ItemSigilToggleableBase
 	public void onSigilUpdate(ItemStack stack, Level world, Player player, int itemSlot, boolean isSelected)
 	{
 		if (PlayerHelper.isFakePlayer(player))
-			return;
 
 		int range = 5;
 		int verticalRange = 5;

@@ -26,7 +26,7 @@ import java.util.Optional;
 
 public class ScreenAlchemyTable extends ScreenBase<ContainerAlchemyTable>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/alchemytable.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/alchemytable.png");
 	private static final List<Component> orbError = new ArrayList<Component>();
 	private static final List<Component> lpError = new ArrayList<Component>();
 	public TileAlchemyTable tileTable;

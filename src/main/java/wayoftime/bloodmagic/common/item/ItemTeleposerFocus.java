@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -15,9 +19,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.common.NeoForge;
 import wayoftime.bloodmagic.common.tile.TileInversionPillar;
 import wayoftime.bloodmagic.common.tile.TileTeleposer;
 import wayoftime.bloodmagic.core.data.Binding;
@@ -59,7 +63,7 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 				if (onBind(player, stack))
 				{
 					ItemBindEvent toPost = new ItemBindEvent(player, stack);
-					if (!MinecraftForge.EVENT_BUS.post(toPost))
+					if (!NeoForge.EVENT_BUS.post(toPost))
 						BindableHelper.applyBinding(stack, player);
 				}
 			}
@@ -70,12 +74,12 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 
 	public void setStoredPos(ItemStack stack, BlockPos pos)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.X_COORD, pos.getX());
 		tag.putInt(Constants.NBT.Y_COORD, pos.getY());
@@ -84,12 +88,12 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 
 	public BlockPos getStoredPos(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return new BlockPos(tag.getInt(Constants.NBT.X_COORD), tag.getInt(Constants.NBT.Y_COORD), tag.getInt(Constants.NBT.Z_COORD));
 	}
@@ -97,23 +101,23 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 	public void setWorld(ItemStack stack, Level world)
 	{
 		String worldKey = world.dimension().location().toString();
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		stack.getTag().putString(Constants.NBT.WORLD, worldKey);
+		NBTHelper.putString(stack, Constants.NBT.WORLD, worldKey);
 	}
 
 	public ResourceKey<Level> getStoredKey(ItemStack stack, Level world)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
 			return null;
 		}
 
-		String worldKey = stack.getTag().getString(Constants.NBT.WORLD);
-		ResourceKey<Level> registryKey = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(worldKey));
+		String worldKey = NBTHelper.read(stack).getString(Constants.NBT.WORLD);
+		ResourceKey<Level> registryKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(worldKey));
 		return registryKey;
 	}
 
@@ -130,7 +134,7 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
 		ResourceKey<Level> storedKey = getStoredKey(stack, world);

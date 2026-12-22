@@ -17,8 +17,8 @@ import wayoftime.bloodmagic.common.item.sigil.ItemSigilHolding;
 
 public class ElementHolding extends HUDElement
 {
-	private static final Sprite HOLDING_BAR = new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 0, 0, 102, 22);
-	private static final Sprite SELECTED_OVERLAY = new Sprite(new ResourceLocation(BloodMagic.MODID, "textures/gui/widgets.png"), 0, 22, 24, 24);
+	private static final Sprite HOLDING_BAR = new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 0, 0, 102, 22);
+	private static final Sprite SELECTED_OVERLAY = new Sprite(BloodMagic.rl("textures/gui/widgets.png"), 0, 22, 24, 24);
 
 	public ElementHolding()
 	{
@@ -38,7 +38,6 @@ public class ElementHolding extends HUDElement
 			sigilHolding = minecraft.player.getOffhandItem();
 		// Check offhand for Sigil of Holding
 		if (!(sigilHolding.getItem() == BloodMagicItems.HOLDING_SIGIL.get()))
-			return;
 
 		int currentSlot = ItemSigilHolding.getCurrentItemOrdinal(sigilHolding);
 		SELECTED_OVERLAY.draw(guiGraphics, drawX - 1 + (currentSlot * 20), drawY - 1);

@@ -12,7 +12,7 @@ import wayoftime.bloodmagic.common.tile.TileTeleposer;
 
 public class ScreenTeleposer extends ScreenBase<ContainerTeleposer>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/teleposer.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/teleposer.png");
 
 	public TileTeleposer tileTeleposer;
 

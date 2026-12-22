@@ -133,11 +133,9 @@ public class LivingStats
 		ListTag statList = nbt.getList("upgrades", 10);
 		statList.forEach(tag -> {
 			if (!(tag instanceof CompoundTag))
-				return;
 
-			LivingUpgrade upgrade = LivingArmorRegistrar.UPGRADE_MAP.getOrDefault(new ResourceLocation(((CompoundTag) tag).getString("key")), LivingUpgrade.DUMMY);
+			LivingUpgrade upgrade = LivingArmorRegistrar.UPGRADE_MAP.getOrDefault(ResourceLocation.parse(((CompoundTag) tag).getString("key")), LivingUpgrade.DUMMY);
 			if (upgrade == LivingUpgrade.DUMMY)
-				return;
 			double experience = ((CompoundTag) tag).getDouble("exp");
 			upgrades.put(upgrade, experience);
 		});
@@ -171,7 +169,6 @@ public class LivingStats
 	public static void toPlayer(Player player, LivingStats stats)
 	{
 		if (!LivingUtil.hasFullSet(player))
-			return;
 
 		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
 		((ILivingContainer) chest.getItem()).updateLivingStats(chest, stats);

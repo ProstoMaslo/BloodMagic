@@ -193,7 +193,6 @@ public class WorldDemonWillHandler
 	{
 		if (chunk.isModified())
 		{
-			return;
 		}
 		PosXY pos = new PosXY(chunk.loc.x, chunk.loc.y);
 		if (!dirtyChunks.containsKey(resourceLocation))

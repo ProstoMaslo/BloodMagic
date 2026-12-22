@@ -17,7 +17,7 @@ import com.google.common.collect.ImmutableSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidStack;
 import wayoftime.bloodmagic.common.recipe.BloodMagicRecipeType;
 import wayoftime.bloodmagic.recipe.EffectHolder;
 import wayoftime.bloodmagic.recipe.RecipeARC;
@@ -91,7 +91,6 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipeAlchemyTable recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
-				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -105,7 +104,6 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
-						break;
 					}
 				}
 
@@ -154,7 +152,6 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipePotionFlaskBase recipe : potionRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
-				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -168,7 +165,6 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
-						break;
 					}
 				}
 
@@ -204,7 +200,6 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipeTartaricForge recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
-				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -218,7 +213,6 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
-						break;
 					}
 				}
 

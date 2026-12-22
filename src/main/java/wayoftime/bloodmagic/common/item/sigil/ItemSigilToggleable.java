@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
+import net.minecraft.world.item.Item;
+
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +39,7 @@ public class ItemSigilToggleable extends ItemSigil implements IActivatable
 	@Override
 	public boolean getActivated(ItemStack stack)
 	{
-		return !stack.isEmpty() && NBTHelper.checkNBT(stack).getTag().getBoolean(Constants.NBT.ACTIVATED);
+		return !stack.isEmpty() && NBTHelper.read(stack).getBoolean(Constants.NBT.ACTIVATED);
 	}
 
 	@Override
@@ -45,7 +47,7 @@ public class ItemSigilToggleable extends ItemSigil implements IActivatable
 	{
 		if (!stack.isEmpty())
 		{
-			NBTHelper.checkNBT(stack).getTag().putBoolean(Constants.NBT.ACTIVATED, activated);
+			NBTHelper.putBoolean(stack, Constants.NBT.ACTIVATED, activated);
 			return stack;
 		}
 

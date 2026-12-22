@@ -8,27 +8,26 @@ public class GhostItemHelper
 {
 	public static void setItemGhostAmount(ItemStack stack, int amount)
 	{
-		NBTHelper.checkNBT(stack);
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.GHOST_STACK_SIZE, amount);
 	}
 
 	public static int getItemGhostAmount(ItemStack stack)
 	{
-		CompoundTag tag = stack.getOrCreateTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return tag.getInt(Constants.NBT.GHOST_STACK_SIZE);
 	}
 
 	public static boolean hasGhostAmount(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
 			return false;
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.contains(Constants.NBT.GHOST_STACK_SIZE);
 	}
 
@@ -49,13 +48,12 @@ public class GhostItemHelper
 	public static ItemStack getStackFromGhost(ItemStack ghostStack)
 	{
 		ItemStack newStack = ghostStack.copy();
-		NBTHelper.checkNBT(newStack);
-		CompoundTag tag = newStack.getTag();
+		CompoundTag tag = NBTHelper.read(newStack);
 		int amount = getItemGhostAmount(ghostStack);
 		tag.remove(Constants.NBT.GHOST_STACK_SIZE);
 		if (tag.isEmpty())
 		{
-			newStack.setTag(null);
+			NBTHelper.setTag(newStack, null);
 		}
 		newStack.setCount(amount);
 
@@ -65,7 +63,7 @@ public class GhostItemHelper
 	public static ItemStack getSingleStackFromGhost(ItemStack ghostStack)
 	{
 		ItemStack newStack = ghostStack.copy();
-		CompoundTag tag = newStack.getOrCreateTag();
+		CompoundTag tag = NBTHelper.read(newStack);
 		tag.remove(Constants.NBT.GHOST_STACK_SIZE);
 		newStack.setCount(1);
 

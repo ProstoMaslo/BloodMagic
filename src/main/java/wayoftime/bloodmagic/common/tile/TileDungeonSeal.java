@@ -119,7 +119,7 @@ public class TileDungeonSeal extends TileBase
 		{
 			CompoundTag compoundnbt = listnbt.getCompound(i);
 			String str = compoundnbt.getString(Constants.NBT.DOOR);
-			potentialRoomTypes.add(new ResourceLocation(str));
+			potentialRoomTypes.add(ResourceLocation.parse(str));
 		}
 
 		this.doorType = tag.getString(Constants.NBT.TYPE);

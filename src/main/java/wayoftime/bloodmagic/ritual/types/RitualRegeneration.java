@@ -52,7 +52,6 @@ public class RitualRegeneration extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -102,7 +101,6 @@ public class RitualRegeneration extends Ritual
 					{
 						if (damagedEntity instanceof Player)
 						{
-							continue;
 						}
 
 						float currentHealth = damagedEntity.getHealth();
@@ -116,8 +114,6 @@ public class RitualRegeneration extends Ritual
 							corrosiveWill -= corrosiveWillDrain;
 							player.heal(healthDifference);
 						}
-
-						break;
 					}
 				}
 			}
@@ -146,7 +142,6 @@ public class RitualRegeneration extends Ritual
 
 					if (totalEffects >= maxEffects)
 					{
-						break;
 					}
 				}
 			}

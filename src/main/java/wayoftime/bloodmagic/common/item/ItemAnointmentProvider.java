@@ -15,8 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ToolAction;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.ItemAbility;
+import net.neoforged.neoforge.common.ItemAbilities;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.anointment.AnointmentData;
 import wayoftime.bloodmagic.anointment.AnointmentHolder;
@@ -122,7 +122,7 @@ public class ItemAnointmentProvider extends Item
 
 	public static boolean isItemTool(ItemStack stack)
 	{
-		for (ToolAction action : validToolActions())
+		for (ItemAbility action : validToolActions())
 		{
 			if (stack.canPerformAction(action))
 			{
@@ -138,14 +138,14 @@ public class ItemAnointmentProvider extends Item
 		return stack.getItem() instanceof SwordItem;
 	}
 
-	public static List<ToolAction> validToolActions()
+	public static List<ItemAbility> validToolActions()
 	{
-		List<ToolAction> actionList = new ArrayList<>();
-		actionList.add(ToolActions.AXE_DIG);
-		actionList.add(ToolActions.SHOVEL_DIG);
-		actionList.add(ToolActions.SWORD_DIG);
-		actionList.add(ToolActions.PICKAXE_DIG);
-		actionList.add(ToolActions.HOE_DIG);
+		List<ItemAbility> actionList = new ArrayList<>();
+		actionList.add(ItemAbilities.AXE_DIG);
+		actionList.add(ItemAbilities.SHOVEL_DIG);
+		actionList.add(ItemAbilities.SWORD_DIG);
+		actionList.add(ItemAbilities.PICKAXE_DIG);
+		actionList.add(ItemAbilities.HOE_DIG);
 		return actionList;
 	}
 

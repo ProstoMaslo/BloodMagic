@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.entity.projectile;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -29,9 +31,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 
@@ -223,7 +224,7 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 			areaeffectcloudentity.addEffect(new MobEffectInstance(effectinstance));
 		}
 
-		CompoundTag compoundnbt = p_190542_1_.getTag();
+		CompoundTag compoundnbt = NBTHelper.read(p_190542_1_);
 		if (compoundnbt != null && compoundnbt.contains("CustomPotionColor", 99))
 		{
 			areaeffectcloudentity.setFixedColor(compoundnbt.getInt("CustomPotionColor"));

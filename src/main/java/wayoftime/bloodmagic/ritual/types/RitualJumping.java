@@ -41,7 +41,6 @@ public class RitualJumping extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		int maxEffects = currentEssence / getRefreshCost();
@@ -53,7 +52,6 @@ public class RitualJumping extends Ritual
 		{
 			if (totalEffects >= maxEffects)
 			{
-				break;
 			}
 
 			double motionY = masterRitualStone.getBlockRange(JUMP_POWER).getHeight() * 0.3;
@@ -61,7 +59,6 @@ public class RitualJumping extends Ritual
 			entity.fallDistance = 0;
 			if (entity.isShiftKeyDown())
 			{
-				continue;
 			}
 
 			Vec3 motion = entity.getDeltaMovement();

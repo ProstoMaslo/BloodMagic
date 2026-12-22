@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
@@ -12,9 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.item.inventory.ItemInventory;
@@ -45,13 +49,12 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 
     @Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack filterStack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack filterStack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.compositefilter.desc").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
 
-		if (filterStack.getTag() == null)
+		if (NBTHelper.read(filterStack) == null)
 		{
-			return;
 		}
 
 		List<ItemStack> nestedFilters = getNestedFilters(filterStack);
@@ -95,15 +98,13 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
         List<IFilterKey> filteredList = new ArrayList<>();
         List<ItemStack> nestedList = getNestedFilters(filterStack);
         for (ItemStack containedStack : nestedList) {
-            if (!containedStack.getOrCreateTag().contains(Constants.NBT.ITEM_INVENTORY)) {
-                continue;
+            if (!NBTHelper.read(containedStack).contains(Constants.NBT.ITEM_INVENTORY)) {
             }
             InventoryFilter containedInv = getInv(containedStack);
             CompositeFilterKey key = new CompositeFilterKey(0);
             for (int j = 0; j < containedInv.getSlots(); j++) {
                 ItemStack ghostStack = containedInv.getStackInSlot(j);
                 if (ghostStack.isEmpty()) {
-                    continue;
                 }
 
                 int count = GhostItemHelper.getItemGhostAmount(ghostStack);
@@ -126,15 +127,13 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
         List<IFilterKey> filteredList = new ArrayList<>();
         List<ItemStack> nestedList = getNestedFilters(filterStack);
         for (ItemStack containedStack : nestedList) {
-            if (!containedStack.getOrCreateTag().contains(Constants.NBT.ITEM_INVENTORY)) {
-                continue;
+            if (!NBTHelper.read(containedStack).contains(Constants.NBT.ITEM_INVENTORY)) {
             }
             InventoryFilter containedInv = getInv(containedStack);
             CompositeFilterKey key = new CompositeFilterKey(0);
             for (int j = 0; j < containedInv.getSlots(); j++) {
                 ItemStack ghostStack = containedInv.getStackInSlot(j);
                 if (ghostStack.isEmpty()) {
-                    continue;
                 }
 
                 int count = GhostItemHelper.getItemGhostAmount(ghostStack);
@@ -158,11 +157,11 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
 	{
 		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
-			filterStack.setTag(new CompoundTag());
-			tag = filterStack.getTag();
+			NBTHelper.setTag(filterStack, new CompoundTag());
+			tag = NBTHelper.read(filterStack);
 		}
 
 		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
@@ -172,7 +171,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			{
 			case 0:
 				nextState = 1;
-				break;
 			default:
 				nextState = 0;
 			}
@@ -198,7 +196,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag != null)
 		{
 			if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
@@ -233,7 +231,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			{
 			case 1:
 				componentList.add(Component.translatable("filter.bloodmagic.blacklist"));
-				break;
 			default:
 				componentList.add(Component.translatable("filter.bloodmagic.whitelist"));
 			}
@@ -288,7 +285,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			Pair<Integer, Integer> pair = ((INestableItemFilterProvider) nestedStack.getItem()).getTexturePositionForState(filterStack, buttonKey, currentButtonState);
 			if (pair.getLeft() <= 0 && pair.getRight() <= 0)
 			{
-				continue;
 			}
 
 			return pair;
@@ -312,7 +308,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			ItemStack testStack = inv.getItem(i);
 			if (testStack.isEmpty())
 			{
-				continue;
 			}
 
 			if (testStack.getItem() instanceof INestableItemFilterProvider)
@@ -344,7 +339,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			if (testStack.isEmpty())
 			{
 				hasEmpty = true;
-				continue;
 			}
 
             /* probably dont want that behaviour

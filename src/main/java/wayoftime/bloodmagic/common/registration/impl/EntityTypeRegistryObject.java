@@ -4,7 +4,7 @@ import javax.annotation.Nonnull;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 import wayoftime.bloodmagic.util.providers.IEntityTypeProvider;
 

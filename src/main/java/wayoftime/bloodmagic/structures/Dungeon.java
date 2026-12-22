@@ -182,8 +182,6 @@ public class Dungeon
 
 						break testDirection;
 					}
-
-					break;
 				}
 
 //                Collections.shuffle(otherDoorList);

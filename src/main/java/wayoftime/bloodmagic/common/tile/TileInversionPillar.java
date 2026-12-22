@@ -77,7 +77,7 @@ public class TileInversionPillar extends TileBase implements CommandSource
 		{
 			String key = tag.getString(Constants.NBT.DUNGEON_TELEPORT_KEY);
 //			System.out.println("Deserialized key: " + key);
-			destinationKey = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(key));
+			destinationKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(key));
 		}
 	}
 
@@ -129,14 +129,13 @@ public class TileInversionPillar extends TileBase implements CommandSource
                 if (level.getBlockEntity(pillarPos) instanceof TileInversionPillar tilePillar && player.getPersistentData().contains(Constants.NBT.DUNGEON_EXIT)) {
                     CompoundTag exit = player.getPersistentData().getCompound(Constants.NBT.DUNGEON_EXIT);
                     BlockPos exitPos = new BlockPos(exit.getInt("xCoord"), exit.getInt("yCoord"), exit.getInt("zCoord"));
-                    ResourceKey<Level> exitDim = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(exit.getString("dimension_key")));
+                    ResourceKey<Level> exitDim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(exit.getString("dimension_key")));
                     tilePillar.setDestination(level.getServer().getLevel(exitDim), exitPos);
                     tilePillar.setChanged();
                     ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", tilePillar.teleportPos, tilePillar.destinationKey).withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
 
                 ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.controller_fix").withStyle(ChatFormatting.DARK_GREEN));
-                return;
             }
         }
 
@@ -144,10 +143,9 @@ public class TileInversionPillar extends TileBase implements CommandSource
 		{
             CompoundTag exit = player.getPersistentData().getCompound(Constants.NBT.DUNGEON_EXIT);
             this.teleportPos = new BlockPos(exit.getInt("xCoord"), exit.getInt("yCoord"), exit.getInt("zCoord"));
-            this.destinationKey = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(exit.getString("dimension_key")));
+            this.destinationKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(exit.getString("dimension_key")));
             this.setChanged();
             ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", teleportPos, destinationKey).withStyle(ChatFormatting.DARK_PURPLE));
-			return;
 		}
 
 		teleportPlayerToLocation((ServerLevel) level, player, destinationKey, teleportPos);

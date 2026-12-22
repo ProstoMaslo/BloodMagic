@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.world.item.Item;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,8 +14,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
 import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
@@ -45,14 +49,13 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
     @Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack filterStack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack filterStack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 //		super.addInformation(filterStack, world, tooltip, flag);
 		tooltip.add(Component.translatable("tooltip.bloodmagic.enchantfilter.desc").withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
 
-		if (filterStack.getTag() == null)
+		if (NBTHelper.read(filterStack) == null)
 		{
-			return;
 		}
 
 		boolean sneaking = Screen.hasShiftDown();
@@ -78,14 +81,12 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 				ItemStack stack = inv.getStackInSlot(i);
 				if (stack.isEmpty())
 				{
-					continue;
 				}
 
 				List<Component> list = this.getTextForHoverItem(filterStack, Constants.BUTTONID.ENCHANT, i);
 				List<Component> fuzzyList = this.getTextForHoverItem(filterStack, Constants.BUTTONID.ENCHANT_LVL, i);
 				if (list.size() <= 0 || fuzzyList.size() <= 0)
 				{
-					continue;
 				}
 
 				Component fuzzyText = Component.translatable("tooltip.bloodmagic.filter.enchant_combination", fuzzyList.get(0), list.get(0));
@@ -145,11 +146,11 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
 	public int getEnchantmentIndex(ItemStack filterStack, int slot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		return tag.getInt(Constants.NBT.ENCHANT + slot);
@@ -157,11 +158,11 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
 	public void setEnchantmentIndex(ItemStack filterStack, int slot, int index)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		tag.putInt(Constants.NBT.ENCHANT + slot, index);
@@ -174,7 +175,6 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		ItemStack ghostStack = inv.getStackInSlot(slot);
 		if (ghostStack.isEmpty())
 		{
-			return;
 		}
 
 		int index = getEnchantmentIndex(filterStack, slot);
@@ -228,11 +228,11 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
 	public boolean getIsFuzzy(ItemStack filterStack, int slot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		return tag.getBoolean(Constants.NBT.ENCHANT_LVL + slot);
@@ -240,11 +240,11 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
 	public void setIsFuzzy(ItemStack filterStack, int slot, boolean value)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
 			tag = new CompoundTag();
-			filterStack.setTag(tag);
+			NBTHelper.setTag(filterStack, tag);
 		}
 
 		tag.putBoolean(Constants.NBT.ENCHANT_LVL + slot, value);
@@ -268,7 +268,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag != null)
 		{
 			if (buttonKey.equals(Constants.BUTTONID.ENCHANT))

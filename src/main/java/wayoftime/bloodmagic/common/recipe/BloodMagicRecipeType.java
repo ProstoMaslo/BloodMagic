@@ -19,14 +19,14 @@ public class BloodMagicRecipeType<RECIPE extends BloodMagicRecipe> implements Re
 {
 	public static final RecipeTypeDeferredRegister RECIPE_TYPES = new RecipeTypeDeferredRegister(BloodMagic.MODID);
 
-	public static final RecipeTypeRegistryObject<RecipeBloodAltar> ALTAR = register("altar");
-	public static final RecipeTypeRegistryObject<RecipeAlchemyArray> ARRAY = register("array");
-	public static final RecipeTypeRegistryObject<RecipeTartaricForge> TARTARICFORGE = register("soulforge");
-	public static final RecipeTypeRegistryObject<RecipeARC> ARC = register("arc");
-	public static final RecipeTypeRegistryObject<RecipeAlchemyTable> ALCHEMYTABLE = register("alchemytable");
-	public static final RecipeTypeRegistryObject<RecipeLivingDowngrade> LIVINGDOWNGRADE = register("livingdowngrade");
-	public static final RecipeTypeRegistryObject<RecipePotionFlaskBase> POTIONFLASK = register("potionflask");
-	public static final RecipeTypeRegistryObject<RecipeMeteor> METEOR = register("meteor");
+	public static final RecipeTypeDeferredHolder<?, RecipeBloodAltar> ALTAR = register("altar");
+	public static final RecipeTypeDeferredHolder<?, RecipeAlchemyArray> ARRAY = register("array");
+	public static final RecipeTypeDeferredHolder<?, RecipeTartaricForge> TARTARICFORGE = register("soulforge");
+	public static final RecipeTypeDeferredHolder<?, RecipeARC> ARC = register("arc");
+	public static final RecipeTypeDeferredHolder<?, RecipeAlchemyTable> ALCHEMYTABLE = register("alchemytable");
+	public static final RecipeTypeDeferredHolder<?, RecipeLivingDowngrade> LIVINGDOWNGRADE = register("livingdowngrade");
+	public static final RecipeTypeDeferredHolder<?, RecipePotionFlaskBase> POTIONFLASK = register("potionflask");
+	public static final RecipeTypeDeferredHolder<?, RecipeMeteor> METEOR = register("meteor");
 
 //	public static final RecipeType<RecipeBloodAltar> ALTAR = RecipeType.register(BloodMagic.MODID + ":altar");
 //	public static final RecipeType<RecipeAlchemyArray> ARRAY = RecipeType.register(BloodMagic.MODID + ":array");
@@ -37,7 +37,7 @@ public class BloodMagicRecipeType<RECIPE extends BloodMagicRecipe> implements Re
 //	public static final RecipeType<RecipePotionFlaskBase> POTIONFLASK = RecipeType.register(BloodMagic.MODID + ":potionflask");
 //	public static final RecipeType<RecipeMeteor> METEOR = RecipeType.register(BloodMagic.MODID + ":meteor");
 
-	private static <RECIPE extends BloodMagicRecipe> RecipeTypeRegistryObject<RECIPE> register(String name)
+	private static <RECIPE extends BloodMagicRecipe> RecipeTypeDeferredHolder<?, RECIPE> register(String name)
 	{
 		return RECIPE_TYPES.register(name, () -> new BloodMagicRecipeType<RECIPE>(name));
 	}

@@ -78,8 +78,7 @@ public class ItemInventory implements Container
 	{
 		if (masterStack != null)
 		{
-			NBTHelper.checkNBT(masterStack);
-			CompoundTag tag = masterStack.getTag();
+			CompoundTag tag = NBTHelper.read(masterStack);
 			readFromNBT(tag);
 		}
 	}
@@ -88,8 +87,7 @@ public class ItemInventory implements Container
 	{
 		if (masterStack != null)
 		{
-			NBTHelper.checkNBT(masterStack);
-			CompoundTag tag = masterStack.getTag();
+			CompoundTag tag = NBTHelper.read(masterStack);
 			writeToNBT(tag);
 			//tag.put(Constants.NBT.ITEM_INVENTORY + name, invTag);
 		}

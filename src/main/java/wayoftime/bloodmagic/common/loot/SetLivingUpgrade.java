@@ -102,7 +102,7 @@ public class SetLivingUpgrade extends LootItemConditionalFunction
 				for (JsonElement element : mainArray)
 				{
 					String resource = element.getAsString();
-					inputList.add(new ResourceLocation(resource));
+					inputList.add(ResourceLocation.parse(resource));
 				}
 			}
 

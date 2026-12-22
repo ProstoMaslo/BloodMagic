@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.recipe.helper;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,10 +24,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
-import net.minecraftforge.registries.tags.ITagManager;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.tags.ITag;
+import net.neoforged.neoforge.registries.tags.ITagManager;
 import wayoftime.bloodmagic.util.Constants;
 
 /**
@@ -118,9 +120,9 @@ public abstract class FluidStackIngredient implements InputIngredient<FluidStack
 			{
 				throw new JsonSyntaxException("Expected amount to be greater than zero.");
 			}
-			ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, Constants.JSON.TAG));
+			ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.getAsString(jsonObject, Constants.JSON.TAG));
 
-			ITagManager<Fluid> tagManager = ForgeRegistries.FLUIDS.tags();
+			ITagManager<Fluid> tagManager = BuiltInRegistries.FLUID.tags();
 
 			TagKey<Fluid> tag = tagManager.createTagKey(resourceLocation);
 			if (tag == null)
@@ -210,10 +212,10 @@ public abstract class FluidStackIngredient implements InputIngredient<FluidStack
 		{
 			JsonObject json = new JsonObject();
 			json.addProperty(Constants.JSON.AMOUNT, fluidInstance.getAmount());
-			json.addProperty(Constants.JSON.FLUID, ForgeRegistries.FLUIDS.getKey(fluidInstance.getFluid()).toString());
-			if (fluidInstance.hasTag())
+			json.addProperty(Constants.JSON.FLUID, BuiltInRegistries.FLUID.getKey(fluidInstance.getFluid()).toString());
+			if (NBTHelper.hasTag(fluidInstance))
 			{
-				json.addProperty(Constants.JSON.NBT, fluidInstance.getTag().toString());
+				json.addProperty(Constants.JSON.NBT, NBTHelper.read(fluidInstance).toString());
 			}
 			return json;
 		}
@@ -231,8 +233,8 @@ public abstract class FluidStackIngredient implements InputIngredient<FluidStack
 
 		private Tagged(TagKey<Fluid> tag, int amount)
 		{
-//			this(TagUtils.tag(ForgeRegistries.FLUIDS, tag), amount);
-			this(ForgeRegistries.FLUIDS.tags().getTag(tag), amount);
+//			this(TagUtils.tag(BuiltInRegistries.FLUID, tag), amount);
+			this(BuiltInRegistries.FLUID.tags().getTag(tag), amount);
 		}
 
 		private Tagged(ITag<Fluid> tag, int amount)

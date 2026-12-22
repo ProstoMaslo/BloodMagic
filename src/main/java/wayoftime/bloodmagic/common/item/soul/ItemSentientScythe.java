@@ -36,8 +36,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDemonWill;
 import wayoftime.bloodmagic.api.compat.IDemonWillWeapon;
@@ -310,7 +310,6 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		{
 			if (targetEntity.equals(attacker))
 			{
-				continue;
 			}
 
 			if (targetEntity.isAttackable())
@@ -332,7 +331,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 					{
 						boolean flag2 = flag && attacker.fallDistance > 0.0F && !attacker.onGround() && !attacker.onClimbable() && !attacker.isInWater() && !attacker.hasEffect(MobEffects.BLINDNESS) && !attacker.isPassenger() && targetEntity instanceof LivingEntity;
 						flag2 = flag2 && !attacker.isSprinting();
-						net.minecraftforge.event.entity.player.CriticalHitEvent hitResult = net.minecraftforge.common.ForgeHooks.getCriticalHit(attacker, targetEntity, flag2, flag2
+						net.minecraftforge.event.entity.player.CriticalHitEvent hitResult = net.minecraftforge.common.CommonHooks.getCriticalHit(attacker, targetEntity, flag2, flag2
 								? 1.5F
 								: 1.0F);
 						flag2 = hitResult != null;
@@ -445,7 +444,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 								itemstack1.hurtEnemy((LivingEntity) entity, attacker);
 								if (itemstack1.isEmpty())
 								{
-									net.minecraftforge.event.ForgeEventFactory.onPlayerDestroyItem(attacker, copy, InteractionHand.MAIN_HAND);
+									net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(attacker, copy, InteractionHand.MAIN_HAND);
 									attacker.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 								}
 							}
@@ -518,11 +517,8 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		{
 		case CORROSIVE:
 			target.addEffect(new MobEffectInstance(MobEffects.WITHER, poisonTime[willBracket], poisonLevel[willBracket]));
-			break;
 		case DEFAULT:
-			break;
 		case DESTRUCTIVE:
-			break;
 		case STEADFAST:
 			if (!target.isAlive())
 			{
@@ -530,9 +526,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 				attacker.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, absorptionTime[willBracket], 127, true, false));
 				attacker.setAbsorptionAmount((float) Math.min(absorption + target.getMaxHealth() * 0.05f, maxAbsorptionHearts));
 			}
-			break;
 		case VENGEFUL:
-			break;
 		}
 	}
 
@@ -581,9 +575,8 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 	@Override
 	public EnumDemonWillType getCurrentType(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		if (!tag.contains(Constants.NBT.WILL_TYPE))
 		{
@@ -595,9 +588,8 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 	public void setCurrentType(ItemStack stack, EnumDemonWillType type)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putString(Constants.NBT.WILL_TYPE, type.toString());
 	}
@@ -632,10 +624,9 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		EnumDemonWillType type = getCurrentType(stack);
 		Player player = Minecraft.getInstance().player;
@@ -697,19 +688,14 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		{
 		case CORROSIVE:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_CORROSIVE.get());
-			break;
 		case DESTRUCTIVE:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_DESTRUCTIVE.get());
-			break;
 		case STEADFAST:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_STEADFAST.get());
-			break;
 		case VENGEFUL:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_VENGEFUL.get());
-			break;
 		default:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_RAW.get());
-			break;
 		}
 
 		for (int i = 0; i <= looting; i++)
@@ -731,10 +717,10 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
 		if (slot == EquipmentSlot.MAINHAND)
 		{
-			multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADDITION));
-			multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", this.getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADDITION));
-			multimap.put(Attributes.MAX_HEALTH, new AttributeModifier(new UUID(0, 31818145), "Weapon modifier", this.getHealthBonusOfSword(stack), AttributeModifier.Operation.ADDITION));
-			multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(new UUID(0, 4218052), "Weapon modifier", this.getSpeedOfSword(stack), AttributeModifier.Operation.ADDITION));
+			multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADD_VALUE));
+			multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", this.getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
+			multimap.put(Attributes.MAX_HEALTH, new AttributeModifier(new UUID(0, 31818145), "Weapon modifier", this.getHealthBonusOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
+			multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(new UUID(0, 4218052), "Weapon modifier", this.getSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
 		}
 
 		return multimap;
@@ -742,136 +728,120 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 	public double getDamageOfActivatedSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_DAMAGE);
 	}
 
 	public void setDamageOfActivatedSword(ItemStack stack, double damage)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_DAMAGE, damage);
 	}
 
 	public double getDrainOfActivatedSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_ACTIVE_DRAIN);
 	}
 
 	public void setDrainOfActivatedSword(ItemStack stack, double drain)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_ACTIVE_DRAIN, drain);
 	}
 
 	public double getStaticDropOfActivatedSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_STATIC_DROP);
 	}
 
 	public void setStaticDropOfActivatedSword(ItemStack stack, double drop)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_STATIC_DROP, drop);
 	}
 
 	public double getDropOfActivatedSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_DROP);
 	}
 
 	public void setDropOfActivatedSword(ItemStack stack, double drop)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_DROP, drop);
 	}
 
 	public double getHealthBonusOfSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_HEALTH);
 	}
 
 	public void setHealthBonusOfSword(ItemStack stack, double hp)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_HEALTH, hp);
 	}
 
 	public double getAttackSpeedOfSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_ATTACK_SPEED);
 	}
 
 	public void setAttackSpeedOfSword(ItemStack stack, double speed)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_ATTACK_SPEED, speed);
 	}
 
 	public double getSpeedOfSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_SPEED);
 	}
 
 	public void setSpeedOfSword(ItemStack stack, double speed)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_SPEED, speed);
 	}
 
 	public double getDigSpeedOfSword(ItemStack stack)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getDouble(Constants.NBT.SOUL_SWORD_DIG_SPEED);
 	}
 
 	public void setDigSpeedOfSword(ItemStack stack, double speed)
 	{
-		NBTHelper.checkNBT(stack);
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putDouble(Constants.NBT.SOUL_SWORD_DIG_SPEED, speed);
 	}

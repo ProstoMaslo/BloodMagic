@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.common.registration.impl;
 
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 import wayoftime.bloodmagic.recipe.BloodMagicRecipe;
 

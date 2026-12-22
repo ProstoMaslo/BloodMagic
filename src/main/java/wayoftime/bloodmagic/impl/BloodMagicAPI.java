@@ -19,7 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.Lazy;
+import net.neoforged.neoforge.common.util.Lazy;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.altar.ComponentType;
 import wayoftime.bloodmagic.anointment.Anointment;
@@ -65,7 +65,7 @@ public class BloodMagicAPI implements IBloodMagicAPI
 	@Nonnull
 	private static <T> Lazy<ResourceKey<? extends Registry<T>>> registryKey(@SuppressWarnings("unused") @Nonnull Class<T> compileTimeTypeValidator, @Nonnull String path)
 	{
-		return Lazy.of(() -> ResourceKey.createRegistryKey(new ResourceLocation(BloodMagic.MODID, path)));
+		return Lazy.of(() -> ResourceKey.createRegistryKey(BloodMagic.rl(path)));
 	}
 
 	@Nonnull

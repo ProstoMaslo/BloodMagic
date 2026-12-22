@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.util.helper;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
+import net.minecraft.world.item.Item;
+
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -8,11 +12,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.item.BloodOrb;
 import wayoftime.bloodmagic.common.item.IBindable;
@@ -24,7 +28,7 @@ import wayoftime.bloodmagic.core.data.SoulTicket;
 import wayoftime.bloodmagic.core.registry.OrbRegistry;
 import wayoftime.bloodmagic.event.SoulNetworkEvent;
 
-@Mod.EventBusSubscriber(modid = BloodMagic.MODID)
+@EventBusSubscriber(modid = BloodMagic.MODID)
 public class NetworkHelper
 {
 	@Nullable
@@ -148,7 +152,7 @@ public class NetworkHelper
 		SoulNetwork network = getSoulNetwork(binding);
 		SoulNetworkEvent.Syphon.Item event = new SoulNetworkEvent.Syphon.Item(network, ticket, stack);
 
-		return !MinecraftForge.EVENT_BUS.post(event) && network.syphon(event.getTicket(), true) >= ticket.getAmount();
+		return !NeoForge.EVENT_BUS.post(event) && network.syphon(event.getTicket(), true) >= ticket.getAmount();
 	}
 
 	/**

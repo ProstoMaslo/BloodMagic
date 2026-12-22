@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.recipe.flask;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +56,7 @@ public class RecipePotionFlaskTransform extends RecipePotionFlaskBase
 	{
 		ItemStack copyStack = output.copy();
 
-		copyStack.setTag(flaskStack.getTag());
+		NBTHelper.setTag(copyStack, NBTHelper.read(flaskStack));
 		copyStack.setDamageValue(flaskStack.getDamageValue());
 
 		return copyStack;

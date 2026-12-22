@@ -18,7 +18,7 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 
 public class Serializers
@@ -81,7 +81,7 @@ public class Serializers
 		{
 			String domain = json.getAsJsonObject().get("domain").getAsString();
 			String path = json.getAsJsonObject().get("path").getAsString();
-			return new ResourceLocation(domain, path);
+			return ResourceLocation.parse(domain, path);
 		}
 
 		@Override
@@ -107,14 +107,14 @@ public class Serializers
 		{
 			ResourceLocation registryName = context.deserialize(json.getAsJsonObject().get("registryName").getAsJsonObject(), ResourceLocation.class);
 			int meta = json.getAsJsonObject().get("meta").getAsInt();
-			return new ItemStack(ForgeRegistries.ITEMS.getValue(registryName), 1);
+			return new ItemStack(BuiltInRegistries.ITEM.get(registryName), 1);
 		}
 
 		@Override
 		public JsonElement serialize(ItemStack src, Type typeOfSrc, JsonSerializationContext context)
 		{
 			JsonObject jsonObject = new JsonObject();
-			jsonObject.add("registryName", context.serialize(ForgeRegistries.ITEMS.getKey(src.getItem())));
+			jsonObject.add("registryName", context.serialize(BuiltInRegistries.ITEM.getKey(src.getItem())));
 			jsonObject.addProperty("meta", src.getDamageValue());
 			return jsonObject;
 		}

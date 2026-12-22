@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +31,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import wayoftime.bloodmagic.common.item.BloodMagicItems;
 import wayoftime.bloodmagic.common.tile.TileAlchemyTable;
 
@@ -100,10 +101,10 @@ public class BlockAlchemyTable extends Block implements EntityBlock// implements
 		{
 			if (((TileAlchemyTable) tile).isSlave())
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, (MenuProvider) world.getBlockEntity(((TileAlchemyTable) tile).getConnectedPos()), ((TileAlchemyTable) tile).getConnectedPos());
+				((ServerPlayer) player).openMenu((MenuProvider) world.getBlockEntity(((TileAlchemyTable) tile).getConnectedPos()), ((TileAlchemyTable) tile).getConnectedPos());
 			} else
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, (MenuProvider) tile, pos);
+				((ServerPlayer) player).openMenu((MenuProvider) tile, pos);
 			}
 
 			return InteractionResult.SUCCESS;

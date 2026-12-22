@@ -20,10 +20,10 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.IFluidTank;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.IFluidTank;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.joml.Matrix4f;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.container.tile.ContainerAlchemicalReactionChamber;
@@ -36,7 +36,7 @@ import java.util.Optional;
 
 public class ScreenAlchemicalReactionChamber extends ScreenBase<ContainerAlchemicalReactionChamber>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/arc_gui.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/arc_gui.png");
 	public TileAlchemicalReactionChamber tileARC;
 
 	public ScreenAlchemicalReactionChamber(ContainerAlchemicalReactionChamber container, Inventory playerInventory, Component title)

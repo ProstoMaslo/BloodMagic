@@ -6,7 +6,7 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.altar.IBloodAltar;
 import wayoftime.bloodmagic.event.SacrificeKnifeUsedEvent;
@@ -80,7 +80,7 @@ public class PlayerSacrificeHelper
 				if (altar != null)
 				{
 					SacrificeKnifeUsedEvent evt = new SacrificeKnifeUsedEvent(player, true, true, (int) sacrificedHealth, lpAdded);
-					if (MinecraftForge.EVENT_BUS.post(evt))
+					if (NeoForge.EVENT_BUS.post(evt))
 						return false;
 
 					altar.sacrificialDaggerCall(evt.lpAdded, false);

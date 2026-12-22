@@ -13,11 +13,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.apache.commons.lang3.ArrayUtils;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.event.BloodMagicCraftedEvent;
@@ -134,28 +132,20 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 		{
 		case 0:
 			allowedDirectionsSlot0[dir.ordinal()] = enabled;
-			break;
 		case 1:
 			allowedDirectionsSlot1[dir.ordinal()] = enabled;
-			break;
 		case 2:
 			allowedDirectionsSlot2[dir.ordinal()] = enabled;
-			break;
 		case 3:
 			allowedDirectionsSlot3[dir.ordinal()] = enabled;
-			break;
 		case 4:
 			allowedDirectionsSlot4[dir.ordinal()] = enabled;
-			break;
 		case 5:
 			allowedDirectionsSlot5[dir.ordinal()] = enabled;
-			break;
 		case 6:
 			allowedDirectionsOrb[dir.ordinal()] = enabled;
-			break;
 		case 7:
 			allowedDirectionsOutput[dir.ordinal()] = enabled;
-			break;
 		}
 	}
 
@@ -334,7 +324,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 	{
 		if (isSlave())
 		{
-			return;
 		}
 
 		List<ItemStack> inputList = new ArrayList<>();
@@ -384,7 +373,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 								// There was not enough LP to craft or there was no orb
 								burnTime = 0;
 								notifyUpdate();
-								return;
 							}
 						}
 
@@ -392,7 +380,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 						for (ItemStack stack : inputList) inputs.add(stack.copy());
 
 						BloodMagicCraftedEvent.AlchemyTable event = new BloodMagicCraftedEvent.AlchemyTable(recipeAlchemyTable.getOutput(inputList).copy(), inputs.toArray(ItemStack[]::new));
-						MinecraftForge.EVENT_BUS.post(event);
+						NeoForge.EVENT_BUS.post(event);
 
 						ItemStack outputSlotStack = getItem(outputSlot);
 						if (outputSlotStack.isEmpty())
@@ -407,7 +395,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					}
 				}
 			}
-			return;
 		}
 
 		if (!flaskStack.isEmpty())
@@ -439,7 +426,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 									// There was not enough LP to craft or there was no orb
 									burnTime = 0;
 									notifyUpdate();
-									return;
 								}
 							}
 
@@ -447,7 +433,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 //							for (ItemStack stack : inputList) ArrayUtils.add(inputs, stack.copy());
 //
 //							BloodMagicCraftedEvent.AlchemyTable event = new BloodMagicCraftedEvent.AlchemyTable(recipeAlchemyTable.getOutput(inputList).copy(), inputs);
-//							MinecraftForge.EVENT_BUS.post(event);
+//							NeoForge.EVENT_BUS.post(event);
 //
 //							ItemStack outputSlotStack = getStackInSlot(outputSlot);
 //							if (outputSlotStack.isEmpty())
@@ -470,8 +456,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 						}
 					}
 				}
-
-				return;
 			}
 		}
 
@@ -531,7 +515,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 			return false;
 		if (currentOutputStack.isEmpty())
 			return true;
-		if (!ItemHandlerHelper.canItemStacksStack(output, currentOutputStack))
+		if (!ItemStack.isSameItemSameComponents(output, currentOutputStack))
 			return false;
 		int result = currentOutputStack.getCount() + output.getCount();
 		return result <= getMaxStackSize() && result <= currentOutputStack.getMaxStackSize();
@@ -585,13 +569,13 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 			for (ItemStack stack : inputList) inputs.add(stack.copy());
 
 			BloodMagicCraftedEvent.AlchemyTable event = new BloodMagicCraftedEvent.AlchemyTable(outputStack.copy(), inputs.toArray(ItemStack[]::new));
-			MinecraftForge.EVENT_BUS.post(event);
+			NeoForge.EVENT_BUS.post(event);
 			outputStack = event.getOutput();
 
 			if (currentOutputStack.isEmpty())
 			{
 				setItem(outputSlot, outputStack);
-			} else if (ItemHandlerHelper.canItemStacksStack(outputStack, currentOutputStack))
+			} else if (ItemStack.isSameItemSameComponents(outputStack, currentOutputStack))
 			{
 				currentOutputStack.grow(outputStack.getCount());
 			}
@@ -631,12 +615,9 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					{
 						setItem(i, ((IAlchemyItem) inputStack.getItem()).onConsumeInput(inputStack));
 					}
-
-					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
-					continue;
 				} else if (inputStack.getMaxDamage() > 0)
 				{
 //					inputStack.setDamage(inputStack.getDamage() + 1);
@@ -647,13 +628,11 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 
 					if (!inputStack.isDamageableItem())
 					{
-						continue;
 					}
 					if (inputStack.hurt(1, level.random, null))
 					{
 						setItem(i, ItemStack.EMPTY);
 					}
-					continue;
 				}
 
 				inputStack.shrink(1);
@@ -678,12 +657,9 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					{
 						setItem(i, ((IAlchemyItem) inputStack.getItem()).onConsumeInput(inputStack));
 					}
-
-					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
-					continue;
 				}
 
 				inputStack.shrink(1);

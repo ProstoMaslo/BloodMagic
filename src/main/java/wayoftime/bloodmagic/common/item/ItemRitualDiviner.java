@@ -30,8 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.block.BlockRitualStone;
@@ -66,14 +66,14 @@ public class ItemRitualDiviner extends Item
 
 	public boolean getActivated(ItemStack stack)
 	{
-		return !stack.isEmpty() && NBTHelper.checkNBT(stack).getTag().getBoolean(Constants.NBT.ACTIVATED);
+		return !stack.isEmpty() && NBTHelper.read(stack).getBoolean(Constants.NBT.ACTIVATED);
 	}
 
 	public ItemStack setActivatedState(ItemStack stack, boolean activated)
 	{
 		if (!stack.isEmpty())
 		{
-			NBTHelper.checkNBT(stack).getTag().putBoolean(Constants.NBT.ACTIVATED, activated);
+			NBTHelper.putBoolean(stack, Constants.NBT.ACTIVATED, activated);
 			return stack;
 		}
 
@@ -82,12 +82,12 @@ public class ItemRitualDiviner extends Item
 
 	public void setStoredPos(ItemStack stack, BlockPos pos)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.X_COORD, pos.getX());
 		tag.putInt(Constants.NBT.Y_COORD, pos.getY());
@@ -96,12 +96,12 @@ public class ItemRitualDiviner extends Item
 
 	public BlockPos getStoredPos(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return new BlockPos(tag.getInt(Constants.NBT.X_COORD), tag.getInt(Constants.NBT.Y_COORD), tag.getInt(Constants.NBT.Z_COORD));
 	}
@@ -284,8 +284,6 @@ public class ItemRitualDiviner extends Item
 		{
 			if (newStack.isEmpty())
 			{
-
-				continue;
 			}
 			Item item = newStack.getItem();
 			if (item instanceof BlockItem)
@@ -304,10 +302,9 @@ public class ItemRitualDiviner extends Item
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		Ritual ritual = BloodMagic.RITUAL_MANAGER.getRitual(this.getCurrentRitual(stack));
 		if (ritual != null)
@@ -399,7 +396,6 @@ public class ItemRitualDiviner extends Item
 
 			if (ray != null && ray.getType() == HitResult.Type.BLOCK)
 			{
-				return;
 //				return false;
 			}
 
@@ -426,16 +422,12 @@ public class ItemRitualDiviner extends Item
 		{
 		case NORTH:
 			newDirection = Direction.EAST;
-			break;
 		case EAST:
 			newDirection = Direction.SOUTH;
-			break;
 		case SOUTH:
 			newDirection = Direction.WEST;
-			break;
 		case WEST:
 			newDirection = Direction.NORTH;
-			break;
 		default:
 			newDirection = Direction.NORTH;
 		}
@@ -451,25 +443,25 @@ public class ItemRitualDiviner extends Item
 
 	public void setDirection(ItemStack stack, Direction direction)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.DIRECTION, direction.get3DDataValue());
 	}
 
 	public Direction getDirection(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 			return Direction.NORTH;
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		int dir = tag.getInt(Constants.NBT.DIRECTION);
 		if (dir == 0)
@@ -500,7 +492,6 @@ public class ItemRitualDiviner extends Item
 
 			if (!BloodMagic.RITUAL_MANAGER.enabled(id, false) || !canDivinerPerformRitual(stack, ritual))
 			{
-				continue;
 			}
 
 			if (!foundFirst)
@@ -513,7 +504,6 @@ public class ItemRitualDiviner extends Item
 			{
 				setCurrentRitual(stack, id);
 				notifyRitualChange(id, player);
-				return;
 			} else if (id.equals(key))
 			{
 				foundId = true;
@@ -558,24 +548,24 @@ public class ItemRitualDiviner extends Item
 
 	public void setCurrentRitual(ItemStack stack, String key)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putString("current_ritual", key);
 	}
 
 	public String getCurrentRitual(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 		return tag.getString("current_ritual");
 	}
 

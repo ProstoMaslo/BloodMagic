@@ -21,7 +21,6 @@ public class PotionFireFuse extends PotionBloodMagic
 	{
 		if (entity.level().isClientSide)
 		{
-			return;
 		}
 
 		RandomSource random = entity.level().random;
@@ -31,7 +30,7 @@ public class PotionFireFuse extends PotionBloodMagic
 
 		if (entity.getEffect(BloodMagicPotions.FIRE_FUSE.get()).getDuration() <= 3)
 		{
-			Level.ExplosionInteraction explosion$mode = net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(entity.level(), entity)
+			Level.ExplosionInteraction explosion$mode = net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(entity.level(), entity)
 					? Level.ExplosionInteraction.TNT
 					: Level.ExplosionInteraction.NONE;
 			entity.getCommandSenderWorld().explode(null, entity.getX(), entity.getY(), entity.getZ(), radius, false, explosion$mode);

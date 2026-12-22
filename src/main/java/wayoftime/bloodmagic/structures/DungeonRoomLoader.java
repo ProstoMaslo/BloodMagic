@@ -124,13 +124,13 @@ public class DungeonRoomLoader
 		{
 //			System.out.println("LOADING DEMON DUNGEONS");
 
-//			URL schematicURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(new ResourceLocation("bloodmagic:room_pools")));
+//			URL schematicURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(ResourceLocation.parse("bloodmagic:room_pools")));
 //			List<String> schematics = Serializers.GSON.fromJson(Resources.toString(schematicURL, Charsets.UTF_8), new TypeToken<List<String>>()
 //			{
 //			}.getType());
 			for (ResourceLocation schematic : DungeonRoomRegistry.unloadedDungeonRoomPools)
 			{
-//				ResourceLocation schematic = new ResourceLocation(schematicKey);
+//				ResourceLocation schematic = ResourceLocation.parse(schematicKey);
 				URL roomPoolURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(schematic));
 				List<String> roomPoolList = Serializers.GSON.fromJson(Resources.toString(roomPoolURL, Charsets.UTF_8), new TypeToken<List<String>>()
 				{
@@ -166,7 +166,7 @@ public class DungeonRoomLoader
 			try
 			{
 				Integer weight = Integer.parseInt(splitString[0]);
-				ResourceLocation resLoc = new ResourceLocation(splitString[1]);
+				ResourceLocation resLoc = ResourceLocation.parse(splitString[1]);
 				return Pair.of(resLoc, weight);
 			} catch (NumberFormatException ex)
 			{
@@ -186,7 +186,7 @@ public class DungeonRoomLoader
 
 			for (ResourceLocation schematic : DungeonRoomRegistry.unloadedDungeonRooms)
 			{
-//				ResourceLocation schematic = new ResourceLocation(schematicKey);
+//				ResourceLocation schematic = ResourceLocation.parse(schematicKey);
 				URL dungeonURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(schematic));
 				System.out.println("Loading schematic: " + schematic);
 				DungeonRoom dungeonRoom = Serializers.GSON.fromJson(Resources.toString(dungeonURL, Charsets.UTF_8), DungeonRoom.class);
@@ -206,7 +206,7 @@ public class DungeonRoomLoader
 
 	public static void test()
 	{
-		ResourceLocation id = new ResourceLocation(BloodMagic.MODID, "testGson");
+		ResourceLocation id = BloodMagic.rl("testGson");
 		String s = id.getNamespace();
 		String s1 = id.getPath();
 		InputStream inputstream = null;
@@ -215,7 +215,6 @@ public class DungeonRoomLoader
 		{
 			inputstream = DungeonRoomLoader.class.getResourceAsStream("/assets/" + s + "/schematics/" + s1 + ".nbt");
 //            this.readTemplateFromStream(s1, inputstream);
-			return;
 		} catch (Throwable var10)
 		{
 

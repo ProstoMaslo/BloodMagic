@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
+import net.minecraft.world.item.Item;
+
+import wayoftime.bloodmagic.BloodMagic;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -15,9 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.api.compat.IAltarReader;
 import wayoftime.bloodmagic.client.key.IKeybindable;
 import wayoftime.bloodmagic.client.key.KeyBindings;
@@ -52,7 +55,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 
 			if (player instanceof ServerPlayer)
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, this, buf -> buf.writeItemStack(stack, false));
+				((ServerPlayer) player).openMenu(this, buf -> buf.writeItemStack(stack, false));
 			}
 //			player.openGui(BloodMagic.instance, Constants.Gui.SIGIL_HOLDING_GUI, player.getEntityWorld(), (int) player.posX, (int) player.posY, (int) player.posZ);
 		}
@@ -73,13 +76,12 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
 		tooltip.add(Component.translatable("tooltip.bloodmagic.sigil.holding.press", Component.translatable(KeyBindings.OPEN_HOLDING.getKey().saveString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY));
 
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		List<ItemStack> inv = getInternalInventory(stack);
 		int currentSlot = getCurrentItemOrdinal(stack);
@@ -157,10 +159,10 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 
 	public void saveInventory(ItemStack itemStack, NonNullList<ItemStack> inventory)
 	{
-		CompoundTag itemTag = itemStack.getTag();
+		CompoundTag itemTag = NBTHelper.read(itemStack);
 
 		if (itemTag == null)
-			itemStack.setTag(itemTag = new CompoundTag());
+			NBTHelper.setTag(itemStack, itemTag = new CompoundTag());
 
 		ContainerHelper.saveAllItems(itemTag, inventory);
 
@@ -185,7 +187,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 	@Override
 	public void inventoryTick(ItemStack stack, Level world, Entity entity, int itemSlot, boolean isSelected)
 	{
-		if (stack.hasTag())
+		if (NBTHelper.hasTag(stack))
 			tickInternalInventory(stack, world, entity, itemSlot, isSelected);
 	}
 
@@ -194,11 +196,9 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 		for (ItemStack stack : getInternalInventory(itemStack))
 		{
 			if (stack.isEmpty() || !(stack.getItem() instanceof IBindable) || !(stack.getItem() instanceof ISigil))
-				continue;
 
 			Binding binding = ((IBindable) stack.getItem()).getBinding(stack);
 			if (binding == null)
-				continue;
 
 			stack.getItem().inventoryTick(stack, world, entity, itemSlot, isSelected);
 		}
@@ -215,7 +215,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 //	public ItemMeshDefinition getMeshDefinition()
 //	{
 //		return stack -> {
-//			if (stack.hasTag() && stack.getTag().hasKey("color"))
+//			if (NBTHelper.hasTag(stack) && NBTHelper.read(stack).hasKey("color"))
 //				return new ModelResourceLocation(getRegistryName(), "type=color");
 //			return new ModelResourceLocation(getRegistryName(), "type=normal");
 //		};
@@ -254,10 +254,9 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 
 	private static void initModeTag(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack = NBTHelper.checkNBT(stack);
-			stack.getTag().putInt(Constants.NBT.CURRENT_SIGIL, inventorySize);
+			NBTHelper.putInt(stack, Constants.NBT.CURRENT_SIGIL, inventorySize);
 		}
 	}
 
@@ -280,7 +279,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 		if (stack.getItem() instanceof ItemSigilHolding)
 		{
 			initModeTag(stack);
-			int currentSigil = stack.getTag().getInt(Constants.NBT.CURRENT_SIGIL);
+			int currentSigil = NBTHelper.read(stack).getInt(Constants.NBT.CURRENT_SIGIL);
 			currentSigil = Mth.clamp(currentSigil, 0, inventorySize - 1);
 			return currentSigil;
 		}
@@ -291,7 +290,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 	public static NonNullList<ItemStack> getInternalInventory(ItemStack stack)
 	{
 		initModeTag(stack);
-		CompoundTag tagCompound = stack.getTag();
+		CompoundTag tagCompound = NBTHelper.read(stack);
 
 		if (tagCompound == null)
 		{
@@ -338,7 +337,6 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 				int currentIndex = getCurrentItemOrdinal(itemStack);
 				ItemStack currentItemStack = getItemStackInSlot(itemStack, currentIndex);
 				if (currentItemStack.isEmpty())
-					return;
 				if (mode < 0)
 				{
 					index = next(currentIndex);
@@ -362,7 +360,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 				}
 			}
 
-			itemStack.getTag().putInt(Constants.NBT.CURRENT_SIGIL, index);
+			NBTHelper.putInt(itemStack, Constants.NBT.CURRENT_SIGIL, index);
 		}
 	}
 

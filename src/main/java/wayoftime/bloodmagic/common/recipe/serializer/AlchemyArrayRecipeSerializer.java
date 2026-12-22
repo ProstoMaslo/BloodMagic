@@ -40,7 +40,7 @@ public class AlchemyArrayRecipeSerializer<RECIPE extends RecipeAlchemyArray>  im
 		Ingredient addedInput = Ingredient.fromJson(input2);
 		ResourceLocation texture = null;
 		if (json.has(Constants.JSON.TEXTURE))
-			texture = new ResourceLocation(GsonHelper.getAsString(json, Constants.JSON.TEXTURE));
+			texture = ResourceLocation.parse(GsonHelper.getAsString(json, Constants.JSON.TEXTURE));
 		ItemStack output = SerializerHelper.getItemStack(json, Constants.JSON.OUTPUT);
 
 		return this.factory.create(recipeId, texture, baseInput, addedInput, output);

@@ -25,7 +25,6 @@ public class GhostFilter implements IGhostIngredientHandler<ScreenFilter>
 		{
 			if (!slot.isActive())
 			{
-				continue;
 			}
 
 			Rect2i bounds = new Rect2i(gui.getGuiLeft() + slot.x, gui.getGuiTop() + slot.y, 16, 16);

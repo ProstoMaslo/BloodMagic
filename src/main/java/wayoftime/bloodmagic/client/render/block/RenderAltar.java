@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.client.render.block;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -18,9 +20,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.client.render.BloodMagicRenderer;
 import wayoftime.bloodmagic.client.render.BloodMagicRenderer.Model3D;
 import wayoftime.bloodmagic.client.render.RenderResizableCuboid;
@@ -29,7 +31,7 @@ import wayoftime.bloodmagic.common.fluid.BloodMagicFluids;
 import wayoftime.bloodmagic.common.tile.TileAltar;
 
 //public class BeaconRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
-//	   public static final ResourceLocation BEAM_LOCATION = new ResourceLocation("textures/entity/beacon_beam.png");
+//	   public static final ResourceLocation BEAM_LOCATION = ResourceLocation.parse("textures/entity/beacon_beam.png");
 //	   public static final int MAX_RENDER_Y = 1024;
 //
 //	   public BeaconRenderer(BlockEntityRendererProvider.Context p_173529_) {
@@ -161,10 +163,10 @@ public class RenderAltar implements BlockEntityRenderer<TileAltar>
 		public int hashCode()
 		{
 			int code = super.hashCode();
-			code = 31 * code + ForgeRegistries.FLUIDS.getKey(fluidType.getFluid()).hashCode();
-			if (fluidType.hasTag())
+			code = 31 * code + BuiltInRegistries.FLUID.getKey(fluidType.getFluid()).hashCode();
+			if (NBTHelper.hasTag(fluidType))
 			{
-				code = 31 * code + fluidType.getTag().hashCode();
+				code = 31 * code + NBTHelper.read(fluidType).hashCode();
 			}
 			return code;
 		}

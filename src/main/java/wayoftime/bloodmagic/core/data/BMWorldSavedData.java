@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.core.data;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

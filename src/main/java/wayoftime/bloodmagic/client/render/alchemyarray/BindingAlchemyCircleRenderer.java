@@ -27,13 +27,13 @@ public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 
 	public BindingAlchemyCircleRenderer()
 	{
-		super(new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindingarray.png"));
+		super(ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindingarray.png"));
 		arraysResources = new ResourceLocation[5];
-		arraysResources[0] = new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
-		arraysResources[1] = new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
-		arraysResources[2] = new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
-		arraysResources[3] = new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
-		arraysResources[4] = new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
+		arraysResources[0] = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
+		arraysResources[1] = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
+		arraysResources[2] = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
+		arraysResources[3] = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
+		arraysResources[4] = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/bindinglightningarray.png");
 	}
 
 	public float getRotation(int circle, float craftTime)

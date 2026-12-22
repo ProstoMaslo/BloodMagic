@@ -19,8 +19,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
@@ -67,7 +67,7 @@ public class RitualGeode extends Ritual {
     public static final ItemStack fortunePick = new ItemStack(Items.NETHERITE_PICKAXE);
     public static final ItemStack silkPick = new ItemStack(Items.NETHERITE_PICKAXE);
     static {
-        EnchantmentHelper.setEnchantments(Map.of(Enchantments.BLOCK_FORTUNE, 3), fortunePick);
+        EnchantmentHelper.setEnchantments(Map.of(Enchantments.FORTUNE, 3), fortunePick);
         EnchantmentHelper.setEnchantments(Map.of(Enchantments.SILK_TOUCH, 1), silkPick);
     }
 
@@ -89,7 +89,6 @@ public class RitualGeode extends Ritual {
         Level world = masterRitualStone.getWorldObj();
         if (world.isClientSide)
         {
-            return;
         }
         BlockPos pos = masterRitualStone.getMasterBlockPos();
         List<EnumDemonWillType> willConfig = masterRitualStone.getActiveWillConfig();
@@ -131,12 +130,10 @@ public class RitualGeode extends Ritual {
             if (state.is(BloodMagicTags.Blocks.GEODE_HARVESTABLE)) {
                 if (doFortune) {
                     if (fortuneWill < WILL_PER_FORTUNE) {
-                        continue;
                     }
                 }
                 if (doSilk) {
                     if (silkWill < WILL_PER_SILK) {
-                        continue;
                     }
                 }
 
@@ -178,7 +175,6 @@ public class RitualGeode extends Ritual {
                     harmWill -= WILL_PER_HARM;
                 }
                 if (harmTicks >= MAX_HARM) {
-                    break;
                 }
             }
         }

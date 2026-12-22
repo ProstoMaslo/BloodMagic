@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.container.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
@@ -14,8 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.item.inventory.DataFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
@@ -127,13 +129,13 @@ public class ContainerFilter extends AbstractContainerMenu
                 if (state > tagList.size()) { // size 9, last index 8, would be 9 with 0 being any + 1 from above would be 10 -> 0. seems to check out
                     state = 0;
                 }
-                CompoundTag tag = tagStack.getOrCreateTag();
+                CompoundTag tag = NBTHelper.read(tagStack);
                 if (state != 0) {
                     tag.putString(Constants.NBT.TAG, tagList.get(state - 1).location().toString());
                 } else {
                     tag.remove(Constants.NBT.TAG);
                 }
-                tagStack.setTag(tag);
+                NBTHelper.setTag(tagStack, tag);
                 getSlot(slot).set(tagStack);
 
                 setData(ItemRouterFilter.DATA_TAG + slot, state);
@@ -184,7 +186,6 @@ public class ContainerFilter extends AbstractContainerMenu
                             // I clicked on the slot with an empty hand. Selecting!
                             // Return here to not save the server-side inventory
 //									return ItemStack.EMPTY;
-                            return;
                         } else if (!heldStack.isEmpty() && slotStack.isEmpty())
                         {
                             ItemStack copyStack = heldStack.copy();

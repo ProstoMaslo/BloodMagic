@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.network;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.function.Supplier;
 
 import net.minecraft.nbt.CompoundTag;
@@ -9,7 +11,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent.Context;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.item.routing.IRoutingFilterProvider;
@@ -44,22 +45,20 @@ public class FilterGhostSlotPacket
 		context.get().enqueueWork(() -> { // not sure .enqueueWork is needed here, according to neo docs this should be executed on server thread anyways, but whatever
 			ServerPlayer sender = context.get().getSender();
 			if (sender == null) {
-                return;
             }
 
             if (!(sender.containerMenu instanceof ContainerFilter filterMenu)) {
-                return;
             }
             filterMenu.inventoryFilter.setStackInSlot(message.ghostSlot, message.stack);
 
             /* actually dont need any of this since setting the stack in the server side menu will save it to the filter stack automatically
             ItemStack filterStack = sender.getItemInHand(InteractionHand.MAIN_HAND);
-            CompoundTag tag = filterStack.getOrCreateTag();
+            CompoundTag tag = NBTHelper.read(filterStack);
             InventoryFilter filterInv = new InventoryFilter(9);
             filterInv.deserializeNBT(tag.getCompound(Constants.NBT.ITEM_INVENTORY));
             filterInv.setStackInSlot(message.ghostSlot, message.stack);
             tag.put(Constants.NBT.ITEM_INVENTORY, filterInv.serializeNBT());
-            filterStack.setTag(tag);
+            NBTHelper.setTag(filterStack, tag);
              */
 		});
 		context.get().setPacketHandled(true);

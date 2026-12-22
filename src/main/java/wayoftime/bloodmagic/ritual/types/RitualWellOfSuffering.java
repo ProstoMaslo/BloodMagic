@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
@@ -52,7 +52,6 @@ public class RitualWellOfSuffering extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -77,7 +76,6 @@ public class RitualWellOfSuffering extends Ritual
 					altarOffsetPos = newPos.subtract(pos);
 
 					altarRange.resetCache();
-					break;
 				}
 			}
 		}
@@ -93,16 +91,14 @@ public class RitualWellOfSuffering extends Ritual
 
 			for (LivingEntity entity : entities)
 			{
-//				EntityEntry entityEntry = ForgeRegistries.ENTITIES.getKe;
-				ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
+//				EntityEntry entityEntry = BuiltInRegistries.ENTITIES.getKe;
+				ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
 
 				if (BloodMagicAPI.INSTANCE.getBlacklist().getSacrifice().contains(id))
-					continue;
 
 				int lifeEssenceRatio = BloodMagicAPI.INSTANCE.getValueManager().getSacrificial().getOrDefault(id, SACRIFICE_AMOUNT);
 
 				if (lifeEssenceRatio <= 0)
-					continue;
 
 				if (entity.isAlive() && !(entity instanceof Player))
 				{
@@ -117,7 +113,6 @@ public class RitualWellOfSuffering extends Ritual
 
 						if (totalEffects >= maxEffects)
 						{
-							break;
 						}
 					}
 				}

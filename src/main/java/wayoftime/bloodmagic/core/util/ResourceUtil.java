@@ -73,6 +73,6 @@ public class ResourceUtil
 
 	public static ResourceLocation addContext(ResourceLocation rl, String context)
 	{
-		return new ResourceLocation(rl.getNamespace(), context + rl.getPath());
+		return ResourceLocation.parse(rl.getNamespace(), context + rl.getPath());
 	}
 }

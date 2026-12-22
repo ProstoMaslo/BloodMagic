@@ -6,7 +6,7 @@ import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import org.apache.commons.lang3.tuple.Triple;
 
 import net.minecraft.core.BlockPos;
@@ -18,8 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.util.LazyOptional;
 import wayoftime.bloodmagic.common.routing.IItemRoutingNode;
 import wayoftime.bloodmagic.common.routing.IMasterRoutingNode;
 import wayoftime.bloodmagic.common.routing.IRoutingNode;
@@ -123,13 +121,11 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 		{
 			if (alreadyChecked.contains(testPos))
 			{
-				continue;
 			}
 			alreadyChecked.add(testPos);
 			BlockEntity tile = world.getBlockEntity(testPos);
 			if (!(tile instanceof IRoutingNode))
 			{
-				continue;
 			}
 			IRoutingNode node = (IRoutingNode) tile;
 			if (node.getMasterPos().equals(BlockPos.ZERO)) // If getMasterPos() returns the origin, the node is not
@@ -161,13 +157,11 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 		{
 			if (alreadyChecked.contains(testPos))
 			{
-				continue;
 			}
 			alreadyChecked.add(testPos);
 			BlockEntity tile = level.getBlockEntity(testPos);
 			if (!(tile instanceof IRoutingNode))
 			{
-				continue;
 			}
 			IRoutingNode node = (IRoutingNode) tile;
 

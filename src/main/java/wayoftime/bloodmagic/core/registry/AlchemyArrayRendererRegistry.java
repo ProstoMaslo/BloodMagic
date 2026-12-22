@@ -8,8 +8,8 @@ import org.apache.commons.lang3.tuple.Pair;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.client.render.alchemyarray.AlchemyArrayRenderer;
 import wayoftime.bloodmagic.client.render.alchemyarray.BindingAlchemyCircleRenderer;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
@@ -18,7 +18,7 @@ import wayoftime.bloodmagic.recipe.RecipeAlchemyArray;
 public class AlchemyArrayRendererRegistry
 {
 	@OnlyIn(Dist.CLIENT)
-	public static final AlchemyArrayRenderer DEFAULT_RENDERER = new AlchemyArrayRenderer(new ResourceLocation("bloodmagic", "textures/models/alchemyarrays/basearray.png"));
+	public static final AlchemyArrayRenderer DEFAULT_RENDERER = new AlchemyArrayRenderer(ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/models/alchemyarrays/basearray.png"));
 
 	@OnlyIn(Dist.CLIENT)
 	public static Map<ResourceLocation, AlchemyArrayRenderer> rendererMap = new HashMap<ResourceLocation, AlchemyArrayRenderer>();

@@ -3,8 +3,8 @@ package wayoftime.bloodmagic.client.key;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.BitSet;
@@ -20,7 +20,7 @@ public class BloodMagicKeyHandler
 	{
 		this.keyDown = new BitSet();
 		this.repeatings = new BitSet();
-		MinecraftForge.EVENT_BUS.addListener(this::keyTick);
+		NeoForge.EVENT_BUS.addListener(this::keyTick);
 	}
 
 	public static boolean isKeyDown(KeyMapping keyBinding)

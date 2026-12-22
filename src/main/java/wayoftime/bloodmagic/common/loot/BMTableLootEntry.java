@@ -74,7 +74,7 @@ public class BMTableLootEntry extends LootPoolSingletonContainer
 
 		protected BMTableLootEntry deserialize(JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions)
 		{
-			ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
+			ResourceLocation resourcelocation = ResourceLocation.parse(GsonHelper.getAsString(object, "name"));
 			return new BMTableLootEntry(resourcelocation, weight, quality, conditions, functions);
 		}
 	}

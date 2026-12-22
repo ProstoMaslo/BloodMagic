@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.nbt.CompoundTag;
@@ -19,10 +21,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
@@ -77,7 +78,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 		{
 			if (player instanceof ServerPlayer)
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, this, buf -> {
+				((ServerPlayer) player).openMenu(this, buf -> {
                     buf.writeBoolean(hasTagButton());
                     buf.writeBoolean(hasEnchantButtons());
                 });
@@ -104,7 +105,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
         for (int i = 0; i < (2 + 3 * 9); i++) {
             content.add(0);
         }
-        CompoundTag tag = stack.getOrCreateTag();
+        CompoundTag tag = NBTHelper.read(stack);
 
         InventoryFilter filterInv = new InventoryFilter(9) {
             @Override
@@ -117,7 +118,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
                 super.setStackInSlot(slot, contentStack);
                 // save NBT here, ALSO print the NBT here to make sure it gets the ghost size on server side!
                 tag.put(Constants.NBT.ITEM_INVENTORY, this.serializeNBT());
-                stack.setTag(tag);
+                NBTHelper.setTag(stack, tag);
             }
         };
 
@@ -140,13 +141,11 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
             public void save(int index) {
                 if (index == DATA_SLOT) {
                     tag.putInt(Constants.NBT.SELECTED_SLOT, content.get(index));
-                    stack.setTag(tag);
-                    return;
+                    NBTHelper.setTag(stack, tag);
                 }
                 if (index == DATA_BWLIST) {
                     tag.putInt(Constants.NBT.BLACKWHITELIST, content.get(index));
-                    stack.setTag(tag);
-                    return;
+                    NBTHelper.setTag(stack, tag);
                 }
 
                 String nbt = "";
@@ -163,7 +162,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
                     nbt = Constants.NBT.ITEMTAG;
                     offset = index - DATA_TAG;
                     if (content.get(index) != 0) {
-                        CompoundTag ghostTag = filterInv.getStackInSlot(offset).getOrCreateTag();
+                        CompoundTag ghostTag = NBTHelper.read(filterInv.getStackInSlot(offset));
                         tag.putString(Constants.NBT.TAG + offset, ghostTag.getString(Constants.NBT.TAG));
                     } else {
                         tag.remove(Constants.NBT.TAG + offset);
@@ -172,11 +171,10 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 
                 if (nbt.equalsIgnoreCase("") || offset == -1) {
                     BMLog.DEFAULT.warn("Trying to save index {} but its unknown", index);
-                    return;
                 }
 
                 tag.putInt(nbt + offset, content.get(index));
-                stack.setTag(tag);
+                NBTHelper.setTag(stack, tag);
             }
         };
 
@@ -218,7 +216,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 
     public static InventoryFilter getInv(ItemStack filterStack) {
         InventoryFilter ret = new InventoryFilter(9);
-        ret.deserializeNBT(filterStack.getOrCreateTag().getCompound(Constants.NBT.ITEM_INVENTORY));
+        ret.deserializeNBT(NBTHelper.read(filterStack).getCompound(Constants.NBT.ITEM_INVENTORY));
         return ret;
     }
 
@@ -235,7 +233,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
-				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);
@@ -263,7 +260,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
-				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);
@@ -292,10 +288,10 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 		{
 			GhostItemHelper.setItemGhostAmount(stack, amount);
 
-			CompoundTag tag = filterStack.getTag();
+			CompoundTag tag = NBTHelper.read(filterStack);
 
             tag.put(Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
-            filterStack.setTag(tag);
+            NBTHelper.setTag(filterStack, tag);
 		}
 	}
 
@@ -303,11 +299,11 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
 	{
 		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
-			filterStack.setTag(new CompoundTag());
-			tag = filterStack.getTag();
+			NBTHelper.setTag(filterStack, new CompoundTag());
+			tag = NBTHelper.read(filterStack);
 		}
 
 		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
@@ -317,7 +313,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			{
 			case 0:
 				nextState = 1;
-				break;
 			default:
 				nextState = 0;
 			}
@@ -333,7 +328,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
-		CompoundTag tag = filterStack.getTag();
+		CompoundTag tag = NBTHelper.read(filterStack);
 		if (tag != null)
 		{
 			if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
@@ -358,7 +353,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			{
 			case 1:
 				componentList.add(Component.translatable("filter.bloodmagic.blacklist"));
-				break;
 			default:
 				componentList.add(Component.translatable("filter.bloodmagic.whitelist"));
 			}
@@ -413,7 +407,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
-				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);

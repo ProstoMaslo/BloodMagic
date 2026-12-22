@@ -32,7 +32,7 @@ public class DungeonDoor
 		for (String room : roomList)
 		{
 			if (!room.startsWith("#") && !room.startsWith("$"))
-				rlRoomList.add(new ResourceLocation(room));
+				rlRoomList.add(ResourceLocation.parse(room));
 		}
 
 		return rlRoomList;
@@ -46,7 +46,7 @@ public class DungeonDoor
 			if (room.startsWith("#"))
 			{
 				String[] splitString = room.split("#");
-				rlRoomList.add(new ResourceLocation(splitString[1]));
+				rlRoomList.add(ResourceLocation.parse(splitString[1]));
 			}
 		}
 
@@ -61,7 +61,7 @@ public class DungeonDoor
 			if (room.startsWith("$"))
 			{
 				String[] splitString = room.split("\\$");
-				rlRoomList.add(new ResourceLocation(splitString[1]));
+				rlRoomList.add(ResourceLocation.parse(splitString[1]));
 			}
 		}
 

@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -9,8 +11,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.util.Constants;
 
@@ -25,7 +27,7 @@ public class ItemLivingTomeScrap extends Item implements ILivingUpgradePointsPro
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.livingtomescrap.desc").withStyle(ChatFormatting.GRAY));
 		tooltip.add(Component.translatable("tooltip.bloodmagic.livingtomescrap.points", getTotalUpgradePoints(stack)).withStyle(ChatFormatting.GOLD));
@@ -74,12 +76,12 @@ public class ItemLivingTomeScrap extends Item implements ILivingUpgradePointsPro
 
 	public void setTotalUpgradePoints(ItemStack stack, int points)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		tag.putInt(Constants.NBT.POINTS, points);
 	}
@@ -87,12 +89,12 @@ public class ItemLivingTomeScrap extends Item implements ILivingUpgradePointsPro
 	@Override
 	public int getTotalUpgradePoints(ItemStack stack)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		CompoundTag tag = stack.getTag();
+		CompoundTag tag = NBTHelper.read(stack);
 
 		return tag.getInt(Constants.NBT.POINTS);
 	}

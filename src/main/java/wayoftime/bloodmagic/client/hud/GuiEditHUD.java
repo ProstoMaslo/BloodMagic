@@ -67,7 +67,6 @@ public class GuiEditHUD extends Screen
 		for (HUDElement element : ElementRegistry.getElements())
 		{
 			if (dragged == element)
-				continue;
 
 			ResourceLocation key = ElementRegistry.getKey(element);
 			Vec2 position = currentOverrides.getOrDefault(key, ElementRegistry.getPosition(key));
@@ -140,10 +139,8 @@ public class GuiEditHUD extends Screen
 			int yPos = (int) (window.getGuiScaledHeight() * position.y);
 
 			if (mouseX < xPos || mouseX > xPos + element.getWidth())
-				continue;
 
 			if (mouseY < yPos || mouseY > yPos + element.getHeight())
-				continue;
 
 			return element;
 		}

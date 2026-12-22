@@ -8,9 +8,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.util.Constants;
 
 public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyContainer
@@ -58,7 +57,6 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 					if (opt != null && opt.isPresent())
 					{
 						currentActiveSlot = dir.ordinal();
-						break;
 					}
 				}
 			}

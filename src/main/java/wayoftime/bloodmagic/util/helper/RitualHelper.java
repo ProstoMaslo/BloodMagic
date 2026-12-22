@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.util.LazyOptional;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.block.BlockRitualStone;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -126,7 +125,6 @@ public class RitualHelper
 	public static void setRuneType(Level world, BlockPos pos, EnumRuneType type)
 	{
 		if (world == null)
-			return;
 		BlockState state = world.getBlockState(pos);
 		BlockEntity tile = world.getBlockEntity(pos);
 

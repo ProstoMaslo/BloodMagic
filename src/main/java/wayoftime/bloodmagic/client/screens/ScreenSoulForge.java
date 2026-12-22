@@ -16,7 +16,7 @@ import java.util.Optional;
 
 public class ScreenSoulForge extends ScreenBase<ContainerSoulForge>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/soulforge.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/soulforge.png");
 	public Container tileSoulForge;
 	private static final List<Component> willError = new ArrayList<Component>();
 

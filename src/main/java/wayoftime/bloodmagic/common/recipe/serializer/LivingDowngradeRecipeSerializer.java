@@ -31,7 +31,7 @@ public class LivingDowngradeRecipeSerializer<RECIPE extends RecipeLivingDowngrad
 				: GsonHelper.getAsJsonObject(json, Constants.JSON.INPUT);
 
 		Ingredient inputIng = Ingredient.fromJson(input);
-		ResourceLocation rl = new ResourceLocation(GsonHelper.getAsString(json, Constants.JSON.RESOURCE));
+		ResourceLocation rl = ResourceLocation.parse(GsonHelper.getAsString(json, Constants.JSON.RESOURCE));
 
 		return this.factory.create(recipeId, inputIng, rl);
 	}

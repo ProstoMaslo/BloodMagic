@@ -13,8 +13,8 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDemonWill;
@@ -111,7 +111,6 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 		{
 			showWillFlag = false; // clear flag if there is no Will Holder.
 			burnTime = 0;
-			return;
 		}
 
 		if (!getLevel().isClientSide)
@@ -222,12 +221,12 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 				inputList.add(getItem(i).copy());
 
 			BloodMagicCraftedEvent.SoulForge event = new BloodMagicCraftedEvent.SoulForge(recipe.getOutput().copy(), inputList.toArray(new ItemStack[0]));
-			MinecraftForge.EVENT_BUS.post(event);
+			NeoForge.EVENT_BUS.post(event);
 
 			if (currentOutputStack.isEmpty())
 			{
 				setItem(outputSlot, event.getOutput());
-			} else if (ItemHandlerHelper.canItemStacksStack(currentOutputStack, event.getOutput()))
+			} else if (ItemStack.isSameItemSameComponents(currentOutputStack, event.getOutput()))
 			{
 				currentOutputStack.grow(event.getOutput().getCount());
 			}
@@ -378,7 +377,6 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 				if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
-					continue;
 				}
 
 				inputStack.shrink(1);

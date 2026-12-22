@@ -1,11 +1,13 @@
 package wayoftime.bloodmagic.common.registries;
 
+import net.minecraft.world.item.Item;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -23,16 +25,16 @@ import java.util.function.Consumer;
 public class BloodMagicCreativeTabs {
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, BloodMagic.MODID);
-    public static final RegistryObject<CreativeModeTab> BLOODMAGIC = CREATIVE_TABS.register("bloodmagic", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BLOODMAGIC = CREATIVE_TABS.register("bloodmagic", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.bloodmagic.creativeTab"))
             .icon(() -> BloodMagicBlocks.BLOOD_ALTAR.get().asItem().getDefaultInstance())
             .displayItems((params, output) -> {
-                for (RegistryObject<Item> entry : BloodMagicItems.ITEMS.getEntries()) {
+                for (DeferredHolder<Item, Item> entry : BloodMagicItems.ITEMS.getEntries()) {
                     if (entry.getId().getNamespace().equals(BloodMagic.MODID)) {
                         variantBuilder(entry.get(), output::accept);
                     }
                 }
-                for (RegistryObject<Item> entry : BloodMagicItems.BASICITEMS.getEntries()) {
+                for (DeferredHolder<Item, Item> entry : BloodMagicItems.BASICITEMS.getEntries()) {
                     if (entry.getId().getNamespace().equals(BloodMagic.MODID)) {
                         variantBuilder(entry.get(), output::accept);
                     }
@@ -41,7 +43,7 @@ public class BloodMagicCreativeTabs {
             .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
             .build());
 
-    public static final RegistryObject<CreativeModeTab> BLOODMAGIC_UPGRADES = CREATIVE_TABS.register("bloodmagic_upgrades", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BLOODMAGIC_UPGRADES = CREATIVE_TABS.register("bloodmagic_upgrades", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.bloodmagic.upgradeTab"))
             .icon(() -> BloodMagicItems.LIVING_TOME.get().getDefaultInstance())
             .displayItems((params, output) -> {
@@ -58,11 +60,11 @@ public class BloodMagicCreativeTabs {
             .withTabsBefore(BLOODMAGIC.getKey())
             .build());
 
-    public static final RegistryObject<CreativeModeTab> BLOODMAGIC_DECORATIVE = CREATIVE_TABS.register("bloodmagic_decorative", () -> CreativeModeTab.builder()
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BLOODMAGIC_DECORATIVE = CREATIVE_TABS.register("bloodmagic_decorative", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.bloodmagic.decorativeTab"))
             .icon(() -> BloodMagicItems.DUNGEON_EYE.get().getDefaultInstance())
             .displayItems((params, output) -> {
-                    for (RegistryObject<Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
+                    for (DeferredHolder<Item, Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
                         output.accept(new ItemStack(item.get()));
                     }
             })
@@ -75,19 +77,16 @@ public class BloodMagicCreativeTabs {
                 ItemStack stack = armor.getDefaultInstance();
                 armor.updateLivingStats(stack, new LivingStats());
                 consumer.accept(stack);
-                return;
             }
         } else if (item instanceof ItemLivingTomeScrap scrap) {
             ItemStack stack = scrap.getDefaultInstance();
             scrap.setTotalUpgradePoints(stack, 256);
             consumer.accept(stack);
-            return;
         } else if (item instanceof ItemMonsterSoul itemMonsterSoul) {
             ItemStack stack = itemMonsterSoul.getDefaultInstance();
             EnumDemonWillType type = itemMonsterSoul.getType(stack);
             itemMonsterSoul.setWill(type, stack, 5);
             consumer.accept(stack);
-            return;
         } else if (item instanceof ItemSoulGem soulGem) {
             for (EnumDemonWillType type : EnumDemonWillType.values()) {
                 ItemStack stack = new ItemStack(soulGem);
@@ -95,7 +94,6 @@ public class BloodMagicCreativeTabs {
                 soulGem.setWill(type, stack, soulGem.getMaxWill(type, stack));
                 consumer.accept(stack);
             }
-            return;
         }
         consumer.accept(item.getDefaultInstance());
     }

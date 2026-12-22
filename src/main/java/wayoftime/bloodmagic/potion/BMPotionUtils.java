@@ -59,7 +59,6 @@ public class BMPotionUtils
 				// or if it's no longer a growable block
 				if (!currentState.is(preBlockState.getBlock()) || !(currentState.getBlock() instanceof BonemealableBlock))
 				{
-					break;
 				}
 				currentState.randomTick((ServerLevel) world, blockPos, world.random);
 			}

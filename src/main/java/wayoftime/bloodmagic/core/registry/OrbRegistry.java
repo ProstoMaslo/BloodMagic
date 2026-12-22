@@ -8,7 +8,7 @@ import com.google.common.collect.ArrayListMultimap;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.altar.AltarTier;
 import wayoftime.bloodmagic.common.item.BloodOrb;
 
@@ -49,7 +49,7 @@ public class OrbRegistry
 
 	public static ItemStack getOrbStack(BloodOrb orb)
 	{
-		Item orbItem = ForgeRegistries.ITEMS.getValue(orb.getResourceLocation());
+		Item orbItem = BuiltInRegistries.ITEM.get(orb.getResourceLocation());
 		if (orbItem == null)
 			return null;
 

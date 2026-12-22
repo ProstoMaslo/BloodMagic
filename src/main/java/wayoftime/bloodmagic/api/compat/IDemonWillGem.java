@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.api.compat;
 
+import net.minecraft.world.item.Item;
+
 import net.minecraft.world.item.ItemStack;
 
 /**

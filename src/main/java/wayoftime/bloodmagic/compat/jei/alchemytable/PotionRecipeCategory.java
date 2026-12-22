@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.compat.jei.alchemytable;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -106,7 +108,7 @@ public class PotionRecipeCategory implements IRecipeCategory<RecipePotionFlaskBa
         for (int i = 0; i < flaskItems.length; i++) {
             Item inputFlask = flaskItems[i];
             ItemStack copyFlaskStack = new ItemStack(inputFlask);
-            copyFlaskStack.setTag(flaskStack.getTag());
+            NBTHelper.setTag(copyFlaskStack, NBTHelper.read(flaskStack));
 
             flaskStacks[i] = copyFlaskStack;
         }

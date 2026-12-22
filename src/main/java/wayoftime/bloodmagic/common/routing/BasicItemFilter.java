@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.common.item.routing.IFilterKey;
 import wayoftime.bloodmagic.util.Utils;
 
@@ -55,7 +55,6 @@ public class BasicItemFilter implements IItemFilter
 				ItemStack checkedStack = itemHandler.getStackInSlot(slot);
 				if (checkedStack.isEmpty())
 				{
-					continue;
 				}
 
 				int stackSize = checkedStack.getCount();
@@ -64,13 +63,11 @@ public class BasicItemFilter implements IItemFilter
 				{
 					if (filterStack.getCount() == 0)
 					{
-						continue;
 					}
 
 					if (doStacksMatch(filterStack, checkedStack))
 					{
 						filterStack.setCount(Math.max(filterStack.getCount() - stackSize, 0));
-						continue;
 					}
 				}
 			}
@@ -87,7 +84,6 @@ public class BasicItemFilter implements IItemFilter
 				ItemStack checkedStack = itemHandler.getStackInSlot(slot);
 				if (checkedStack.isEmpty())
 				{
-					continue;
 				}
 
 				int stackSize = checkedStack.getCount();
@@ -97,7 +93,6 @@ public class BasicItemFilter implements IItemFilter
 					if (doStacksMatch(filterStack, checkedStack))
 					{
 						filterStack.grow(stackSize);
-						continue;
 					}
 				}
 			}
@@ -124,7 +119,6 @@ public class BasicItemFilter implements IItemFilter
 			if (doStacksMatch(filterStack, inputStack))
 			{
 				allowedAmount = Math.min(filterStack.getCount(), inputStack.getCount());
-				break;
 			}
 		}
 
@@ -182,7 +176,6 @@ public class BasicItemFilter implements IItemFilter
 																												// inputStack,
 																												// accessedSide)))
 			{
-				continue;
 			}
 
 			int allowedAmount = 0;
@@ -191,13 +184,11 @@ public class BasicItemFilter implements IItemFilter
 				if (doStacksMatch(filterStack, inputStack))
 				{
 					allowedAmount = Math.min(maxTransfer, Math.min(filterStack.getCount(), itemHandler.extractItem(slot, inputStack.getCount(), true).getCount()));
-					break;
 				}
 			}
 
 			if (allowedAmount <= 0)
 			{
-				continue;
 			}
 
 			ItemStack testStack = inputStack.copy();
@@ -208,7 +199,6 @@ public class BasicItemFilter implements IItemFilter
 			if (!remainderStack.isEmpty() && remainderStack.getCount() == allowedAmount)
 			{
 				// Nothing has changed. Moving on!
-				continue;
 			}
 
 			itemHandler.extractItem(slot, changeAmount, false);

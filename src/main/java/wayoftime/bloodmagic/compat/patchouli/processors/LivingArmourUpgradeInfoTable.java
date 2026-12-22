@@ -31,7 +31,7 @@ public class LivingArmourUpgradeInfoTable implements IComponentProcessor
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		ResourceLocation id = new ResourceLocation(variables.get("upgrade").asString());
+		ResourceLocation id = ResourceLocation.parse(variables.get("upgrade").asString());
 		if (LivingArmorRegistrar.UPGRADE_MAP.containsKey(id))
 		{
 			this.upgradeID = id;

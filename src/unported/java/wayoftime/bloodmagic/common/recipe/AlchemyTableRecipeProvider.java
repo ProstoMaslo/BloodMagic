@@ -11,9 +11,9 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.crafting.PartialNBTIngredient;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.PartialNBTIngredient;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.data.recipe.builder.AlchemyTableRecipeBuilder;
@@ -32,7 +32,7 @@ public class AlchemyTableRecipeProvider implements ISubRecipeProvider
 	public void addRecipes(Consumer<FinishedRecipe> consumer)
 	{
 		CompoundTag tag = new CompoundTag();
-		tag.putString("Potion", ForgeRegistries.POTIONS.getKey(Potions.WATER).toString());
+		tag.putString("Potion", BuiltInRegistries.POTION.getKey(Potions.WATER).toString());
 		Ingredient waterBottleIngredient = PartialNBTIngredient.of(Items.POTION, tag);
 		ItemStack waterbottleStack = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
 

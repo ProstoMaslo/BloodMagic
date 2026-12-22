@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -15,9 +17,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.container.item.ContainerTrainingBracelet;
 import wayoftime.bloodmagic.common.item.inventory.InventoryTrainingBracelet;
@@ -53,7 +54,7 @@ public class ItemLivingTrainer extends Item implements ILivingContainer, MenuPro
 
 			if (player instanceof ServerPlayer)
 			{
-				NetworkHooks.openScreen((ServerPlayer) player, this, buf -> buf.writeItemStack(stack, false));
+				((ServerPlayer) player).openMenu(this, buf -> buf.writeItemStack(stack, false));
 			}
 		}
 
@@ -62,15 +63,14 @@ public class ItemLivingTrainer extends Item implements ILivingContainer, MenuPro
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (stack.getTag() != null)
+		if (NBTHelper.read(stack) != null)
 		{
 			LivingStats stats = getLivingStats(stack);
 
 			if (stats == null)
 			{
-				return;
 			}
 
 //			tooltip.add(new TranslationTextComponent("tooltip.bloodmagic.livingtrainer.upgrade.points", stats.getUsedPoints()).mergeStyle(TextFormatting.GOLD));
@@ -112,22 +112,22 @@ public class ItemLivingTrainer extends Item implements ILivingContainer, MenuPro
 
 	public void setIsWhitelist(ItemStack trainerStack, boolean isWhitelist)
 	{
-		if (trainerStack.getTag() == null)
+		if (NBTHelper.read(trainerStack) == null)
 		{
-			trainerStack.setTag(new CompoundTag());
+			NBTHelper.setTag(trainerStack, new CompoundTag());
 		}
 
-		trainerStack.getTag().putBoolean(Constants.NBT.BLACKWHITELIST, isWhitelist);
+		NBTHelper.putBoolean(trainerStack, Constants.NBT.BLACKWHITELIST, isWhitelist);
 	}
 
 	public boolean getIsWhitelist(ItemStack trainerStack)
 	{
-		if (trainerStack.getTag() == null)
+		if (NBTHelper.read(trainerStack) == null)
 		{
-			trainerStack.setTag(new CompoundTag());
+			NBTHelper.setTag(trainerStack, new CompoundTag());
 		}
 
-		return trainerStack.getTag().getBoolean(Constants.NBT.BLACKWHITELIST);
+		return NBTHelper.read(trainerStack).getBoolean(Constants.NBT.BLACKWHITELIST);
 	}
 
 	@Override

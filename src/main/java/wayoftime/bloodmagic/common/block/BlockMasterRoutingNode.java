@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -12,7 +14,6 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import wayoftime.bloodmagic.common.tile.routing.TileMasterRoutingNode;
 
 public class BlockMasterRoutingNode extends BlockItemRoutingNode
@@ -75,7 +76,7 @@ public class BlockMasterRoutingNode extends BlockItemRoutingNode
 		if (!(tile instanceof TileMasterRoutingNode))
 			return InteractionResult.FAIL;
 
-		NetworkHooks.openScreen((ServerPlayer) player, (MenuProvider) tile, pos);
+		((ServerPlayer) player).openMenu((MenuProvider) tile, pos);
 //			player.openGui(BloodMagic.instance, Constants.Gui.SOUL_FORGE_GUI, world, pos.getX(), pos.getY(), pos.getZ());
 
 		return InteractionResult.SUCCESS;

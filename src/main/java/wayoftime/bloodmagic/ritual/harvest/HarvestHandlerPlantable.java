@@ -25,8 +25,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.fml.ModList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
@@ -86,14 +86,12 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 		for (ItemStack stack : blockDrops)
 		{
 			if (stack.isEmpty())
-				continue;
 
 			// This hurts my soul.
 			if (stack.getItem() instanceof BlockItem && ((BlockItem) stack.getItem()).getBlock() == state.getBlock())
 			{
 				stack.shrink(1);
 				foundSeed = true;
-				break;
 			}
 		}
 
@@ -109,7 +107,6 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 			for (ItemStack stack : blockDrops)
 			{
 				if (stack.isEmpty())
-					continue;
 
 				drops.add(stack);
 			}
@@ -131,9 +128,8 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 	private static void addThirdPartyCrop(String modid, String regName, int matureMeta)
 	{
 		if (!ModList.get().isLoaded(modid))
-			return;
 
-		Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(modid, regName));
+		Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(modid, regName));
 		if (block != null && block != Blocks.AIR)
 			HarvestRegistry.registerStandardCrop(block, matureMeta);
 	}
@@ -141,7 +137,6 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 	private static void addPamCrops()
 	{
 		if (!ModList.get().isLoaded("harvestcraft"))
-			return;
 
 		try
 		{
@@ -169,7 +164,6 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 	{
 		if (!ModList.get().isLoaded("mysticalagriculture"))
 		{
-			return;
 		}
 
 		for (Crop crop : MysticalAgricultureAPI.getCropRegistry().getCrops())

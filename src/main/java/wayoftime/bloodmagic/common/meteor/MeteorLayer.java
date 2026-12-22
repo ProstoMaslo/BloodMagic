@@ -137,7 +137,6 @@ public class MeteorLayer
 				{
 					if (emptyRadius >= 0 && checkIfSphere(emptyRadius, i, j, k))
 					{
-						continue;
 					}
 
 					if (checkIfSphere(radius, i, j, k))
@@ -147,7 +146,6 @@ public class MeteorLayer
 						BlockPlaceContext ctx = new BlockPlaceContext(world, null, InteractionHand.MAIN_HAND, ItemStack.EMPTY, BlockHitResult.miss(new Vec3(0, 0, 0), Direction.UP, pos));
 						if (!currentState.canBeReplaced(ctx))
 						{
-							continue;
 						}
 						if (shellBlock != null && checkIfSphereShell(radius, i, j, k))
 						{
@@ -175,7 +173,6 @@ public class MeteorLayer
 			{
 				itr.remove();
 //				weightList.remove(entry);
-				continue;
 			}
 
 			totalMaxWeight += entry.getRight();
@@ -198,7 +195,6 @@ public class MeteorLayer
 					Block newBlock = entry.getKey().getRandomBlock(rand, world);
 					if (newBlock != null)
 						block = newBlock;
-					break;
 				}
 			}
 		}
@@ -332,7 +328,7 @@ public class MeteorLayer
 			buffer.writeUtf(weightList.get(i).getKey().getEntry());
 			buffer.writeInt(weightList.get(i).getValue());
 //			tag = Tags.Blocks.BARRELS;
-//			BlockTags.getCollection().get(new ResourceLocation(name));
+//			BlockTags.getCollection().get(ResourceLocation.parse(name));
 //			ITag<Block> itag = TagCollectionManager.getManager().getBlockTags().get(resourcelocation);
 		}
 

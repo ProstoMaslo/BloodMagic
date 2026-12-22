@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
+import net.neoforged.fml.util.thread.EffectiveSide;
 import wayoftime.bloodmagic.core.data.Binding;
 import wayoftime.bloodmagic.core.data.SoulTicket;
 import wayoftime.bloodmagic.util.BMLog;
@@ -38,7 +40,7 @@ public class ItemLavaCrystal extends ItemBindableBase
 			NetworkHelper.getSoulNetwork(binding.getOwnerId()).syphon(SoulTicket.item(stack, 50));
 
 		ItemStack returnStack = new ItemStack(this);
-		returnStack.setTag(stack.getTag());
+		NBTHelper.setTag(returnStack, NBTHelper.read(stack));
 		return returnStack;
 	}
 
@@ -78,11 +80,11 @@ public class ItemLavaCrystal extends ItemBindableBase
 	// @Override
 	// public Binding getBinding(ItemStack stack)
 	// {
-	// if (stack.getTag() == null) // hasTagCompound doesn't work on empty stacks
+	// if (NBTHelper.read(stack) == null) // hasTagCompound doesn't work on empty stacks
 	// with tags
 	// return null;
 	//
-	// NBTBase bindingTag = stack.getTag().get("binding");
+	// NBTBase bindingTag = NBTHelper.read(stack).get("binding");
 	// if (bindingTag == null || bindingTag.getId() != 10 || bindingTag.isEmpty())
 	// // Make sure it's both a tag
 	// // compound and that it has actual

@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -18,13 +20,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.event.level.ChunkDataEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDemonWill;
@@ -42,7 +44,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-@Mod.EventBusSubscriber(modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class WillHandler
 {
 	private static final HashMap<ResourceLocation, Integer> SERVER_TICKS = new HashMap<>();
@@ -132,7 +134,6 @@ public class WillHandler
 	public void onServerWorldTick(TickEvent.LevelTickEvent event)
 	{
 		if (event.level.isClientSide)
-			return;
 
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation(event.level);
 //        int dim = event.world.provider.getDimension();
@@ -190,7 +191,6 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
-			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 //		int dim = event.getWorld().provider.getDimension();
@@ -218,7 +218,6 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
-			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 
@@ -236,7 +235,6 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
-			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 //		int dim = event.getWorld().provider.getDimension();

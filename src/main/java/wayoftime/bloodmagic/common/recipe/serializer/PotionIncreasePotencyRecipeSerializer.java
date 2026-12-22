@@ -63,7 +63,7 @@ public class PotionIncreasePotencyRecipeSerializer<RECIPE extends RecipePotionIn
 		int ticks = GsonHelper.getAsInt(json, Constants.JSON.TICKS);
 		int minimumTier = GsonHelper.getAsInt(json, Constants.JSON.ALTAR_TIER);
 
-		MobEffect outputEffect = BloodMagicPotions.getEffect(new ResourceLocation(GsonHelper.getAsString(json, Constants.JSON.EFFECT)));
+		MobEffect outputEffect = BloodMagicPotions.getEffect(ResourceLocation.parse(GsonHelper.getAsString(json, Constants.JSON.EFFECT)));
 		int amplified = GsonHelper.getAsInt(json, Constants.JSON.AMPLIFIER);
 		double ampDurationMod = GsonHelper.getAsFloat(json, Constants.JSON.AMP_DUR_MOD);
 

@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item.inventory;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.UUID;
 
 import net.minecraft.nbt.CompoundTag;
@@ -31,14 +33,14 @@ public class InventoryTrainingBracelet extends ItemInventory
 	{
 		if (Utils.hasUUID(masterStack))
 		{
-			UUID parentStackUUID = new UUID(masterStack.getTag().getLong(Constants.NBT.MOST_SIG), masterStack.getTag().getLong(Constants.NBT.LEAST_SIG));
+			UUID parentStackUUID = new UUID(NBTHelper.read(masterStack).getLong(Constants.NBT.MOST_SIG), NBTHelper.read(masterStack).getLong(Constants.NBT.LEAST_SIG));
 			for (int i = 0; i < entityPlayer.getInventory().getContainerSize(); i++)
 			{
 				ItemStack itemStack = entityPlayer.getInventory().getItem(i);
 
 				if (!itemStack.isEmpty() && Utils.hasUUID(itemStack))
 				{
-					if (itemStack.getTag().getLong(Constants.NBT.MOST_SIG) == parentStackUUID.getMostSignificantBits() && itemStack.getTag().getLong(Constants.NBT.LEAST_SIG) == parentStackUUID.getLeastSignificantBits())
+					if (NBTHelper.read(itemStack).getLong(Constants.NBT.MOST_SIG) == parentStackUUID.getMostSignificantBits() && NBTHelper.read(itemStack).getLong(Constants.NBT.LEAST_SIG) == parentStackUUID.getLeastSignificantBits())
 					{
 						return itemStack;
 					}
@@ -51,7 +53,7 @@ public class InventoryTrainingBracelet extends ItemInventory
 
 	public void save()
 	{
-		CompoundTag nbtTagCompound = masterStack.getTag();
+		CompoundTag nbtTagCompound = NBTHelper.read(masterStack);
 
 		if (nbtTagCompound == null)
 		{
@@ -63,7 +65,7 @@ public class InventoryTrainingBracelet extends ItemInventory
 		}
 
 		writeToNBT(nbtTagCompound);
-		masterStack.setTag(nbtTagCompound);
+		NBTHelper.setTag(masterStack, nbtTagCompound);
 		((ItemLivingTrainer) masterStack.getItem()).fromItemStackList(masterStack, inventory);
 	}
 

@@ -11,7 +11,7 @@ import wayoftime.bloodmagic.BloodMagic;
 
 public abstract class ScreenBase<T extends AbstractContainerMenu> extends AbstractContainerScreen<T>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/soulforge.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/soulforge.png");
 
 	public final T container;
 

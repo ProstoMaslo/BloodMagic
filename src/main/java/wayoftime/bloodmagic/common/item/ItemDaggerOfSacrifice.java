@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
@@ -47,7 +47,7 @@ public class ItemDaggerOfSacrifice extends Item
 //		EntityEntry entityEntry = EntityRegistry.getEntry(target.getClass());
 //		if (entityEntry == null)
 //			return false;
-		ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(target.getType());
+		ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType());
 		int lifeEssenceRatio = BloodMagicAPI.INSTANCE.getValueManager().getSacrificial().getOrDefault(id, ConfigManager.COMMON.entitySacrificeDefault.get());
 //		int lifeEssenceRatio = 25;
 

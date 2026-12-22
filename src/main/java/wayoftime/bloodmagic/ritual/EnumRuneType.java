@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.ritual;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.Locale;
 
 import net.minecraft.util.StringRepresentable;
@@ -44,7 +46,7 @@ public enum EnumRuneType implements StringRepresentable
 //		ItemStack ret = new ItemStack(RegistrarBloodMagicItems.INSCRIPTION_TOOL, count, ordinal());
 //		CompoundNBT tag = new CompoundNBT();
 //		tag.putInt(Constants.NBT.USES, 10);
-//		ret.setTag(tag);
+//		NBTHelper.setTag(ret, tag);
 //		return ret;
 //	}
 

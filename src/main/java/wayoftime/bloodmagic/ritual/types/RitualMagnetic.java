@@ -13,9 +13,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -51,7 +51,6 @@ public class RitualMagnetic extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -67,7 +66,6 @@ public class RitualMagnetic extends Ritual
 			{
 				replacement = offset;
 				replace = true;
-				break;
 			}
 		}
 
@@ -99,7 +97,6 @@ public class RitualMagnetic extends Ritual
 						if (checks >= maxBlockChecks)
 						{
 							this.lastPos = new BlockPos(i, j, k);
-							return;
 						}
 						checks++;
 						BlockPos newPos = pos.offset(i, j, k);
@@ -114,7 +111,6 @@ public class RitualMagnetic extends Ritual
 							masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
 							k++;
 							this.lastPos = new BlockPos(i, j, k);
-							return;
 						} else
 						{
 							k++;

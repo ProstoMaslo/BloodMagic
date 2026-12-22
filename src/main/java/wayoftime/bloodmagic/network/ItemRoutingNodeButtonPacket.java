@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent.Context;
 import wayoftime.bloodmagic.common.tile.routing.TileFilteredRoutingNode;
 
 public class ItemRoutingNodeButtonPacket
@@ -44,7 +43,6 @@ public class ItemRoutingNodeButtonPacket
 			Player player = context.get().getSender();
 			if (player == null || player.level().isClientSide)
 			{
-				return;
 			}
 			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
 			if (tile instanceof TileFilteredRoutingNode)

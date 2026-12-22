@@ -14,8 +14,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDemonWill;
@@ -55,10 +55,9 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 
 		EnumDemonWillType type = this.getCurrentType(stack);
 		tooltip.add(Component.translatable("tooltip.bloodmagic.soulGem." + name).withStyle(ChatFormatting.GRAY));
@@ -136,7 +135,7 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 			return 0;
 		}
 
-		CompoundTag tag = soulGemStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulGemStack);
 
 		return tag.getDouble(Constants.NBT.SOULS);
 	}
@@ -146,7 +145,7 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 	{
 		setCurrentType(type, soulGemStack);
 
-		CompoundTag tag = soulGemStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulGemStack);
 
 		tag.putDouble(Constants.NBT.SOULS, souls);
 	}
@@ -186,9 +185,8 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 	@Override
 	public EnumDemonWillType getCurrentType(ItemStack soulGemStack)
 	{
-		NBTHelper.checkNBT(soulGemStack);
 
-		CompoundTag tag = soulGemStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulGemStack);
 
 		if (!tag.contains(Constants.NBT.WILL_TYPE))
 		{
@@ -200,9 +198,8 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 
 	public void setCurrentType(EnumDemonWillType type, ItemStack soulGemStack)
 	{
-		NBTHelper.checkNBT(soulGemStack);
 
-		CompoundTag tag = soulGemStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulGemStack);
 
 		if (type == EnumDemonWillType.DEFAULT)
 		{
@@ -210,8 +207,6 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 			{
 				tag.remove(Constants.NBT.WILL_TYPE);
 			}
-
-			return;
 		}
 
 		tag.putString(Constants.NBT.WILL_TYPE, type.toString());

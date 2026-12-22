@@ -11,8 +11,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -54,7 +54,6 @@ public class RitualEllipsoid extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		AreaDescriptor sphereRange = masterRitualStone.getBlockRange(SPHEROID_RANGE);
@@ -76,7 +75,6 @@ public class RitualEllipsoid extends Ritual
 
 				if (itemHandler.getSlots() <= 0)
 				{
-					return;
 				}
 
 				int blockSlot = -1;
@@ -84,17 +82,14 @@ public class RitualEllipsoid extends Ritual
 				{
 					ItemStack stack = itemHandler.extractItem(invSlot, 1, true);
 					if (stack.isEmpty() || !(stack.getItem() instanceof BlockItem))
-						continue;
 
 					blockSlot = invSlot;
-					break;
 				}
 
 //				System.out.println("Block slot: " + blockSlot);
 
 				if (blockSlot == -1)
 				{
-					return;
 				}
 
 				int xR = Math.max(maxX, minX);
@@ -125,7 +120,6 @@ public class RitualEllipsoid extends Ritual
 							{
 								this.currentPos = new BlockPos(i, j, k);
 //								System.out.println(this.currentPos);
-								return;
 							}
 
 							if (checkIfEllipsoidShell(xR, yR, zR, i, j, k))
@@ -135,14 +129,12 @@ public class RitualEllipsoid extends Ritual
 								if (!world.isEmptyBlock(newPos))
 								{
 									k++;
-									continue;
 								}
 
 								BlockState placeState = Block.byItem(itemHandler.getStackInSlot(blockSlot).getItem()).defaultBlockState();
 								if (!BlockProtectionHelper.tryPlaceBlock(world, newPos, placeState, masterRitualStone.getOwner()))
 								{
 									k++;
-									continue;
 								}
 
 								itemHandler.extractItem(blockSlot, 1, false);
@@ -152,7 +144,6 @@ public class RitualEllipsoid extends Ritual
 								k++;
 								this.currentPos = new BlockPos(i, j, k);
 //								System.out.println(this.currentPos);
-								return;
 							}
 							k++;
 						}
@@ -162,12 +153,10 @@ public class RitualEllipsoid extends Ritual
 					j++;
 					i = -minX;
 					this.currentPos = new BlockPos(i, j, k);
-					return;
 				}
 
 				j = -minY;
 				this.currentPos = new BlockPos(i, j, k);
-				return;
 			}
 		}
 	}

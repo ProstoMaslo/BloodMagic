@@ -15,9 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkHooks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.common.item.BloodMagicItems;
 import wayoftime.bloodmagic.common.registries.BloodMagicEntityTypes;
 import wayoftime.bloodmagic.potion.BloodMagicPotions;
@@ -57,7 +56,6 @@ public class EntitySoulSnare extends ThrowableItemProjectile
 	{
 		Entity entity = result.getEntity();
 		if (entity == this.getOwner() || this.tickCount < 2 || getCommandSenderWorld().isClientSide)
-			return;
 
 		if (entity instanceof LivingEntity livingEntity)
 		{

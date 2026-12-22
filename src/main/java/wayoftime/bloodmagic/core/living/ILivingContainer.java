@@ -1,12 +1,14 @@
 package wayoftime.bloodmagic.core.living;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.util.Constants;
 
 import java.util.List;
@@ -15,42 +17,41 @@ public interface ILivingContainer
 {
 	default LivingStats getLivingStats(ItemStack stack)
 	{
-		if (!stack.hasTag() || !stack.getTag().contains("livingStats"))
+		if (!NBTHelper.hasTag(stack) || !NBTHelper.read(stack).contains("livingStats"))
 			return null;
 
-		return LivingStats.fromNBT(stack.getTag().getCompound("livingStats"));
+		return LivingStats.fromNBT(NBTHelper.read(stack).getCompound("livingStats"));
 	}
 
 	default void updateLivingStats(ItemStack stack, LivingStats stats)
 	{
 		if (stats == null)
 		{
-			if (stack.hasTag())
-				stack.getTag().remove("livingStats");
-			return;
+			if (NBTHelper.hasTag(stack))
+				NBTHelper.remove(stack, "livingStats");
 		}
 
-		if (!stack.hasTag())
-			stack.setTag(new CompoundTag());
+		if (!NBTHelper.hasTag(stack))
+			NBTHelper.setTag(stack, new CompoundTag());
 
-		stack.getTag().put("livingStats", stats.serialize());
+		NBTHelper.put(stack, "livingStats", stats.serialize());
 	}
 
 	static void setDisplayIfZero(ItemStack stack, boolean doDisplay)
 	{
-		if (!stack.hasTag())
+		if (!NBTHelper.hasTag(stack))
 		{
-			stack.setTag(new CompoundTag());
+			NBTHelper.setTag(stack, new CompoundTag());
 		}
 
-		stack.getTag().putBoolean(Constants.NBT.UPGRADE_ZERO_DISPLAY, doDisplay);
+		NBTHelper.putBoolean(stack, Constants.NBT.UPGRADE_ZERO_DISPLAY, doDisplay);
 	}
 
 	static boolean displayIfLevelZero(ItemStack stack)
 	{
-		if (stack.hasTag())
+		if (NBTHelper.hasTag(stack))
 		{
-			return stack.getTag().getBoolean(Constants.NBT.UPGRADE_ZERO_DISPLAY);
+			return NBTHelper.read(stack).getBoolean(Constants.NBT.UPGRADE_ZERO_DISPLAY);
 		}
 
 		return false;
@@ -66,7 +67,6 @@ public interface ILivingContainer
 
 			stats.getUpgrades().forEach((k, v) -> {
 				if (k.getLevel(v.intValue()) <= 0 && !displayIfLevelZero(stack))
-					return;
 
 				boolean sneaking = Screen.hasShiftDown();
 //				if (!InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), 340) || k.getNextRequirement(v) == 0)

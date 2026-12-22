@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import wayoftime.bloodmagic.BloodMagic;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;

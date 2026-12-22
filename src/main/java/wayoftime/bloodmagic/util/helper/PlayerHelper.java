@@ -6,9 +6,9 @@ import java.util.UUID;
 import com.google.common.collect.Lists;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.UsernameCache;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.neoforge.common.UsernameCache;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 public class PlayerHelper
 {

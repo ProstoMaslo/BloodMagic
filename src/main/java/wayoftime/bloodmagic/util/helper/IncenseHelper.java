@@ -43,13 +43,11 @@ public class IncenseHelper
 
 	public static void setHasMaxIncense(ItemStack stack, Player player, boolean isMax)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		stack.getTag().putBoolean(Constants.NBT.HAS_MAX_INCENSE, isMax);
+		NBTHelper.putBoolean(stack, Constants.NBT.HAS_MAX_INCENSE, isMax);
 	}
 
 	public static boolean getHasMaxIncense(ItemStack stack)
 	{
-		stack = NBTHelper.checkNBT(stack);
-		return stack.getTag().getBoolean(Constants.NBT.HAS_MAX_INCENSE);
+		return NBTHelper.read(stack).getBoolean(Constants.NBT.HAS_MAX_INCENSE);
 	}
 }

@@ -46,7 +46,6 @@ public class RitualSpeed extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -80,19 +79,16 @@ public class RitualSpeed extends Ritual
 		for (LivingEntity entity : world.getEntitiesOfClass(LivingEntity.class, speedRange.getAABB(masterRitualStone.getMasterBlockPos())))
 		{
 			if (entity.isShiftKeyDown())
-				continue;
 
 			boolean transportChildren = destructiveWill < destructiveWillDrain;
 			boolean transportAdults = vengefulWill < vengefulWillDrain;
 
 			if ((entity.isBaby() && !transportChildren) || (!entity.isBaby() && !transportAdults))
 			{
-				continue;
 			}
 
 			if (entity instanceof Player && (transportChildren ^ transportAdults))
 			{
-				continue;
 			}
 
 			if (!transportChildren)
@@ -135,24 +131,19 @@ public class RitualSpeed extends Ritual
 			case NORTH:
 				motionX = 0;
 				motionZ = -speed;
-				break;
 
 			case SOUTH:
 				motionX = 0;
 				motionZ = speed;
-				break;
 
 			case WEST:
 				motionX = -speed;
 				motionZ = 0;
-				break;
 
 			case EAST:
 				motionX = speed;
 				motionZ = 0;
-				break;
 			default:
-				break;
 			}
 
 			if (steadfastWill >= steadfastWillDrain)

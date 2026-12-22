@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
+import net.neoforged.fml.util.thread.EffectiveSide;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.item.ItemLivingTome;
 import wayoftime.bloodmagic.common.item.ItemLivingTrainer;
@@ -103,13 +103,11 @@ public class ContainerTrainingBracelet extends AbstractContainerMenu
 									// I clicked on the slot with an empty hand. Selecting!
 									// Return here to not save the server-side inventory
 //									return ItemStack.EMPTY;
-									return;
 								} else if (!heldStack.isEmpty() && slotStack.isEmpty() && heldStack.getItem() instanceof ItemLivingTome)
 								{
 									if (!((SlotTomeItem) slot).canBeAccessed())
 									{
 										super.clicked(slotId, dragType, clickTypeIn, player);
-										return;
 									}
 
 									ItemStack copyStack = heldStack.copy();

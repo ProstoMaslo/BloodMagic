@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.core.living;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import com.google.common.collect.Multimap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
@@ -10,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.commons.lang3.tuple.Pair;
 import wayoftime.bloodmagic.common.item.ItemLivingTrainer;
 import wayoftime.bloodmagic.core.util.PlayerUtil;
@@ -36,7 +38,7 @@ public class LivingUtil
 
 		LivingEquipmentEvent.GainExperience event = new LivingEquipmentEvent.GainExperience(player, stats, upgrade, experience);
 //		EventResult result = LivingEquipmentEvent.EXPERIENCE_GAIN.invoker().gainExperience(event);
-		MinecraftForge.EVENT_BUS.post(event);
+		NeoForge.EVENT_BUS.post(event);
 		if (event.isCanceled())
 			return Pair.of(stats, false);
 
@@ -82,7 +84,7 @@ public class LivingUtil
 		{
 			LivingEquipmentEvent.LevelUp levelUpEvent = new LivingEquipmentEvent.LevelUp(player, stats, upgrade);
 //			LivingEquipmentEvent.LEVEL_UP.invoker().levelUp(levelUpEvent);
-			MinecraftForge.EVENT_BUS.post(levelUpEvent);
+			NeoForge.EVENT_BUS.post(levelUpEvent);
 			didUpgrade = true;
 
 			player.displayClientMessage(Component.translatable("chat.bloodmagic.living_upgrade_level_increase", Component.translatable(upgrade.getTranslationKey()), newLevel), true);
@@ -111,7 +113,7 @@ public class LivingUtil
 
 		LivingEquipmentEvent.GainExperience event = new LivingEquipmentEvent.GainExperience(player, stats, upgrade, experience);
 //			EventResult result = LivingEquipmentEvent.EXPERIENCE_GAIN.invoker().gainExperience(event);
-		MinecraftForge.EVENT_BUS.post(event);
+		NeoForge.EVENT_BUS.post(event);
 		if (event.isCanceled())
 			return Pair.of(stats, 0d);
 
@@ -170,7 +172,6 @@ public class LivingUtil
 						return Pair.of(stats, 0d);
 				} else
 				{
-					break;
 				}
 			}
 
@@ -197,7 +198,7 @@ public class LivingUtil
 		{
 			LivingEquipmentEvent.LevelUp levelUpEvent = new LivingEquipmentEvent.LevelUp(player, stats, upgrade);
 //				LivingEquipmentEvent.LEVEL_UP.invoker().levelUp(levelUpEvent);
-			MinecraftForge.EVENT_BUS.post(levelUpEvent);
+			NeoForge.EVENT_BUS.post(levelUpEvent);
 			didUpgrade = true;
 
 			player.displayClientMessage(Component.translatable("chat.bloodmagic.living_upgrade_level_increase", Component.translatable(upgrade.getTranslationKey()), newLevel), true);
@@ -223,7 +224,6 @@ public class LivingUtil
 			LivingUpgrade upgrade = entry.getKey();
 			if (upgrade.getArmorProvider() == null)
 			{
-				continue;
 			}
 
 			int level = upgrade.getLevel(entry.getValue().intValue());
@@ -248,13 +248,11 @@ public class LivingUtil
 			LivingUpgrade upgrade = entry.getKey();
 			if (upgrade.getArmorProvider() == null)
 			{
-				continue;
 			}
 
 			int level = upgrade.getLevel(entry.getValue().intValue());
 			if (upgrade.getDamageProvider() == null)
 			{
-				continue;
 			}
 			additionalDamage += upgrade.getDamageProvider().getAdditionalDamage(player, weapon, damage, stats, attackedEntity, upgrade, level);
 		}
@@ -266,12 +264,12 @@ public class LivingUtil
 
 	public static boolean canTrain(Player player, LivingUpgrade upgrade, int currentLevel, int nextLevel)
 	{
-		ItemStack trainer = PlayerUtil.findItem(player, stack -> stack.getItem() instanceof ItemLivingTrainer && stack.hasTag() && stack.getTag().contains("livingStats"));
+		ItemStack trainer = PlayerUtil.findItem(player, stack -> stack.getItem() instanceof ItemLivingTrainer && NBTHelper.hasTag(stack) && NBTHelper.read(stack).contains("livingStats"));
 
 		if (trainer.isEmpty())
 			return true;
 
-//		String mode = trainer.getTag().getString("livingLock");
+//		String mode = NBTHelper.read(trainer).getString("livingLock");
 		LivingStats stats = ((ILivingContainer) trainer.getItem()).getLivingStats(trainer);
 		boolean isWhitelist = ((ItemLivingTrainer) trainer.getItem()).getIsWhitelist(trainer);
 
@@ -312,7 +310,6 @@ public class LivingUtil
 	public static void applyAttributes(Multimap<Attribute, AttributeModifier> attributes, ItemStack stack, Player player, EquipmentSlot slot)
 	{
 		if (player == null || !hasFullSet(player))
-			return;
 
 		Multimap<Attribute, AttributeModifier> newAttributes = ((ArmorItem) stack.getItem()).getAttributeModifiers(slot, stack);
 //		newAttributes.values().forEach(e -> e.setSerialize(false));

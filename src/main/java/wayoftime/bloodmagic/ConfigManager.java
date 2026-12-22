@@ -8,12 +8,12 @@ import org.apache.logging.log4j.Logger;
 
 import com.google.common.collect.ImmutableList;
 
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.EventBusSubscriber.Bus;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import wayoftime.bloodmagic.client.hud.ElementRegistry;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
 
@@ -23,11 +23,11 @@ public class ConfigManager
 	private static final Logger LOGGER = LogManager.getLogger();
 
 	public static final CommonConfig COMMON;
-	public static final ForgeConfigSpec COMMON_SPEC;
+	public static final ModConfigSpec COMMON_SPEC;
 
 	static
 	{
-		final Pair<CommonConfig, ForgeConfigSpec> specPair = new ForgeConfigSpec.Builder().configure(CommonConfig::new);
+		final Pair<CommonConfig, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(CommonConfig::new);
 		COMMON_SPEC = specPair.getRight();
 		COMMON = specPair.getLeft();
 	}
@@ -35,26 +35,26 @@ public class ConfigManager
 	public static class CommonConfig
 	{
 		public final ConfigValue<List<? extends String>> wellOfSuffering;
-		public final ForgeConfigSpec.IntValue sacrificialDaggerConversion;
+		public final ModConfigSpec.IntValue sacrificialDaggerConversion;
 		public final ConfigValue<List<? extends String>> sacrificialValues;
-		public final ForgeConfigSpec.BooleanValue makeDungeonRitualCreativeOnly;
-        public final ForgeConfigSpec.IntValue entitySacrificeDefault;
+		public final ModConfigSpec.BooleanValue makeDungeonRitualCreativeOnly;
+        public final ModConfigSpec.IntValue entitySacrificeDefault;
 
-        public final ForgeConfigSpec.IntValue defaultUpgradePoints;
-        public final ForgeConfigSpec.IntValue evolvedUpgradePoints;
+        public final ModConfigSpec.IntValue defaultUpgradePoints;
+        public final ModConfigSpec.IntValue evolvedUpgradePoints;
 
 		// Sigil LP Costs
-		public final ForgeConfigSpec.IntValue sigilAirCost;
-		public final ForgeConfigSpec.IntValue sigilBloodLightCost;
-		public final ForgeConfigSpec.IntValue sigilWaterCost;
-		public final ForgeConfigSpec.IntValue sigilLavaCost;
-		public final ForgeConfigSpec.IntValue sigilVoidCost;
-		public final ForgeConfigSpec.IntValue sigilTelepositionCost;
-		public final ForgeConfigSpec.IntValue sigilFastMinerCost;
-		public final ForgeConfigSpec.IntValue sigilGreenGroveCost;
-		public final ForgeConfigSpec.IntValue sigilFrostCost;
-		public final ForgeConfigSpec.IntValue sigilMagnetismCost;
-		public final ForgeConfigSpec.IntValue sigilSuppressionCost;
+		public final ModConfigSpec.IntValue sigilAirCost;
+		public final ModConfigSpec.IntValue sigilBloodLightCost;
+		public final ModConfigSpec.IntValue sigilWaterCost;
+		public final ModConfigSpec.IntValue sigilLavaCost;
+		public final ModConfigSpec.IntValue sigilVoidCost;
+		public final ModConfigSpec.IntValue sigilTelepositionCost;
+		public final ModConfigSpec.IntValue sigilFastMinerCost;
+		public final ModConfigSpec.IntValue sigilGreenGroveCost;
+		public final ModConfigSpec.IntValue sigilFrostCost;
+		public final ModConfigSpec.IntValue sigilMagnetismCost;
+		public final ModConfigSpec.IntValue sigilSuppressionCost;
 
 		public final ConfigValue<Integer> activation_cost;
 		public final ConfigValue<Integer> refresh_cost;
@@ -72,7 +72,7 @@ public class ConfigManager
 		public final ConfigValue<Integer> max_budding_blocks;
 		public final ConfigValue<Integer> max_mobs_harmed;
 
-		CommonConfig(ForgeConfigSpec.Builder builder)
+		CommonConfig(ModConfigSpec.Builder builder)
 		{
 			builder.comment("Amount of LP the Sacrificial Dagger should provide for each damage dealt. Default value 100");
 			sacrificialDaggerConversion = builder.defineInRange("sacrificialDaggerConversion", 100, 0, 10000);
@@ -138,32 +138,32 @@ public class ConfigManager
 	}
 
 	public static final ClientConfig CLIENT;
-	public static final ForgeConfigSpec CLIENT_SPEC;
+	public static final ModConfigSpec CLIENT_SPEC;
 
 	static
 	{
-		final Pair<ClientConfig, ForgeConfigSpec> specPair = new ForgeConfigSpec.Builder().configure(ClientConfig::new);
+		final Pair<ClientConfig, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(ClientConfig::new);
 		CLIENT_SPEC = specPair.getRight();
 		CLIENT = specPair.getLeft();
 	}
 
 	public static class ClientConfig
 	{
-//		public final ForgeConfigSpec.DoubleValue demonWillGaugeX;
-//		public final ForgeConfigSpec.DoubleValue demonWillGaugeY;
-//		public final ForgeConfigSpec.DoubleValue bloodAltarGaugeX;
-//		public final ForgeConfigSpec.DoubleValue bloodAltarGaugeY;
-//		public final ForgeConfigSpec.DoubleValue bloodAltarAdvGaugeX;
-//		public final ForgeConfigSpec.DoubleValue bloodAltarAdvGaugeY;
-//		public final ForgeConfigSpec.DoubleValue incenseGaugeX;
-//		public final ForgeConfigSpec.DoubleValue incenseGaugeY;
-//		public final ForgeConfigSpec.DoubleValue holdingX;
-//		public final ForgeConfigSpec.DoubleValue holdingY;
+//		public final ModConfigSpec.DoubleValue demonWillGaugeX;
+//		public final ModConfigSpec.DoubleValue demonWillGaugeY;
+//		public final ModConfigSpec.DoubleValue bloodAltarGaugeX;
+//		public final ModConfigSpec.DoubleValue bloodAltarGaugeY;
+//		public final ModConfigSpec.DoubleValue bloodAltarAdvGaugeX;
+//		public final ModConfigSpec.DoubleValue bloodAltarAdvGaugeY;
+//		public final ModConfigSpec.DoubleValue incenseGaugeX;
+//		public final ModConfigSpec.DoubleValue incenseGaugeY;
+//		public final ModConfigSpec.DoubleValue holdingX;
+//		public final ModConfigSpec.DoubleValue holdingY;
 
-		public final ForgeConfigSpec.BooleanValue alwaysRenderRoutingLines;
-		public final ForgeConfigSpec.BooleanValue sigilHoldingSkipsEmptySlots;
+		public final ModConfigSpec.BooleanValue alwaysRenderRoutingLines;
+		public final ModConfigSpec.BooleanValue sigilHoldingSkipsEmptySlots;
 
-		ClientConfig(ForgeConfigSpec.Builder builder)
+		ClientConfig(ModConfigSpec.Builder builder)
 		{
 			builder.comment("Always render the beams between routing nodes.", "If disabled, the beams will only render while the Node Router is held.").push("client");
 			alwaysRenderRoutingLines = builder.define("alwaysRenderRoutingLines", false);

@@ -63,7 +63,7 @@ public class PotionEffectRecipeSerializer<RECIPE extends RecipePotionEffect>  im
 		int ticks = GsonHelper.getAsInt(json, Constants.JSON.TICKS);
 		int minimumTier = GsonHelper.getAsInt(json, Constants.JSON.ALTAR_TIER);
 
-		MobEffect outputEffect = BloodMagicPotions.getEffect(new ResourceLocation(GsonHelper.getAsString(json, Constants.JSON.EFFECT)));
+		MobEffect outputEffect = BloodMagicPotions.getEffect(ResourceLocation.parse(GsonHelper.getAsString(json, Constants.JSON.EFFECT)));
 		int baseDuration = GsonHelper.getAsInt(json, Constants.JSON.DURATION);
 
 		return this.factory.create(recipeId, inputList, outputEffect, baseDuration, syphon, ticks, minimumTier);

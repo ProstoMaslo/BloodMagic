@@ -18,7 +18,7 @@ import wayoftime.bloodmagic.util.handler.event.ClientHandler;
 public class ElementDemonAura extends HUDElement
 {
 
-	private static final ResourceLocation BAR_LOCATION = new ResourceLocation(BloodMagic.MODID, "textures/hud/bars.png");
+	private static final ResourceLocation BAR_LOCATION = BloodMagic.rl("textures/hud/bars.png");
 
 	private final List<EnumDemonWillType> orderedTypes = Lists.newArrayList(EnumDemonWillType.DEFAULT, EnumDemonWillType.CORROSIVE, EnumDemonWillType.STEADFAST, EnumDemonWillType.DESTRUCTIVE, EnumDemonWillType.VENGEFUL);
 

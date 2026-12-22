@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.compat.patchouli.processors;
 
+import net.minecraft.world.item.Item;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -88,7 +90,6 @@ public class RitualInfoProcessor implements IComponentProcessor
 		if (ritual == null)
 		{
 			LogManager.getLogger().warn("Guidebook given invalid Ritual ID {}", id);
-			return;
 		}
 
 		if (variables.has("page_type"))
@@ -108,25 +109,19 @@ public class RitualInfoProcessor implements IComponentProcessor
 		case "info":
 			infoBlurb = TextHelper.localize(ritual.getTranslationKey() + ".info");
 			infoAlreadySet = true;
-			break;
 		case "raw":
 			infoBlurb = TextHelper.localize(ritual.getTranslationKey() + ".default.info");
 			heading = GetAndRemoveLeadTitle();
 			item = new ItemStack(BloodMagicItems.RAW_CRYSTAL.get());
 			infoAlreadySet = true;
-			break;
 		case "corrosive":
 			item = new ItemStack(BloodMagicItems.CORROSIVE_CRYSTAL.get());
-			break;
 		case "destructive":
 			item = new ItemStack(BloodMagicItems.DESTRUCTIVE_CRYSTAL.get());
-			break;
 		case "steadfast":
 			item = new ItemStack(BloodMagicItems.STEADFAST_CRYSTAL.get());
-			break;
 		case "vengeful":
 			item = new ItemStack(BloodMagicItems.VENGEFUL_CRYSTAL.get());
-			break;
 		default:
 			final DemonWillHolder emptyHolder = new DemonWillHolder();
 			int volume = ritual.getMaxVolumeForRange(pageType, Collections.emptyList(), emptyHolder);
@@ -244,10 +239,8 @@ public class RitualInfoProcessor implements IComponentProcessor
 		{
 		case 0:
 			crystalLevel = TextHelper.localize(LANGUAGE_BASE + "weak_activation_crystal_link", TextHelper.localize("item.bloodmagic.activationcrystalweak"));
-			break;
 		case 1:
 			crystalLevel = TextHelper.localize(LANGUAGE_BASE + "awakened_activation_crystal_link", TextHelper.localize("item.bloodmagic.activationcrystalawakened"));
-			break;
 		default:
 			crystalLevel = TextHelper.localize("item.bloodmagic.activationcrystalcreative");
 		}

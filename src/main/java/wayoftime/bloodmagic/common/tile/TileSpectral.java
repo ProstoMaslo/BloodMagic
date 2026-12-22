@@ -35,7 +35,6 @@ public class TileSpectral extends TileBase
 	{
 		if (world.isEmptyBlock(pos))
 		{
-			return;
 		}
 
 		BlockState potentialFluidBlockState = world.getBlockState(pos);

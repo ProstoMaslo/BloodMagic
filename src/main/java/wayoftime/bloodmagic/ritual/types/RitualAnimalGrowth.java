@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
@@ -52,7 +52,6 @@ public class RitualAnimalGrowth extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		int maxGrowths = currentEssence / getRefreshCost();
@@ -150,7 +149,6 @@ public class RitualAnimalGrowth extends Ritual
 									steadfastDrain += steadfastWillDrain;
 									steadfastWill -= steadfastWillDrain;
 									performedEffect = true;
-									break;
 								}
 							}
 						}
@@ -163,7 +161,6 @@ public class RitualAnimalGrowth extends Ritual
 
 			if (totalGrowths >= maxGrowths)
 			{
-				break;
 			}
 		}
 

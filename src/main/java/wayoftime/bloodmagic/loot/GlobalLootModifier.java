@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.loot;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.minecraft.core.registries.Registries;
+
 import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -24,12 +28,12 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.common.loot.LootModifier;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jetbrains.annotations.NotNull;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.anointment.AnointmentData;
@@ -45,13 +49,13 @@ import java.util.function.Supplier;
 
 public class GlobalLootModifier
 {
-//	public static final DeferredRegister<GlobalLootModifierSerializer<?>> GLM = DeferredRegister.create(ForgeRegistries.LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
-	public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> GLM = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
-	public static final RegistryObject<Codec<SilkTouchTestModifier>> SILKTOUCH = GLM.register("silk_touch_bamboo", SilkTouchTestModifier.CODEC);
-	public static final RegistryObject<Codec<FortuneModifier>> FORTUNE = GLM.register("fortune", FortuneModifier.CODEC);
-	public static final RegistryObject<Codec<LootingModifier>> LOOTING = GLM.register("looting", LootingModifier.CODEC);
-	public static final RegistryObject<Codec<SmeltingModifier>> SMELT = GLM.register("smelt", SmeltingModifier.CODEC);
-	public static final RegistryObject<Codec<VoidingModifier>> VOID = GLM.register("voiding", VoidingModifier.CODEC);
+//	public static final DeferredRegister<GlobalLootModifierSerializer<?>> GLM = DeferredRegister.create(BuiltInRegistries.LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
+	public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> GLM = DeferredRegister.create(Registries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
+	public static final DeferredHolder<?, Codec<SilkTouchTestModifier>> SILKTOUCH = GLM.register("silk_touch_bamboo", SilkTouchTestModifier.CODEC);
+	public static final DeferredHolder<?, Codec<FortuneModifier>> FORTUNE = GLM.register("fortune", FortuneModifier.CODEC);
+	public static final DeferredHolder<?, Codec<LootingModifier>> LOOTING = GLM.register("looting", LootingModifier.CODEC);
+	public static final DeferredHolder<?, Codec<SmeltingModifier>> SMELT = GLM.register("smelt", SmeltingModifier.CODEC);
+	public static final DeferredHolder<?, Codec<VoidingModifier>> VOID = GLM.register("voiding", VoidingModifier.CODEC);
 
 	private static class SilkTouchTestModifier extends LootModifier
 	{
@@ -128,7 +132,7 @@ public class GlobalLootModifier
 			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
 			// return early if silk-touch is already applied (otherwise we'll get stuck in
 			// an infinite loop).
-			if (ctxTool.getTag() != null && ctxTool.getTag().getBoolean("bloodmagic:checked_fortune"))
+			if (NBTHelper.read(ctxTool) != null && NBTHelper.read(ctxTool).getBoolean("bloodmagic:checked_fortune"))
 			{
 				return generatedLoot;
 			}
@@ -160,11 +164,11 @@ public class GlobalLootModifier
 			}
 
 			ItemStack fakeTool = ctxTool.copy();
-			fakeTool.getOrCreateTag().putBoolean("bloodmagic:checked_fortune", true);
-			int baseFortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, ctxTool);
+			NBTHelper.putBoolean(fakeTool, "bloodmagic:checked_fortune", true);
+			int baseFortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, ctxTool);
 
 			Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(fakeTool);
-			enchants.put(Enchantments.BLOCK_FORTUNE, baseFortuneLevel + additionalFortune);
+			enchants.put(Enchantments.FORTUNE, baseFortuneLevel + additionalFortune);
 			EnchantmentHelper.setEnchantments(enchants, fakeTool);
 
 			ResourceLocation tableID = context.getQueriedLootTableId();
@@ -215,7 +219,7 @@ public class GlobalLootModifier
 //
 //			System.out.println("Checking looting. ItemStack context: ");
 ////			EndermanEntity d;
-//			if (ctxTool.getTag() != null && ctxTool.getTag().getBoolean("bloodmagic:checked_looting"))
+//			if (NBTHelper.read(ctxTool) != null && NBTHelper.read(ctxTool).getBoolean("bloodmagic:checked_looting"))
 //			{
 //				return generatedLoot;
 //			}
@@ -240,7 +244,7 @@ public class GlobalLootModifier
 ////			}
 //
 //			ItemStack fakeTool = ctxTool.copy();
-//			fakeTool.getOrCreateTag().putBoolean("bloodmagic:checked_looting", true);
+//			NBTHelper.putBoolean(fakeTool, "bloodmagic:checked_looting", true);
 //			int baseLootingLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.LOOTING, ctxTool);
 //
 //			fakeTool.addEnchantment(Enchantments.LOOTING, baseLootingLevel + additionalLooting);
@@ -272,7 +276,7 @@ public class GlobalLootModifier
 			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
 			// return early if silk-touch is already applied (otherwise we'll get stuck in
 			// an infinite loop).
-			if (ctxTool.getTag() == null)
+			if (NBTHelper.read(ctxTool) == null)
 			{
 				return generatedLoot;
 			}
@@ -302,7 +306,7 @@ public class GlobalLootModifier
 			return context.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), context.getLevel())
 					.map((a) -> a.getResultItem(context.getLevel().registryAccess()))
 					.filter(itemStack -> !itemStack.isEmpty())
-					.map(itemStack -> ItemHandlerHelper.copyStackWithSize(itemStack, stack.getCount() * itemStack.getCount()))
+					.map(itemStack -> itemStack.copyWithCount(stack.getCount() * itemStack.getCount()))
 					.orElse(stack);
 		}
 
@@ -337,7 +341,7 @@ public class GlobalLootModifier
 			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
 			// return early if silk-touch is already applied (otherwise we'll get stuck in
 			// an infinite loop).
-			if (ctxTool.getTag() == null)
+			if (NBTHelper.read(ctxTool) == null)
 			{
 				return generatedLoot;
 			}

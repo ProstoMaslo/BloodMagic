@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.core.component.DataComponents;
+
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -11,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -51,17 +53,14 @@ public class RitualFullStomach extends Ritual
 		if (getRefreshCost() > currentEssence)
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
 		BlockEntity tile = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
 		if (tile == null)
-			return;
 
 		IItemHandler inventory = Utils.getInventory(tile, null);
 		if (inventory == null)
-			return;
 
 		int lastSlot = 0;
 		AreaDescriptor fillingRange = masterRitualStone.getBlockRange(FILL_RANGE);
@@ -75,7 +74,7 @@ public class RitualFullStomach extends Ritual
 			{
 				ItemStack stack = inventory.extractItem(i, 1, true);
 
-				if (!stack.isEmpty() && stack.getItem().isEdible())
+				if (!stack.isEmpty() && stack.getItem().components().has(DataComponents.FOOD))
 				{
 					FoodProperties food = stack.getItem().getFoodProperties();
 
@@ -84,14 +83,11 @@ public class RitualFullStomach extends Ritual
 					inventory.extractItem(i, 1, false);
 
 					masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
-
-					break;
 				}
 			}
 
 			if (foodLevel <= 0)
 			{
-				return;
 			}
 		}
 

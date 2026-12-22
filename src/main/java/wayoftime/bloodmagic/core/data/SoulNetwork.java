@@ -13,8 +13,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
 import wayoftime.bloodmagic.event.SoulNetworkEvent;
 import wayoftime.bloodmagic.util.BMLog;
@@ -45,7 +45,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 	public int add(SoulTicket ticket, int maximum)
 	{
 		SoulNetworkEvent.Fill event = new SoulNetworkEvent.Fill(this, ticket, maximum);
-		if (MinecraftForge.EVENT_BUS.post(event))
+		if (NeoForge.EVENT_BUS.post(event))
 			return 0;
 
 		int currEss = getCurrentEssence();
@@ -90,7 +90,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 	public int syphon(SoulTicket ticket, boolean skipEvent)
 	{
 		SoulNetworkEvent.Syphon event = new SoulNetworkEvent.Syphon(this, ticket);
-		if (!skipEvent && MinecraftForge.EVENT_BUS.post(event))
+		if (!skipEvent && NeoForge.EVENT_BUS.post(event))
 			return 0;
 
 		int syphon = event.getTicket().getAmount();
@@ -123,7 +123,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 
 		SoulNetworkEvent.Syphon.User event = new SoulNetworkEvent.Syphon.User(this, ticket, user);
 
-		if (MinecraftForge.EVENT_BUS.post(event))
+		if (NeoForge.EVENT_BUS.post(event))
 			return BooleanResult.newResult(false, 0);
 
 		int drainAmount = syphon(event.getTicket(), true);

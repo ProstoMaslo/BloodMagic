@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.meteor;
 
+import net.minecraft.world.item.Item;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,8 +14,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITag;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.tags.ITag;
 import wayoftime.bloodmagic.util.Constants;
 
 public class RandomBlockTagContainer extends RandomBlockContainer
@@ -36,7 +38,7 @@ public class RandomBlockTagContainer extends RandomBlockContainer
 //           list.add(new ItemStack(holder));
 //        }
 //		Registry.BLOCK.getTagOrEmpty(tag);
-		ITag<Block> blockTag = ForgeRegistries.BLOCKS.tags().getTag(tag);
+		ITag<Block> blockTag = BuiltInRegistries.BLOCK.tags().getTag(tag);
 		blockTag.forEach(a -> { list.add(a); });
 //		Optional<HolderSet.Named<Block>> opt = Registry.BLOCK.getTag(tag);
 

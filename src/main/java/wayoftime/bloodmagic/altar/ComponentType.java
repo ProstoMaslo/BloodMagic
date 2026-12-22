@@ -12,7 +12,6 @@ public enum ComponentType
 	BEACON,
 	BLOODRUNE,
 	CRYSTAL,
-	NOTAIR;
 
 	private static final String BASE = "chat.bloodmagic.altar.comp.";
 	private String key;

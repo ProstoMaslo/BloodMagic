@@ -12,11 +12,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
@@ -72,7 +71,6 @@ public class RitualLava extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -87,7 +85,6 @@ public class RitualLava extends Ritual
 		int maxLavaVolume = getMaxVolumeForRange(LAVA_RANGE, willConfig, holder);
 		if (!lavaRange.isWithinRange(getMaxVerticalRadiusForRange(LAVA_RANGE, willConfig, holder), getMaxHorizontalRadiusForRange(LAVA_RANGE, willConfig, holder)) || (maxLavaVolume != 0 && lavaRange.getVolume() > maxLavaVolume))
 		{
-			return;
 		}
 
 		for (BlockPos newPos : lavaRange.getContainedPositions(pos))
@@ -98,7 +95,6 @@ public class RitualLava extends Ritual
 				int lpCost = getLPCostForRawWill(rawWill);
 				if (currentEssence < lpCost)
 				{
-					break;
 				}
 				if (BlockProtectionHelper.tryPlaceBlock(world, newPos, Blocks.LAVA.defaultBlockState(), masterRitualStone.getOwner()))
 				{
@@ -159,12 +155,10 @@ public class RitualLava extends Ritual
 			{
 				if (vengefulWill < vengefulWillDrain)
 				{
-					break;
 				}
 
 				if (entity instanceof Player)
 				{
-					continue;
 				}
 
 				if (!entity.hasEffect(BloodMagicPotions.FIRE_FUSE.get()))
@@ -196,7 +190,6 @@ public class RitualLava extends Ritual
 			{
 				if (steadfastWill < steadfastWillDrain)
 				{
-					break;
 				}
 				if (!entity.hasEffect(MobEffects.FIRE_RESISTANCE) || (entity.getEffect(MobEffects.FIRE_RESISTANCE).getDuration() < 2))
 				{
@@ -227,7 +220,6 @@ public class RitualLava extends Ritual
 			{
 				if (corrosiveWill < corrosiveWillDrain)
 				{
-					break;
 				}
 
 				if (!entity.isAlive() && entity.hurtTime <= 0 && Utils.isImmuneToFireDamage(entity))

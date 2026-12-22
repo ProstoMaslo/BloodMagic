@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.altar.AltarTier;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -23,8 +23,8 @@ public class BloodAltarRecipeProvider implements ISubRecipeProvider
 		String basePath = "altar/";
 
 		// ONE
-		BloodAltarRecipeBuilder.altar(Ingredient.of(Tags.Items.GEMS_DIAMOND), new ItemStack(BloodMagicItems.WEAK_BLOOD_ORB.get()), AltarTier.ONE.ordinal(), 2000, 5, 1).build(consumer, new ResourceLocation(BloodMagic.MODID, basePath + "weakbloodorb"));
-		BloodAltarRecipeBuilder.altar(Ingredient.of(Tags.Items.STONE), new ItemStack(BloodMagicItems.SLATE.get()), AltarTier.ONE.ordinal(), 1000, 5, 5).build(consumer, new ResourceLocation(BloodMagic.MODID, basePath + "slate"));
+		BloodAltarRecipeBuilder.altar(Ingredient.of(Tags.Items.GEMS_DIAMOND), new ItemStack(BloodMagicItems.WEAK_BLOOD_ORB.get()), AltarTier.ONE.ordinal(), 2000, 5, 1).build(consumer, BloodMagic.rl(basePath + "weakbloodorb"));
+		BloodAltarRecipeBuilder.altar(Ingredient.of(Tags.Items.STONE), new ItemStack(BloodMagicItems.SLATE.get()), AltarTier.ONE.ordinal(), 1000, 5, 5).build(consumer, BloodMagic.rl(basePath + "slate"));
 		BloodAltarRecipeBuilder.altar(Ingredient.of(Items.BUCKET), new ItemStack(BloodMagicItems.LIFE_ESSENCE_BUCKET.get()), AltarTier.ONE.ordinal(), 1000, 5, 0).build(consumer, BloodMagic.rl(basePath + "bucket_life"));
 
 		// TWO

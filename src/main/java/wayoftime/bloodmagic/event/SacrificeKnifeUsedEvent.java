@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.event;
 
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.bus.api.Event;
 
 @Cancelable
 public class SacrificeKnifeUsedEvent extends Event

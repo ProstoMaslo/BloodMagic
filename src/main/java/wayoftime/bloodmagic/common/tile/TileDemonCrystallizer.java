@@ -40,7 +40,6 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 	{
 		if (level.isClientSide)
 		{
-			return;
 		}
 
 		BlockPos offsetPos = worldPosition.relative(Direction.UP);
@@ -73,18 +72,13 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 		{
 		case CORROSIVE:
 			block = BloodMagicBlocks.CORROSIVE_CRYSTAL_BLOCK.get();
-			break;
 		case DESTRUCTIVE:
 			block = BloodMagicBlocks.DESTRUCTIVE_CRYSTAL_BLOCK.get();
-			break;
 		case STEADFAST:
 			block = BloodMagicBlocks.STEADFAST_CRYSTAL_BLOCK.get();
-			break;
 		case VENGEFUL:
 			block = BloodMagicBlocks.VENGEFUL_CRYSTAL_BLOCK.get();
-			break;
 		default:
-			break;
 		}
 		getLevel().setBlockAndUpdate(position, block.defaultBlockState());
 		BlockEntity tile = getLevel().getBlockEntity(position);

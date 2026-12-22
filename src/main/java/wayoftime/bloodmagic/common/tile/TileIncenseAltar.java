@@ -49,7 +49,6 @@ public class TileIncenseAltar extends TileInventory
 		List<Player> playerList = getLevel().getEntitiesOfClass(Player.class, aabb);
 		if (playerList.isEmpty())
 		{
-			return;
 		}
 
 		if (getLevel().getGameTime() % 100 == 0)
@@ -133,7 +132,6 @@ public class TileIncenseAltar extends TileInventory
 				if (canFormRoad)
 				{
 					yOffset = i;
-					break;
 				}
 			}
 
@@ -170,7 +168,6 @@ public class TileIncenseAltar extends TileInventory
 			} else
 			{
 				roadDistance = currentDistance - 2;
-				break;
 			}
 		}
 
@@ -184,7 +181,6 @@ public class TileIncenseAltar extends TileInventory
 
 		if (totalTranquility < 0)
 		{
-			return;
 		}
 
 		double appliedTranquility = 0;

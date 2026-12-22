@@ -9,8 +9,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IDemonWill;
@@ -32,10 +32,9 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 
 	@Override
 	@OnlyIn(Dist.CLIENT)
-	public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		if (!stack.hasTag())
-			return;
+		if (!NBTHelper.hasTag(stack))
 		tooltip.add(Component.translatable("tooltip.bloodmagic.will", ChatUtil.DECIMAL_FORMAT.format(getWill(getType(stack), stack))).withStyle(ChatFormatting.GRAY));
 
 		super.appendHoverText(stack, world, tooltip, flag);
@@ -55,9 +54,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 			return 0;
 		}
 
-		NBTHelper.checkNBT(soulStack);
-
-		CompoundTag tag = soulStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulStack);
 
 		return tag.getDouble(Constants.NBT.SOULS);
 	}
@@ -70,9 +67,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 		{
 			return false;
 		}
-
-		NBTHelper.checkNBT(soulStack);
-		CompoundTag tag = soulStack.getTag();
+		CompoundTag tag = NBTHelper.read(soulStack);
 		tag.putDouble(Constants.NBT.SOULS, souls);
 
 		return true;

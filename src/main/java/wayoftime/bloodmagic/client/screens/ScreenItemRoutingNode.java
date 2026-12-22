@@ -28,7 +28,7 @@ import java.util.List;
 
 public class ScreenItemRoutingNode extends ScreenBase<ContainerItemRoutingNode>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/routingnode.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/routingnode.png");
 	public TileFilteredRoutingNode tileNode;
 
 	private Direction playerFacing;

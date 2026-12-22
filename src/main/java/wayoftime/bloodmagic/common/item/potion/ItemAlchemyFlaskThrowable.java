@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.item.potion;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -89,6 +91,6 @@ public class ItemAlchemyFlaskThrowable extends ItemAlchemyFlask
 		Collection<MobEffectInstance> instanceList = PotionUtils.getMobEffects(stack);
 
 		int color = instanceList.isEmpty() ? PotionUtils.getColor(Potions.WATER) : PotionUtils.getColor(instanceList);
-		stack.getTag().putInt("CustomPotionColor", color);
+		NBTHelper.putInt(stack, "CustomPotionColor", color);
 	}
 }

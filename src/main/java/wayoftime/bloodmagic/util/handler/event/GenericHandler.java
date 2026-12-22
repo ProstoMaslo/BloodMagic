@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
+
+import net.neoforged.fml.common.EventBusSubscriber;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -21,19 +25,19 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.*;
-import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.entity.player.PlayerXpEvent;
-import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.*;
+import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.Mod;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.anointment.Anointment;
 import wayoftime.bloodmagic.anointment.AnointmentData;
@@ -66,7 +70,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
 
-@Mod.EventBusSubscriber(modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class GenericHandler
 {
 	public static Map<UUID, Double> bounceMap = new HashMap<>();
@@ -147,12 +151,10 @@ public class GenericHandler
 	public void onInteract(PlayerInteractEvent.RightClickItem event)
 	{
 		if (event.getLevel().isClientSide)
-			return;
 
 		Player player = event.getEntity();
 
 		if (PlayerHelper.isFakePlayer(player))
-			return;
 
 		ItemStack held = event.getItemStack();
 		if (!held.isEmpty() && held.getItem() instanceof IBindable)
@@ -164,8 +166,7 @@ public class GenericHandler
 				if (bindable.onBind(player, held))
 				{
 					ItemBindEvent toPost = new ItemBindEvent(player, held);
-					if (MinecraftForge.EVENT_BUS.post(toPost)) // Allow cancellation of binding
-						return;
+					if (NeoForge.EVENT_BUS.post(toPost)) // Allow cancellation of binding
 
 					BindableHelper.applyBinding(held, player); // Bind item to the player
 				}
@@ -185,7 +186,6 @@ public class GenericHandler
 
 			BloodOrb orb = bloodOrb.getOrb(held);
 			if (orb == null)
-				return;
 
 			if (orb.getTier() > network.getOrbTier())
 				network.setOrbTier(orb.getTier());
@@ -279,7 +279,6 @@ public class GenericHandler
 	{
 		if (!event.isCancelable())
 		{
-			return;
 		}
 
 		Player sourcePlayer = event.getEntity();
@@ -292,7 +291,6 @@ public class GenericHandler
 				if (level > 0)
 				{
 					event.setCanceled(true);
-					return;
 				}
 			}
 
@@ -342,7 +340,7 @@ public class GenericHandler
 				{
 					int delay = LivingArmorRegistrar.DOWNGRADE_BATTLE_HUNGRY.get().getBonusValue("delay", battleHungryLevel).intValue();
 
-					chestStack.getTag().putInt("battle_cooldown", delay);
+					NBTHelper.putInt(chestStack, "battle_cooldown", delay);
 				}
 			}
 
@@ -474,7 +472,6 @@ public class GenericHandler
 				{
 					ItemExperienceBook.addExperience(stack, event.getOrb().value);
 					event.getOrb().value = 0;
-					break;
 				}
 			}
 		}
@@ -626,7 +623,7 @@ public class GenericHandler
 				if (fireLevel > 0)
 				{
 					boolean hasChanged = false;
-					int fireCooldown = chestStack.getTag().getInt("fire_cooldown");
+					int fireCooldown = NBTHelper.read(chestStack).getInt("fire_cooldown");
 					if (fireCooldown > 0)
 					{
 						fireCooldown--;
@@ -635,7 +632,7 @@ public class GenericHandler
 
 					if (hasChanged)
 					{
-						chestStack.getTag().putInt("fire_cooldown", fireCooldown);
+						NBTHelper.putInt(chestStack, "fire_cooldown", fireCooldown);
 					}
 				}
 
@@ -645,7 +642,7 @@ public class GenericHandler
 					if (fireLevel > 0)
 					{
 						boolean hasChanged = false;
-						int fireCooldown = chestStack.getTag().getInt("fire_cooldown");
+						int fireCooldown = NBTHelper.read(chestStack).getInt("fire_cooldown");
 
 						if (player.getRemainingFireTicks() > 0 && fireCooldown <= 0)
 						{
@@ -656,7 +653,7 @@ public class GenericHandler
 
 						if (hasChanged)
 						{
-							chestStack.getTag().putInt("fire_cooldown", fireCooldown);
+							NBTHelper.putInt(chestStack, "fire_cooldown", fireCooldown);
 						}
 					}
 				}
@@ -669,7 +666,7 @@ public class GenericHandler
 				if (poisonLevel > 0)
 				{
 					boolean hasChanged = false;
-					int poisonCooldown = chestStack.getTag().getInt("poison_cooldown");
+					int poisonCooldown = NBTHelper.read(chestStack).getInt("poison_cooldown");
 					if (poisonCooldown > 0)
 					{
 						poisonCooldown--;
@@ -685,7 +682,7 @@ public class GenericHandler
 
 					if (hasChanged)
 					{
-						chestStack.getTag().putInt("poison_cooldown", poisonCooldown);
+						NBTHelper.putInt(chestStack, "poison_cooldown", poisonCooldown);
 					}
 				}
 
@@ -693,7 +690,7 @@ public class GenericHandler
 				if (battleHungryLevel > 0)
 				{
 					boolean hasChanged = false;
-					int battleCooldown = chestStack.getTag().getInt("battle_cooldown");
+					int battleCooldown = NBTHelper.read(chestStack).getInt("battle_cooldown");
 					if (battleCooldown > 0)
 					{
 						battleCooldown--;
@@ -710,11 +707,11 @@ public class GenericHandler
 
 					if (hasChanged)
 					{
-						chestStack.getTag().putInt("battle_cooldown", battleCooldown);
+						NBTHelper.putInt(chestStack, "battle_cooldown", battleCooldown);
 					}
 				}
 
-				int pastArmourDamage = chestStack.getTag().getInt("past_damage");
+				int pastArmourDamage = NBTHelper.read(chestStack).getInt("past_damage");
 				int currentArmourDamage = chestStack.getDamageValue();
 				if (pastArmourDamage > currentArmourDamage)
 				{
@@ -724,7 +721,7 @@ public class GenericHandler
 
 				if (currentArmourDamage != pastArmourDamage)
 				{
-					chestStack.getTag().putInt("past_damage", currentArmourDamage);
+					NBTHelper.putInt(chestStack, "past_damage", currentArmourDamage);
 				}
 
 				if (!player.level().isClientSide)
@@ -733,7 +730,7 @@ public class GenericHandler
 					if (repairingLevel > 0)
 					{
 						boolean hasChanged = false;
-						int repairCooldown = chestStack.getTag().getInt("repair_cooldown");
+						int repairCooldown = NBTHelper.read(chestStack).getInt("repair_cooldown");
 						if (repairCooldown > 0)
 						{
 							repairCooldown--;
@@ -763,7 +760,7 @@ public class GenericHandler
 
 						if (hasChanged)
 						{
-							chestStack.getTag().putInt("repair_cooldown", repairCooldown);
+							NBTHelper.putInt(chestStack, "repair_cooldown", repairCooldown);
 						}
 					}
 				}
@@ -821,7 +818,7 @@ public class GenericHandler
 
 				if (holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()) >= 1)
 				{
-					int bonusLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, player.getMainHandItem());
+					int bonusLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, player.getMainHandItem());
 					int exp = event.getState().getExpDrop(event.getLevel(), event.getLevel().getRandom(), event.getPos(), bonusLevel, holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()));
 					event.setExpToDrop(exp);
 				}
@@ -867,7 +864,6 @@ public class GenericHandler
 				}
 
                 if (heldStack.is(BloodMagicTags.CHARGES)) {
-                    return;
                 }
 				if (holder.consumeAnointmentDurabilityOnHarvest(heldStack, EquipmentSlot.MAINHAND, player) || hasAnointmentChanged) {
                     holder.toItemStack(heldStack);
@@ -884,7 +880,6 @@ public class GenericHandler
 			Vec3 motion = event.getEntity().getDeltaMovement();
 			motion = motion.multiply(1, 0, 1);
 			event.getEntity().setDeltaMovement(motion);
-			return;
 		}
 
 		if (event.getEntity() instanceof Player)
@@ -915,7 +910,6 @@ public class GenericHandler
 			AnointmentHolder holder = AnointmentHolder.fromItemStack(stack);
 			if (holder == null)
 			{
-				return;
 			}
 			int quickDrawLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_QUICK_DRAW.get());
 			if (quickDrawLevel > 0)
@@ -943,7 +937,6 @@ public class GenericHandler
 			float f = getCharge(i, stack);
 			if (f < 0)
 			{
-				return;
 			}
 		}
 		AnointmentHolder holder = AnointmentHolder.fromItemStack(stack);
@@ -1007,7 +1000,6 @@ public class GenericHandler
 						AnointmentHolder holder = AnointmentHolder.fromItemStack(heldStack);
 						if (holder == null)
 						{
-							continue;
 						}
 
 						int powerLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_BOW_POWER.get());
@@ -1057,8 +1049,6 @@ public class GenericHandler
 ////
 ////							arrowEntity.shoot(f, f1, f2, (float) velocity, 0);
 //						}
-
-						break;
 					}
 				}
 			}
@@ -1071,7 +1061,6 @@ public class GenericHandler
 		DamageSource source = event.getDamageSource();
 		if (source == null)
 		{
-			return;
 		}
 		Entity entity = source.getEntity();
 		if (entity instanceof Player)
@@ -1080,7 +1069,6 @@ public class GenericHandler
 			AnointmentHolder holder = AnointmentHolder.fromItemStack(heldStack);
 			if (holder == null)
 			{
-				return;
 			}
 
 			int plunderLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get());

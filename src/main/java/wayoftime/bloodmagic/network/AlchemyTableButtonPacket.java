@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent.Context;
 import wayoftime.bloodmagic.common.tile.TileAlchemyTable;
 
 public class AlchemyTableButtonPacket
@@ -51,7 +50,6 @@ public class AlchemyTableButtonPacket
 			Player player = context.get().getSender();
 			if (player == null)
 			{
-				return;
 			}
 			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
 			if (tile instanceof TileAlchemyTable)

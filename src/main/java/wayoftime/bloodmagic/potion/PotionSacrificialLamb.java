@@ -23,7 +23,6 @@ public class PotionSacrificialLamb extends PotionBloodMagic
 	{
 		if (!(entity instanceof PathfinderMob))
 		{
-			return;
 		}
 
 		PathfinderMob animal = (PathfinderMob) entity;

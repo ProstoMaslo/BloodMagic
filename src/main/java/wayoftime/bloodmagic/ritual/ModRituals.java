@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.ritual;
 
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import wayoftime.bloodmagic.ritual.harvest.*;
 
 public class ModRituals

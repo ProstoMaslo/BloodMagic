@@ -5,8 +5,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.will.PlayerDemonWillHandler;
 
@@ -61,7 +61,6 @@ public final class SentientTooltipHelper
 		if (!Screen.hasShiftDown())
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.DARK_GRAY));
-			return;
 		}
 
 		Player player = Minecraft.getInstance().player;
@@ -72,7 +71,6 @@ public final class SentientTooltipHelper
 		} else
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.sentient.inactive").withStyle(ChatFormatting.DARK_GRAY));
-			return;
 		}
 
 		if (bonusDamage > 0)
@@ -90,20 +88,16 @@ public final class SentientTooltipHelper
 			tooltip.add(Component.translatable("tooltip.bloodmagic.sentient.rider.corrosive",
 					formatNumber(corrosiveWitherTimeTicks / 20.0),
 					corrosiveWitherAmplifier + 1).withStyle(color));
-			break;
 		case STEADFAST:
 			tooltip.add(Component.translatable("tooltip.bloodmagic.sentient.rider.steadfast",
 					formatNumber(steadfastAbsorptionTimeTicks / 20.0)).withStyle(color));
-			break;
 		case VENGEFUL:
 			if (vengefulMovementSpeed > 0)
 			{
 				tooltip.add(Component.translatable("tooltip.bloodmagic.sentient.rider.vengeful",
 						formatSigned(vengefulMovementSpeed)).withStyle(color));
 			}
-			break;
 		default:
-			break;
 		}
 		if (digSpeedBonus != null && digSpeedBonus > 0)
 		{

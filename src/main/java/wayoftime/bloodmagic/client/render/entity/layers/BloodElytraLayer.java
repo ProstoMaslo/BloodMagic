@@ -16,7 +16,7 @@ import wayoftime.bloodmagic.core.living.LivingUtil;
 
 public class BloodElytraLayer<T extends LivingEntity, M extends EntityModel<T>> extends ElytraLayer<T, M>
 {
-	private static final ResourceLocation TEXTURE_BLOOD_ELYTRA = new ResourceLocation("bloodmagic", "textures/entities/bloodelytra.png");
+	private static final ResourceLocation TEXTURE_BLOOD_ELYTRA = ResourceLocation.fromNamespaceAndPath("bloodmagic", "textures/entities/bloodelytra.png");
 
 	public BloodElytraLayer(RenderLayerParent<T, M> p_174493_, EntityModelSet p_174494_)
 	{

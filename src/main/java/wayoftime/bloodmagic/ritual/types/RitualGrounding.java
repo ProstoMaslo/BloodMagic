@@ -47,7 +47,6 @@ public class RitualGrounding extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
-			return;
 		}
 
 		int maxEffects = currentEssence / getRefreshCost();
@@ -76,11 +75,9 @@ public class RitualGrounding extends Ritual
 		{
 			if (totalEffects >= maxEffects)
 			{
-				break;
 			}
 
 			if (entity instanceof Player && ((Player) entity).isCreative())
-				continue;
 
 			totalEffects++;
 

@@ -12,13 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import wayoftime.bloodmagic.api.event.BloodMagicCraftedEvent;
 import wayoftime.bloodmagic.block.enums.BloodRuneType;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -192,7 +191,6 @@ public class BloodAltar// implements IFluidHandler
 //		this.setMainFluid(new FluidStack(BloodMagicBlocks.LIFE_ESSENCE_FLUID.get(), 10000));
 
 		if ((fluid == null || fluid.getAmount() <= 0) && totalCharge <= 0)
-			return;
 
 		if (!isActive)
 			progress = 0;
@@ -213,13 +211,11 @@ public class BloodAltar// implements IFluidHandler
 					this.consumptionRate = recipe.getConsumeRate();
 					this.drainRate = recipe.getDrainRate();
 					this.canBeFilled = false;
-					return;
 				}
 			} else if (input.getItem() instanceof IBloodOrb)
 			{
 				this.isActive = true;
 				this.canBeFilled = true;
-				return;
 			}
 		}
 
@@ -249,7 +245,6 @@ public class BloodAltar// implements IFluidHandler
 		BlockPos pos = tileAltar.getBlockPos();
 
 		if (world.isClientSide)
-			return;
 
 		// Used instead of the world time for checks that do not happen every tick
 		internalCounter++;
@@ -313,26 +308,21 @@ public class BloodAltar// implements IFluidHandler
 					startCycle();
 				}
 			}
-
-			return;
 		}
 
 		if (!canBeFilled && recipe == null)
 		{
 			startCycle();
-			return;
 		}
 
 		ItemStack input = tileAltar.getItem(0);
 
 		if (input.isEmpty())
-			return;
 
 		Level world = tileAltar.getLevel();
 		BlockPos pos = tileAltar.getBlockPos();
 
 		if (world.isClientSide)
-			return;
 
 		if (!canBeFilled)
 		{
@@ -392,7 +382,7 @@ public class BloodAltar// implements IFluidHandler
 					ItemStack result = ItemHandlerHelper.copyStackWithSize(recipe.getOutput(), stackSize);
 
 					BloodMagicCraftedEvent.Altar event = new BloodMagicCraftedEvent.Altar(result, input.copy());
-					MinecraftForge.EVENT_BUS.post(event);
+					NeoForge.EVENT_BUS.post(event);
 					tileAltar.setItem(0, event.getOutput());
 					if (tileAltar.getLevel().getBlockState(tileAltar.getBlockPos().below()).getBlock() instanceof RedstoneLampBlock)
 						tileAltar.setOutputState(true);
@@ -415,13 +405,11 @@ public class BloodAltar// implements IFluidHandler
 			ItemStack contained = tileAltar.getItem(0);
 
 			if (contained.isEmpty() || !(contained.getItem() instanceof IBloodOrb) || !(contained.getItem() instanceof IBindable))
-				return;
 
 			BloodOrb orb = ((IBloodOrb) contained.getItem()).getOrb(contained);
 			Binding binding = ((IBindable) contained.getItem()).getBinding(contained);
 
 			if (binding == null || orb == null)
-				return;
 
 			if (fluid != null && fluid.getAmount() >= 1)
 			{
@@ -469,7 +457,6 @@ public class BloodAltar// implements IFluidHandler
 			this.chargingRate = 0;
 			this.maxCharge = 0;
 			this.totalCharge = 0;
-			return;
 		} else if (!tier.equals(AltarTier.ONE))
 		{
 			this.isUpgraded = true;

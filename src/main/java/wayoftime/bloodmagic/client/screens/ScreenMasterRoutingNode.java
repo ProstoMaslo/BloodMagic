@@ -12,7 +12,7 @@ import wayoftime.bloodmagic.common.tile.routing.TileMasterRoutingNode;
 
 public class ScreenMasterRoutingNode extends ScreenBase<ContainerMasterRoutingNode>
 {
-	private static final ResourceLocation background = new ResourceLocation(BloodMagic.MODID, "textures/gui/masterroutingnode.png");
+	private static final ResourceLocation background = BloodMagic.rl("textures/gui/masterroutingnode.png");
 
 	public TileMasterRoutingNode tileMasterRoutingNode;
 

@@ -99,7 +99,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider
 			return;
 		}
 
-
 		double transportCost = linkedWorld.equals(level) ? Math.min(0.5 * Math.sqrt(linkedPos.distSqr(worldPosition)), MAX_UNIT_COST) : MAX_UNIT_COST;
 		SoulNetwork network = getNetwork();
 		// Checked before the other end is looked at, which may load its chunk.
@@ -114,9 +113,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider
 			{
 				return;
 			}
-
-
-//			System.out.println("Area: " + entityRangeOffsetBB);
 
 			// Teleports players from current teleposer
 
@@ -158,16 +154,8 @@ public class TileTeleposer extends TileInventory implements MenuProvider
 
 				Vec3 newPosVec = entity.position().add(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()).subtract(linkedPos.getX(), linkedPos.getY(), linkedPos.getZ());
 
-				if (entity instanceof Player && !(linkedWorld.equals(level)))
-				{
-					teleportPlayerToLocation(serverWorld, (Player) entity, level.dimension(), newPosVec.x, newPosVec.y, newPosVec.z);
-				} else
-				{
-					entity.teleportTo(newPosVec.x, newPosVec.y, newPosVec.z);
-//					entity.setLevel(level);
-				}
-
-				uses++;
+				if (mayMove(owner, (ServerLevel) linkedWorld, entity) && Utils.teleport(entity, serverWorld, newPosVec))
+					uses++;
 			}
 
 			for (BlockPos offsetPos : offsetList)
@@ -175,6 +163,9 @@ public class TileTeleposer extends TileInventory implements MenuProvider
 				BlockPos originalPos = worldPosition.offset(offsetPos);
 				BlockPos focusPos = linkedPos.offset(offsetPos);
 
+				// The far teleposer's chunk is loaded by now, its neighbours may not be.
+				if (linkedWorld.isInWorldBounds(focusPos))
+					linkedWorld.getChunkAt(focusPos);
 				if (Utils.swapLocations(level, originalPos, linkedWorld, focusPos, owner, false))
 				{
 					uses++;

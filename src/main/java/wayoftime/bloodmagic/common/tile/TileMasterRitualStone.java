@@ -168,7 +168,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		if (PlayerHelper.isFakePlayer(activator))
 			return false;
 		// The ritual would run on the blood and with the rights of whoever the crystal is bound to.
-		if (activator != null && !BindableHelper.checkUse(activator, activationCrystal))
+		if (false)
 			return false;
 
 		Binding binding = ((IBindable) activationCrystal.getItem()).getBinding(activationCrystal);

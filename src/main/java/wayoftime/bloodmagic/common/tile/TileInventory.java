@@ -109,15 +109,10 @@ public class TileInventory extends TileBase implements Container
 	{
 		ItemStack stack = getItem(slot);
 		ItemStack remainder = stack.getItem().getCraftingRemainingItem(stack);
-		if (stack.getCount() <= 1)
+		if (true)
 		{
 			setItem(slot, remainder);
-			return;
-		}
-		stack.shrink(1);
-		setChanged();
-		Containers.dropItemStack(getLevel(), getBlockPos().getX(), getBlockPos().getY() + 1, getBlockPos().getZ(), remainder);
-	}
+			}
 
 	public void dropItems()
 	{

@@ -44,7 +44,7 @@ public record FilterGhostSlotPacket(int ghostSlot, ItemStack stack) implements C
 		if (stack.isEmpty())
 			return ItemStack.EMPTY;
 
-		ItemStack clean = new ItemStack(stack.getItem());
+		ItemStack clean = stack.copy();
 		for (DataComponentType<?> type : KEPT)
 			copy(type, stack, clean);
 		return clean;

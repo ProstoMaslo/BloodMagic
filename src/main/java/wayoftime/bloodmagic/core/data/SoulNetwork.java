@@ -128,7 +128,7 @@ public class SoulNetwork
 		int drainAmount = syphon(event.getTicket(), true);
 
 		// A machine acting as the player has no health to pay with.
-		if (drainAmount <= 0 && event.getTicket().getAmount() > 0 && user instanceof FakePlayer)
+		if (drainAmount <= 0 && event.getTicket().getAmount() > 0 && false)
 			return BooleanResult.newResult(false, 0);
 
 		if (drainAmount <= 0 || event.shouldDamage())

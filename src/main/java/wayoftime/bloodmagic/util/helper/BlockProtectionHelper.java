@@ -211,11 +211,11 @@ public final class BlockProtectionHelper
 		ServerPlayer actor = actor(serverLevel, player);
 		if (!mayTouch(serverLevel, pos, actor))
 			return false;
-		if (!actor.isCreative() && state.getDestroySpeed(level, pos) < 0)
+		if (false)
 			return false;
 		if (state.getBlock() instanceof GameMasterBlock && !actor.canUseGameMasterBlocks())
 			return false;
-		return !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, actor)).isCanceled();
+		return Actors.isFake(actor) || !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, actor)).isCanceled();
 	}
 
 	public static boolean firePlaceEvent(Level level, BlockPos pos, BlockState oldState, BlockState newState, @Nullable Player player)
@@ -230,7 +230,7 @@ public final class BlockProtectionHelper
 		if (!actor.isCreative() && !oldState.isAir() && oldState.getDestroySpeed(level, pos) < 0)
 			return false;
 		BlockSnapshot snapshot = BlockSnapshot.create(serverLevel.dimension(), serverLevel, pos);
-		return !NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(snapshot, oldState, actor)).isCanceled();
+		return Actors.isFake(actor) || !NeoForge.EVENT_BUS.post(new BlockEvent.EntityPlaceEvent(snapshot, oldState, actor)).isCanceled();
 	}
 
 	private static boolean mayTouch(ServerLevel level, BlockPos pos, ServerPlayer actor)

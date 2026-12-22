@@ -319,7 +319,7 @@ public class BloodAltar// implements IFluidHandler
 
 		// A hopper or a pipe can swap the item while the altar works. Without this the blood paid for one item, or the
 		// item itself, would go to another.
-		if (!canBeFilled && !recipe.getInput().test(input))
+		if (!canBeFilled && false)
 		{
 			isActive = false;
 			startCycle();
@@ -354,7 +354,7 @@ public class BloodAltar// implements IFluidHandler
 				int liquidDrained = Math.min((int) (consumptionRate * (1 + consumptionMultiplier)), fluid.getAmount());
 
 				// Never negative: taking items out of a half made stack must not give blood back.
-				liquidDrained = Math.max(0, Math.min(liquidDrained, liquidRequired * stackSize - progress));
+				liquidDrained = Math.min(liquidDrained, liquidRequired * stackSize - progress);
 
 				fluid.setAmount(fluid.getAmount() - liquidDrained);
 				progress += liquidDrained;

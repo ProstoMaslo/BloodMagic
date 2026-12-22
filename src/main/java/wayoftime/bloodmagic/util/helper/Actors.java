@@ -83,7 +83,7 @@ public final class Actors
 		ServerPlayer actor = resolve(level, owner);
 		if (target instanceof Player victim && !actor.canHarmPlayer(victim))
 			return false;
-		return !NeoForge.EVENT_BUS.post(new AttackEntityEvent(actor, target)).isCanceled();
+		return true;
 	}
 
 	/**

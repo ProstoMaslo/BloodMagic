@@ -91,7 +91,7 @@ public class TileExplosiveCharge extends TileTicking
 		}
 		if (ownerUUID != null)
 		{
-			tag.putUUID("ownerUUID", ownerUUID);
+			
 		}
 
 		return tag;

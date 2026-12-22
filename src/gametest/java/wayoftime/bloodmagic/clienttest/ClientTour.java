@@ -26,6 +26,7 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -130,7 +131,9 @@ public class ClientTour
 		// The screens of the blocks.
 		for (Block block : blocks)
 		{
-			STEPS.add(new Step(1, () -> onServer(minecraft, player -> {
+			if (!(block instanceof EntityBlock))
+				continue;
+			STEPS.add(new Step(4, () -> onServer(minecraft, player -> {
 				BlockPos pos = stand(player, 0);
 				player.serverLevel().setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 				if (player.serverLevel().getBlockEntity(pos) instanceof MenuProvider menu)
@@ -141,7 +144,7 @@ public class ClientTour
 		// The screens of the items, and the items in hand and on the ground.
 		for (Item item : items)
 		{
-			STEPS.add(new Step(2, () -> onServer(minecraft, player -> {
+			STEPS.add(new Step(item instanceof MenuProvider ? 5 : 1, () -> onServer(minecraft, player -> {
 				ItemStack stack = new ItemStack(item);
 				player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 				if (item instanceof MenuProvider)

@@ -36,7 +36,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.slf4j.Logger;
+import wayoftime.bloodmagic.common.item.routing.ItemCompositeFilter;
+import wayoftime.bloodmagic.common.item.sigil.ItemSigilHolding;
 import wayoftime.bloodmagic.gametest.BloodMagicTests;
+import wayoftime.bloodmagic.network.KeyProcessorPacket;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -147,8 +150,13 @@ public class ClientTour
 			STEPS.add(new Step(item instanceof MenuProvider ? 5 : 1, () -> onServer(minecraft, player -> {
 				ItemStack stack = new ItemStack(item);
 				player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-				if (item instanceof MenuProvider)
-					open(minecraft, BuiltInRegistries.ITEM.getKey(item).getPath(), () -> onServer(minecraft, again -> item.use(again.level(), again, InteractionHand.MAIN_HAND)));
+				if (item instanceof MenuProvider && !(item instanceof ItemCompositeFilter)) // That one has no screen on purpose.
+					open(minecraft, BuiltInRegistries.ITEM.getKey(item).getPath(), () -> onServer(minecraft, again -> {
+						if (item instanceof ItemSigilHolding)
+							new KeyProcessorPacket(false).handle(again);
+						else
+							item.use(again.level(), again, InteractionHand.MAIN_HAND);
+					}));
 			})));
 		}
 
@@ -239,7 +247,16 @@ public class ClientTour
 	private static void onServer(Minecraft minecraft, Consumer<ServerPlayer> action)
 	{
 		MinecraftServer server = minecraft.getSingleplayerServer();
-		server.execute(() -> action.accept(server.getPlayerList().getPlayers().get(0)));
+		server.execute(() -> {
+			try
+			{
+				action.accept(server.getPlayerList().getPlayers().get(0));
+			} catch (RuntimeException e)
+			{
+				LOGGER.error("CLIENT TEST server step failed", e);
+				minecraft.execute(() -> PROBLEMS.add("server: " + e));
+			}
+		});
 	}
 
 	private static <T> List<T> ours(net.minecraft.core.Registry<T> registry)

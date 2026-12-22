@@ -94,7 +94,10 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 
     implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
+    // The neighbours from the pack that the mod talks to.
     gametestRuntimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
+    gametestRuntimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    gametestRuntimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 

@@ -87,4 +87,25 @@ public class DataTests
 		helper.assertTrue(new ItemStack(BloodMagicItems.SENTIENT_PICKAXE.get()).is(net.minecraft.tags.ItemTags.PICKAXES), "The sentient pickaxe is no pickaxe");
 		helper.succeed();
 	}
+
+	/** A block entity that does not accept its own block throws as soon as the block is placed. */
+	@GameTest(template = BloodMagicTests.ARENA)
+	public static void everyBlockCanBePlaced(GameTestHelper helper)
+	{
+		Set<String> broken = new TreeSet<>();
+		for (var entry : net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet())
+		{
+			if (!entry.getKey().location().getNamespace().equals("bloodmagic"))
+				continue;
+			try
+			{
+				helper.setBlock(new net.minecraft.core.BlockPos(8, 4, 8), entry.getValue());
+			} catch (RuntimeException e)
+			{
+				broken.add(entry.getKey().location().getPath() + ": " + e.getMessage());
+			}
+		}
+		helper.assertTrue(broken.isEmpty(), broken.toString());
+		helper.succeed();
+	}
 }

@@ -87,4 +87,6 @@ jobs:
           grep -vE '/(DEBUG|TRACE)\]' run/clienttest/logs/latest.log | cut -c1-1500 | head -n 2500 || tail -n 100 client.out
           head -c 30000 run/clienttest/crash-reports/* || true
       - name: Client passed
-        run: grep 'CLIENT TEST PASSED' run/clienttest/logs/latest.log
+        run: |
+          grep 'CLIENT TEST PASSED' run/clienttest/logs/latest.log
+          ! grep -A3 'Caught an error from mod plugin' run/clienttest/logs/latest.log

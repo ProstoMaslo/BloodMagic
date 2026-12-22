@@ -38,6 +38,13 @@ public class NetworkHelper
 	 */
 	public static SoulNetwork getSoulNetwork(String uuid)
 	{
+		return getSoulNetwork(UUID.fromString(uuid));
+	}
+
+	/** The network of the player with this id; null only while no server is running. */
+	@Nullable
+	public static SoulNetwork getSoulNetwork(UUID uuid)
+	{
 		if (dataHandler == null)
 		{
 			if (ServerLifecycleHooks.getCurrentServer() == null)
@@ -48,16 +55,7 @@ public class NetworkHelper
 			dataHandler = savedData.computeIfAbsent(new SavedData.Factory<>(BMWorldSavedData::new, BMWorldSavedData::load, null), BMWorldSavedData.ID);
 		}
 
-		return dataHandler.getNetwork(UUID.fromString(uuid));
-	}
-
-	/**
-	 * @param uuid - The Player's Mojang UUID
-	 * @see NetworkHelper#getSoulNetwork(String)
-	 */
-	public static SoulNetwork getSoulNetwork(UUID uuid)
-	{
-		return getSoulNetwork(uuid.toString());
+		return dataHandler.getNetwork(uuid);
 	}
 
 	/**

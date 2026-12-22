@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.core.data;
 
+import net.neoforged.neoforge.common.util.FakePlayer;
 import java.util.List;
 import java.util.Queue;
 import java.util.UUID;
@@ -125,6 +126,10 @@ public class SoulNetwork
 			return BooleanResult.newResult(false, 0);
 
 		int drainAmount = syphon(event.getTicket(), true);
+
+		// A machine acting as the player has no health to pay with.
+		if (drainAmount <= 0 && event.getTicket().getAmount() > 0 && user instanceof FakePlayer)
+			return BooleanResult.newResult(false, 0);
 
 		if (drainAmount <= 0 || event.shouldDamage())
 			hurtPlayer(user, event.getTicket().getAmount());

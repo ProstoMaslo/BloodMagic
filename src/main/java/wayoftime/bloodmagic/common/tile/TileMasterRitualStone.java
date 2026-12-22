@@ -73,7 +73,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 			return;
 		}
 
-		if (!isActive() && !isPowered() && isRedstoned() && getCurrentRitual() != null)
+		if (!isActive() && !isPowered() && isRedstoned() && getCurrentRitual() != null && owner != null)
 		{
 			active = true;
 			ItemStack crystalStack = ItemActivationCrystal.CrystalType.getStack(getCurrentRitual().getCrystalLevel());
@@ -116,7 +116,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		}
 		active = tag.getBoolean(Constants.NBT.IS_RUNNING);
 		activeTime = tag.getInt(Constants.NBT.RUNTIME);
-		direction = Direction.values()[tag.getInt(Constants.NBT.DIRECTION)];
+		direction = Direction.from3DDataValue(tag.getInt(Constants.NBT.DIRECTION));
 		redstoned = tag.getBoolean(Constants.NBT.IS_REDSTONED);
 
 		// Every sync runs through here again on the client.
@@ -239,7 +239,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 	@Override
 	public void performRitual(Level world, BlockPos pos)
 	{
-		if (!world.isClientSide && getCurrentRitual() != null && BloodMagic.RITUAL_MANAGER.enabled(BloodMagic.RITUAL_MANAGER.getId(currentRitual), false))
+		if (!world.isClientSide && getCurrentRitual() != null && cachedNetwork != null && BloodMagic.RITUAL_MANAGER.enabled(BloodMagic.RITUAL_MANAGER.getId(currentRitual), false))
 		{
 			if (RitualHelper.checkValidRitual(getLevel(), getBlockPos(), currentRitual, getDirection()))
 			{

@@ -173,7 +173,7 @@ public class DungeonSynthesizer
 		// TODO: Generate door blocks based off of room's doors.
 //		Map<Pair<Direction, BlockPos>, List<String>> doorTypeMap = room.getPotentialConnectedRoomTypes(settings, pos);
 		List<DungeonDoor> doorTypeMap = initialRoom.getPotentialConnectedRoomTypes(settings, roomPlacementPosition);
-//		for (DungeonDoor dungeonDoor : doorTypeMap)
+		for (DungeonDoor dungeonDoor : doorTypeMap)
 		{
 			this.addNewDoorBlock(null, dungeonDoor, world, spawningPosition, dungeonDoor.doorPos, dungeonDoor.doorDir, dungeonDoor.doorType, 0, 0, dungeonDoor.getRoomList(), dungeonDoor.getSpecialRoomList());
 		}

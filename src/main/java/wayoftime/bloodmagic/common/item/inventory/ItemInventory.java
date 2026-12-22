@@ -75,6 +75,11 @@ public class ItemInventory implements Container
 //		tagCompound.put(Constants.NBT.ITEMS, tags);
 	}
 
+	public ItemStack getMasterStack()
+	{
+		return masterStack;
+	}
+
 	public void readFromStack(ItemStack masterStack)
 	{
 		if (masterStack != null)

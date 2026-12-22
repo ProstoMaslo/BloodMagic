@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.PotionHelper;
 import wayoftime.bloodmagic.util.helper.RegistryHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
@@ -17,7 +18,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -65,7 +65,7 @@ public class TileMimic extends TileInventory
 	{
 		if (!heldItem.isEmpty() && player.isCreative())
 		{
-			List<MobEffectInstance> list = PotionUtils.getMobEffects(heldItem);
+			List<MobEffectInstance> list = PotionHelper.getMobEffects(heldItem);
 			if (!list.isEmpty())
 			{
 				if (!world.isClientSide)
@@ -76,17 +76,6 @@ public class TileMimic extends TileInventory
 				}
 				return true;
 			}
-//			} else if (heldItem.getItem() == RegistrarBloodMagicItems.POTION_FLASK)
-//			{
-//				// The potion flask is empty, therefore we have to reset the stored potion.
-//				if (!world.isRemote)
-//				{
-//					setInventorySlotContents(1, ItemStack.EMPTY);
-//					world.notifyBlockUpdate(pos, state, state, 3);
-//					ChatUtil.sendNoSpam(player, new TranslationTextComponent("chat.bloodmagic.mimic.potionRemove"));
-//				}
-//				return true;
-//			}
 		}
 
 		if (performSpecialAbility(player, side))

@@ -2,7 +2,6 @@ package wayoftime.bloodmagic.ritual.types;
 
 import java.util.function.Consumer;
 
-import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -14,8 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -32,7 +29,6 @@ public class RitualMagnetic extends Ritual
 	public static final String PLACEMENT_RANGE = "placementRange";
 	// public static final String SEARCH_RANGE = "searchRange";
 	public BlockPos lastPos; // An offset
-	private FakePlayer fakePlayer;
 
 	public RitualMagnetic()
 	{
@@ -194,13 +190,6 @@ public class RitualMagnetic extends Ritual
 	public Ritual getNewCopy()
 	{
 		return new RitualMagnetic();
-	}
-
-	private FakePlayer getFakePlayer(ServerLevel world)
-	{
-		return fakePlayer == null
-				? fakePlayer = FakePlayerFactory.get(world, new GameProfile(null, BloodMagic.MODID + "_ritual_magnetic"))
-				: fakePlayer;
 	}
 
 	public static boolean isBlockOre(ItemStack stack)

@@ -261,8 +261,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		{
 			RitualEvent.RitualStopEvent event = new RitualEvent.RitualStopEvent(this, getOwner(), getCurrentRitual(), breakType);
 
-			if (NeoForge.EVENT_BUS.post(event).isCanceled())
-				return;
+			NeoForge.EVENT_BUS.post(event);
 
 			getCurrentRitual().stopRitual(this, breakType);
 			if (breakType != Ritual.BreakType.REDSTONE)

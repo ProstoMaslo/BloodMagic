@@ -4,7 +4,6 @@ import java.util.UUID;
 import wayoftime.bloodmagic.util.helper.EnchantHelper;
 
 import wayoftime.bloodmagic.util.helper.Actors;
-import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.block.BlockMasterRitualStone;
@@ -212,12 +210,5 @@ public class RitualCrushing extends Ritual
 	{
 		cuttingFluidLPMap.put(stack, lpDrain);
 		cuttingFluidWillMap.put(stack, willDrain);
-	}
-
-	private FakePlayer getFakePlayer(ServerLevel world)
-	{
-		return fakePlayer == null
-				? fakePlayer = FakePlayerFactory.get(world, new GameProfile(null, BloodMagic.MODID + "_ritual_crushing"))
-				: fakePlayer;
 	}
 }

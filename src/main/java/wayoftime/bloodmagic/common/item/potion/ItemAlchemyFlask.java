@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.item.potion;
 
+import net.minecraft.world.item.alchemy.PotionContents;
 import wayoftime.bloodmagic.util.helper.PotionHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
-
 import net.minecraft.world.item.Item;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -38,7 +38,7 @@ public class ItemAlchemyFlask extends Item
 	public void appendHoverText(ItemStack stack, Item.TooltipContext worldIn, List<Component> tooltip, TooltipFlag flagIn)
 	{
 		tooltip.add(Component.translatable("tooltip.bloodmagic.arctool.uses", getRemainingUses(stack)).withStyle(ChatFormatting.GOLD));
-		PotionUtils.addPotionTooltip(stack, tooltip, 1.0F);
+		PotionContents.addPotionTooltip(PotionHelper.getMobEffects(stack), tooltip::add, 1.0F, worldIn.tickRate());
 	}
 
 	public int getRemainingUses(ItemStack stack)

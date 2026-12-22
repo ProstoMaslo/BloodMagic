@@ -1,6 +1,6 @@
 package wayoftime.bloodmagic.common.alchemyarray;
 
-import wayoftime.bloodmagic.util.Actors;
+import wayoftime.bloodmagic.util.helper.Actors;
 import net.minecraft.server.level.ServerLevel;
 
 import net.minecraft.world.level.block.state.BlockState;

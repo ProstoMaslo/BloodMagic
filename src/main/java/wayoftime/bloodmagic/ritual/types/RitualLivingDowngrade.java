@@ -243,10 +243,8 @@ public class RitualLivingDowngrade extends Ritual
 
 		List<ItemStack> excessStackList = new ArrayList<>();
 
-		if (capability.isPresent())
+		if (handler != null)
 		{
-			IItemHandler handler = capability.resolve().get();
-
 			for (int i : slotOrderList)
 			{
 				ItemStack invStack = handler.getStackInSlot(i);

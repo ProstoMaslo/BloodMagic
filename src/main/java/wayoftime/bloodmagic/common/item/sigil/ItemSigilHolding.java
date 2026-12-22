@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
+import wayoftime.bloodmagic.api.compat.IAltarReader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -35,7 +36,6 @@ import wayoftime.bloodmagic.util.helper.BindableHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 import wayoftime.bloodmagic.util.helper.RegistryHelper;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;

@@ -24,6 +24,7 @@ public abstract class TileBase extends BlockEntity
 	protected final void loadAdditional(CompoundTag compound, HolderLookup.Provider registries)
 	{
 		super.loadAdditional(compound, registries);
+		deserializeBase(compound, registries);
 		deserialize(compound, registries);
 	}
 
@@ -31,7 +32,17 @@ public abstract class TileBase extends BlockEntity
 	protected final void saveAdditional(CompoundTag compound, HolderLookup.Provider registries)
 	{
 		super.saveAdditional(compound, registries);
+		serializeBase(compound, registries);
 		serialize(compound, registries);
+	}
+
+	void deserializeBase(CompoundTag tag, HolderLookup.Provider registries)
+	{
+	}
+
+	CompoundTag serializeBase(CompoundTag tag, HolderLookup.Provider registries)
+	{
+		return tag;
 	}
 
 	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
@@ -64,12 +75,13 @@ public abstract class TileBase extends BlockEntity
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries)
 	{
-		return serialize(new CompoundTag(), registries);
+		return serialize(serializeBase(new CompoundTag(), registries), registries);
 	}
 
 	@Override
 	public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries)
 	{
+		deserializeBase(tag, registries);
 		deserialize(tag, registries);
 	}
 }

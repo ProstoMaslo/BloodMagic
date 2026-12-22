@@ -177,7 +177,7 @@ public class SoulNetwork
 			{
 				if (!user.isCreative())
 				{
-					for (int i = 0; i < ((syphon + 99) / 100); i++)
+					for (int i = 0; i < ((syphon + 99) / 100) && user.isAlive(); i++)
 					{
 						user.invulnerableTime = 0;
 						user.hurt(user.damageSources().source(BloodMagicDamageTypes.SACRIFICE), 1.0F);

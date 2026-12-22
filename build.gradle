@@ -37,6 +37,15 @@ neoForge {
 
     accessTransformers.from file('src/main/resources/META-INF/accesstransformer.cfg')
 
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+        bloodmagic_tests {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
     runs {
         client {
             client()
@@ -56,15 +65,6 @@ neoForge {
         configureEach {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'bloodmagic_tests'
             logLevel = org.slf4j.event.Level.INFO
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-        bloodmagic_tests {
-            sourceSet(sourceSets.gametest)
         }
     }
 

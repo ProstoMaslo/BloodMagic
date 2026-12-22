@@ -73,13 +73,14 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 		}
 
 //		System.out.println("Size of input list: " + inputNodeList.size());
+		Set<BlockPos> reached = findReachable();
 		Map<Integer, List<IItemFilter>> outputMap = new TreeMap<>();
 //      Map<Integer, List<IFluidFilter>> outputFluidMap = new TreeMap<>();
 
 		for (BlockPos outputPos : outputNodeList)
 		{
-			BlockEntity outputTile = getLevel().getBlockEntity(outputPos);
-			if (this.isConnected(new LinkedList<>(), outputPos))
+			BlockEntity outputTile = reached.contains(outputPos) ? getLevel().getBlockEntity(outputPos) : null;
+			if (reached.contains(outputPos))
 			{
 				if (outputTile instanceof IOutputItemRoutingNode)
 				{
@@ -138,8 +139,8 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 
 		for (BlockPos inputPos : inputNodeList)
 		{
-			BlockEntity inputTile = getLevel().getBlockEntity(inputPos);
-			if (this.isConnected(new LinkedList<>(), inputPos))
+			BlockEntity inputTile = reached.contains(inputPos) ? getLevel().getBlockEntity(inputPos) : null;
+			if (reached.contains(inputPos))
 			{
 				if (inputTile instanceof IInputItemRoutingNode)
 				{
@@ -293,6 +294,10 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		super.deserialize(tag, registries);
+		// Every sync runs through here again on the client.
+		generalNodeList.clear();
+		inputNodeList.clear();
+		outputNodeList.clear();
 
 		ListTag tags = tag.getList(Constants.NBT.ROUTING_MASTER_GENERAL, 10);
 		for (int i = 0; i < tags.size(); i++)
@@ -319,49 +324,36 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 		}
 	}
 
-	@Override
-	public boolean isConnected(List<BlockPos> path, BlockPos nodePos)
+	/**
+	 * Every node with an open way to this one, found in one walk over the network. Nodes in chunks that aren't loaded are
+	 * left out: looking at them would load the chunks, over and over.
+	 */
+	private Set<BlockPos> findReachable()
 	{
-		// TODO: Figure out how to make it so the path is obtained
-//        if (!connectionMap.containsKey(nodePos))
-//        {
-//            return false;
-//        }
-		BlockEntity tile = getLevel().getBlockEntity(nodePos);
-		if (!(tile instanceof IRoutingNode))
+		Map<BlockPos, List<BlockPos>> leadsTo = new HashMap<>();
+		for (BlockPos pos : generalNodeList)
 		{
-//            connectionMap.remove(nodePos);
-			return false;
-		}
-
-		IRoutingNode node = (IRoutingNode) tile;
-		List<BlockPos> connectionList = node.getConnected();
-//        List<BlockPos> testPath = path.subList(0, path.size());
-		path.add(nodePos);
-		for (BlockPos testPos : connectionList)
-		{
-			if (path.contains(testPos))
-			{
+			if (!getLevel().isLoaded(pos) || !(getLevel().getBlockEntity(pos) instanceof IRoutingNode node))
 				continue;
-			}
-
-			if (testPos.equals(this.getBlockPos()) && node.isConnectionEnabled(testPos))
+			for (BlockPos next : node.getConnected())
 			{
-//                path.clear();
-//                path.addAll(testPath);
-				return true;
-			} else if (NodeHelper.isNodeConnectionEnabled(getLevel(), node, testPos))
-			{
-				if (isConnected(path, testPos))
-				{
-//                    path.clear();
-//                    path.addAll(testPath);
-					return true;
-				}
+				if (getLevel().isLoaded(next) && NodeHelper.isNodeConnectionEnabled(getLevel(), node, next))
+					leadsTo.computeIfAbsent(next, key -> new ArrayList<>()).add(pos);
 			}
 		}
 
-		return false;
+		Set<BlockPos> reached = new HashSet<>();
+		Deque<BlockPos> open = new ArrayDeque<>();
+		open.add(getBlockPos());
+		while (!open.isEmpty())
+		{
+			for (BlockPos pos : leadsTo.getOrDefault(open.poll(), List.of()))
+			{
+				if (reached.add(pos))
+					open.add(pos);
+			}
+		}
+		return reached;
 	}
 
 	@Override

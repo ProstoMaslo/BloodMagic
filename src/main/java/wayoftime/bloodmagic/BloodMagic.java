@@ -86,7 +86,8 @@ public class BloodMagic {
         LivingArmorRegistrar.UPGRADES.createAndRegister(modBus);
         AnointmentRegistrar.ANOINTMENTS.createAndRegister(modBus);
         for (DeferredRegister<?> register : new DeferredRegister<?>[] {
-                BloodMagicBlocks.BLOCKS, BloodMagicBlocks.BASICBLOCKS, BloodMagicBlocks.DUNGEONBLOCKS,
+                // Stairs copy the state of a full block, so the full blocks go first.
+                BloodMagicBlocks.BASICBLOCKS, BloodMagicBlocks.DUNGEONBLOCKS, BloodMagicBlocks.BLOCKS,
                 BloodMagicBlocks.DECORATIVE_STAIR, BloodMagicBlocks.DECORATIVE_SLAB, BloodMagicBlocks.DECORATIVE_GATE, BloodMagicBlocks.DECORATIVE_WALL,
                 BloodMagicItems.ITEMS, BloodMagicItems.BASICITEMS, BloodMagicItems.DECORATIVE_DUNGEON }) {
             keepShortNames(register);

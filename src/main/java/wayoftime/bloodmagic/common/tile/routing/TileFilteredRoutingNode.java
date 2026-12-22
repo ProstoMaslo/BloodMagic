@@ -159,14 +159,18 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 
 	public void incrementCurrentPriotiryToMaximum(int max)
 	{
-		priorities[currentActiveSlot] = Math.min(priorities[currentActiveSlot] + 1, max);
+		int slot = getCurrentActiveSlot();
+		priorities[slot] = Math.min(priorities[slot] + 1, max);
+		setChanged();
 		BlockState state = getLevel().getBlockState(worldPosition);
 		getLevel().sendBlockUpdated(worldPosition, state, state, 3);
 	}
 
 	public void decrementCurrentPriority()
 	{
-		priorities[currentActiveSlot] = Math.max(priorities[currentActiveSlot] - 1, 0);
+		int slot = getCurrentActiveSlot();
+		priorities[slot] = Math.max(priorities[slot] - 1, 0);
+		setChanged();
 		BlockState state = getLevel().getBlockState(worldPosition);
 		getLevel().sendBlockUpdated(worldPosition, state, state, 3);
 	}

@@ -6,8 +6,6 @@ import net.minecraft.core.BlockPos;
 
 public interface IMasterRoutingNode extends IRoutingNode
 {
-	boolean isConnected(List<BlockPos> path, BlockPos nodePos);
-
 	void addNodeToList(IRoutingNode node);
 
 	void addConnections(BlockPos pos, List<BlockPos> connectionList);

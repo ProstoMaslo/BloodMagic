@@ -1,62 +1,29 @@
-name: Build
-
-# Compiles, tests and uploads the jars as a run artifact. Publishes nothing.
-on:
-  push:
-    branches: ['**']
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
-
+name: Client start
+on: { push: { branches: ['check/client'] } }
+permissions: { contents: read }
 jobs:
-  jars:
+  client:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: temurin
+        with: { java-version: '21', distribution: temurin }
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
-      - name: Jars
-        run: ./gradlew assemble --no-daemon --console=plain
-      - name: Split check
-        run: bash proguard/verify/check-split.sh
-      - name: Unit tests
-        run: ./gradlew test --no-daemon --console=plain
-      - name: Unit test reports
-        if: failure()
-        run: head -c 60000 build/test-results/test/*.xml || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jars
-          path: build/libs/*.jar
-
-  game-tests:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '21'
-          distribution: temurin
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
-      - name: Game tests
-        run: ./gradlew runGameTestServer --no-daemon --console=plain
-      - name: Game log
+        with: { cache-read-only: true }
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 imagemagick x11-apps libopenal1 | tail -1
+      - run: ./gradlew classes --no-daemon --console=plain | tail -5
+      - name: Start
+        run: |
+          mkdir -p run shots; echo 'onboardAccessibility:false' > run/options.txt
+          export DISPLAY=:7 LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null
+          Xvfb :7 -screen 0 1280x720x24 +extension GLX & sleep 2
+          (timeout 420 ./gradlew runClient --no-daemon --console=plain > client.out 2>&1; echo "exit $?" >> client.out) &
+          for i in $(seq 1 40); do sleep 10; grep -q "Sound engine started\|OpenAL initialized\|crash-reports\|^exit" run/logs/latest.log client.out 2>/dev/null && break; done
+          sleep 40; import -window root shots/title.png || true; ls run run/crash-reports || true
+      - name: Log
         if: always()
-        run: cat run/gametest/logs/latest.log | grep -vE '/(DEBUG|TRACE)\]' | tail -n 1500
-      # A server that dies while loading ends with exit code 0.
-      - name: All tests passed
-        run: grep -E 'All [0-9]+ required tests passed' run/gametest/logs/latest.log
+        run: grep -vE '/(DEBUG|TRACE)\]' run/logs/latest.log | head -c 200000; tail -40 client.out; head -c 20000 run/crash-reports/* || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: shots }

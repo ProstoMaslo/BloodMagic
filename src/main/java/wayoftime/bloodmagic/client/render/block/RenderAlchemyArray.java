@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemStack;
 import wayoftime.bloodmagic.client.render.alchemyarray.AlchemyArrayRenderer;
 import wayoftime.bloodmagic.common.tile.TileAlchemyArray;
-import wayoftime.bloodmagic.core.registry.AlchemyArrayRendererRegistry;
+import wayoftime.bloodmagic.client.render.alchemyarray.AlchemyArrayRendererRegistry;
 
 public class RenderAlchemyArray implements BlockEntityRenderer<TileAlchemyArray>
 {

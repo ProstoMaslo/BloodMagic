@@ -1,21 +1,18 @@
 package wayoftime.bloodmagic.util.helper;
 
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraft.world.level.saveddata.SavedData;
+
 
 import net.minecraft.world.item.Item;
-
 import java.util.UUID;
 
 import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.item.BloodOrb;
@@ -28,7 +25,6 @@ import wayoftime.bloodmagic.core.data.SoulTicket;
 import wayoftime.bloodmagic.core.registry.OrbRegistry;
 import wayoftime.bloodmagic.event.SoulNetworkEvent;
 
-@EventBusSubscriber(modid = BloodMagic.MODID)
 public class NetworkHelper
 {
 	@Nullable
@@ -49,7 +45,7 @@ public class NetworkHelper
 
 			DimensionDataStorage savedData = ServerLifecycleHooks.getCurrentServer().overworld().getDataStorage();
 
-			dataHandler = savedData.computeIfAbsent(BMWorldSavedData::load, () -> new BMWorldSavedData(), BMWorldSavedData.ID);
+			dataHandler = savedData.computeIfAbsent(new SavedData.Factory<>(BMWorldSavedData::new, BMWorldSavedData::load, null), BMWorldSavedData.ID);
 		}
 
 		return dataHandler.getNetwork(UUID.fromString(uuid));
@@ -152,7 +148,7 @@ public class NetworkHelper
 		SoulNetwork network = getSoulNetwork(binding);
 		SoulNetworkEvent.Syphon.Item event = new SoulNetworkEvent.Syphon.Item(network, ticket, stack);
 
-		return !NeoForge.EVENT_BUS.post(event) && network.syphon(event.getTicket(), true) >= ticket.getAmount();
+		return !NeoForge.EVENT_BUS.post(event).isCanceled() && network.syphon(event.getTicket(), true) >= ticket.getAmount();
 	}
 
 	/**
@@ -200,8 +196,8 @@ public class NetworkHelper
 				return null;
 
 			DimensionDataStorage savedData = ServerLifecycleHooks.getCurrentServer().overworld().getDataStorage();
-//			dataHandler = savedData.computeIfAbsent(() -> new BMWorldSavedData(), BMWorldSavedData.ID);
-			dataHandler = savedData.computeIfAbsent(BMWorldSavedData::load, () -> new BMWorldSavedData(), BMWorldSavedData.ID);
+//			dataHandler = savedData.computeIfAbsent(new SavedData.Factory<>(BMWorldSavedData::new, BMWorldSavedData::load, null), BMWorldSavedData.ID);
+			dataHandler = savedData.computeIfAbsent(new SavedData.Factory<>(BMWorldSavedData::new, BMWorldSavedData::load, null), BMWorldSavedData.ID);
 		}
 
 //		currentNumberOfDungeons = curNumVec(n);
@@ -260,7 +256,6 @@ public class NetworkHelper
 		dataHandler.setDirty();
 	}
 
-	@SubscribeEvent
 	public static void resetDatahandler(ServerStoppedEvent event) {
 		dataHandler = null;
 	}

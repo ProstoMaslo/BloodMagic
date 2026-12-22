@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -78,9 +79,9 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 		currentActiveSlot = tag.getInt("currentSlot");
 		priorities = tag.getIntArray(Constants.NBT.ROUTING_PRIORITY);
 		if (priorities.length != 6)
@@ -114,9 +115,9 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 		tag.putInt("currentSlot", currentActiveSlot);
 		tag.putIntArray(Constants.NBT.ROUTING_PRIORITY, priorities);
 		tag.putBoolean("updated", true);

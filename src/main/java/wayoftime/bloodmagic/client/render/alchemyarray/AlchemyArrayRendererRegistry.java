@@ -1,4 +1,6 @@
-package wayoftime.bloodmagic.core.registry;
+package wayoftime.bloodmagic.client.render.alchemyarray;
+
+import wayoftime.bloodmagic.core.registry.AlchemyArrayRegistry;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -10,8 +12,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-import wayoftime.bloodmagic.client.render.alchemyarray.AlchemyArrayRenderer;
-import wayoftime.bloodmagic.client.render.alchemyarray.BindingAlchemyCircleRenderer;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
 import wayoftime.bloodmagic.recipe.RecipeAlchemyArray;
 

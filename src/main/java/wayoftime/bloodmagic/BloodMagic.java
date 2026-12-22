@@ -1,80 +1,57 @@
 package wayoftime.bloodmagic;
 
-import net.minecraft.Util;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
+import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.crafting.CraftingHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.event.AddPackFindersEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.fluids.DispenseFluidContainer;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.*;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.neoforged.neoforge.registries.RegisterEvent;
-import net.neoforged.neoforge.resource.PathPackResources;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.neoforged.neoforge.fluids.DispenseFluidContainer;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import wayoftime.bloodmagic.anointment.Anointment;
-import wayoftime.bloodmagic.client.ClientEvents;
-import wayoftime.bloodmagic.client.hud.ElementRegistry;
-import wayoftime.bloodmagic.client.hud.Elements;
-import wayoftime.bloodmagic.client.key.BloodMagicKeyHandler;
-import wayoftime.bloodmagic.client.key.KeyBindingBloodMagic;
-import wayoftime.bloodmagic.client.sounds.SoundRegistry;
+import wayoftime.bloodmagic.util.helper.NetworkHelper;
+import wayoftime.bloodmagic.common.registries.BloodMagicArmorMaterials;
 import wayoftime.bloodmagic.command.CommandBloodMagic;
-import wayoftime.bloodmagic.command.sub.SoulNetworkCommand;
+import wayoftime.bloodmagic.common.BloodMagicAttachments;
+import wayoftime.bloodmagic.common.BloodMagicCapabilities;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
-import wayoftime.bloodmagic.common.data.*;
 import wayoftime.bloodmagic.common.fluid.BloodMagicFluids;
 import wayoftime.bloodmagic.common.item.BloodMagicItems;
-import wayoftime.bloodmagic.common.item.BloodOrb;
 import wayoftime.bloodmagic.common.loot.BloodMagicLootFunctionManager;
-import wayoftime.bloodmagic.common.loot.BloodMagicLootTypeManager;
 import wayoftime.bloodmagic.common.recipe.BloodMagicRecipeType;
 import wayoftime.bloodmagic.common.registries.BloodMagicCreativeTabs;
 import wayoftime.bloodmagic.common.registries.BloodMagicEntityTypes;
+import wayoftime.bloodmagic.common.registries.BloodMagicIngredientTypes;
 import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
+import wayoftime.bloodmagic.common.registries.SoundRegistry;
 import wayoftime.bloodmagic.common.tile.BloodMagicTileEntities;
 import wayoftime.bloodmagic.compat.CuriosCompat;
 import wayoftime.bloodmagic.compat.patchouli.RegisterPatchouliMultiblocks;
 import wayoftime.bloodmagic.core.AnointmentRegistrar;
 import wayoftime.bloodmagic.core.LivingArmorRegistrar;
-import wayoftime.bloodmagic.core.data.DungeonRoomProvider;
-import wayoftime.bloodmagic.core.living.LivingUpgrade;
-import wayoftime.bloodmagic.core.recipe.IngredientBloodOrb;
 import wayoftime.bloodmagic.core.registry.AlchemyArrayRegistry;
 import wayoftime.bloodmagic.core.registry.OrbRegistry;
-import wayoftime.bloodmagic.entity.projectile.EntitySoulSnare;
+import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
 import wayoftime.bloodmagic.impl.BloodMagicCorePlugin;
 import wayoftime.bloodmagic.loot.GlobalLootModifier;
 import wayoftime.bloodmagic.network.BloodMagicPacketHandler;
 import wayoftime.bloodmagic.potion.BloodMagicPotions;
-import wayoftime.bloodmagic.ritual.CapabilityRuneType;
 import wayoftime.bloodmagic.ritual.ModRituals;
 import wayoftime.bloodmagic.ritual.RitualManager;
 import wayoftime.bloodmagic.structures.ModDungeons;
@@ -82,119 +59,88 @@ import wayoftime.bloodmagic.structures.ModRoomPools;
 import wayoftime.bloodmagic.util.handler.event.GenericHandler;
 import wayoftime.bloodmagic.util.handler.event.WillHandler;
 
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-
-@Mod("bloodmagic")
+/**
+ * The part of the mod both sides run. What only a client does is started by
+ * {@code client.BloodMagicClient}, which this class must not refer to: the server
+ * jar is built without it.
+ */
+@Mod(BloodMagic.MODID)
 public class BloodMagic {
     public static final String MODID = "bloodmagic";
-    // Directly reference a log4j logger.
     public static final Logger LOGGER = LogManager.getLogger();
     public static final BloodMagicPacketHandler packetHandler = new BloodMagicPacketHandler();
     public static final RitualManager RITUAL_MANAGER = new RitualManager();
-    public static final CuriosCompat curiosCompat = new CuriosCompat();
-    // Custom ItemGroup TAB
     public static final String NAME = "Blood Magic: Alchemical Wizardry";
-    public static Boolean curiosLoaded;
+    public static boolean curiosLoaded;
 
-    public BloodMagic() {
-        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    /**
+     * Endings of block names as they were before they were written out, so that old
+     * worlds still find their blocks.
+     */
+    private static final Map<String, String> SHORT_NAMES = Map.of("_corrosive", "_c", "_destructive", "_d", "_steadfast", "_s", "_vengeful", "_v");
 
-        modBus.addListener(this::setup);
-        modBus.addListener(this::onLoadComplete);
+    public BloodMagic(IEventBus modBus, ModContainer container) {
+        curiosLoaded = ModList.get().isLoaded("curios");
 
-        BloodMagicItems.BLOOD_ORBS.createAndRegister(modBus, BloodOrb.class);
-        LivingArmorRegistrar.UPGRADES.createAndRegister(modBus, LivingUpgrade.class);
-        AnointmentRegistrar.ANOINTMENTS.createAndRegister(modBus, Anointment.class);
-
-        BloodMagicBlocks.BLOCKS.register(modBus);
-        BloodMagicItems.ITEMS.register(modBus);
-
-        BloodMagicItems.BASICITEMS.register(modBus);
-        BloodMagicBlocks.BASICBLOCKS.register(modBus);
-        BloodMagicBlocks.DUNGEONBLOCKS.register(modBus);
-        BloodMagicBlocks.DECORATIVE_STAIR.register(modBus);
-        BloodMagicBlocks.DECORATIVE_SLAB.register(modBus);
-        BloodMagicBlocks.DECORATIVE_GATE.register(modBus);
-        BloodMagicBlocks.DECORATIVE_WALL.register(modBus);
-        BloodMagicItems.DECORATIVE_DUNGEON.register(modBus);
+        BloodMagicItems.BLOOD_ORBS.createAndRegister(modBus);
+        LivingArmorRegistrar.UPGRADES.createAndRegister(modBus);
+        AnointmentRegistrar.ANOINTMENTS.createAndRegister(modBus);
+        for (DeferredRegister<?> register : new DeferredRegister<?>[] {
+                BloodMagicBlocks.BLOCKS, BloodMagicBlocks.BASICBLOCKS, BloodMagicBlocks.DUNGEONBLOCKS,
+                BloodMagicBlocks.DECORATIVE_STAIR, BloodMagicBlocks.DECORATIVE_SLAB, BloodMagicBlocks.DECORATIVE_GATE, BloodMagicBlocks.DECORATIVE_WALL,
+                BloodMagicItems.ITEMS, BloodMagicItems.BASICITEMS, BloodMagicItems.DECORATIVE_DUNGEON }) {
+            keepShortNames(register);
+            register.register(modBus);
+        }
         BloodMagicFluids.FLUID_TYPES.register(modBus);
         BloodMagicFluids.FLUIDS.register(modBus);
         BloodMagicBlocks.CONTAINERS.register(modBus);
         BloodMagicEntityTypes.ENTITY_TYPES.register(modBus);
         BloodMagicTileEntities.TILE_ENTITIES.register(modBus);
-
         GlobalLootModifier.GLM.register(modBus);
-        BloodMagicLootTypeManager.ENTRY_TYPES.register(modBus);
         BloodMagicLootFunctionManager.LOOT_FUNCTIONS.register(modBus);
-
         BloodMagicRecipeSerializers.RECIPE_SERIALIZERS.register(modBus);
         BloodMagicRecipeType.RECIPE_TYPES.register(modBus);
+        BloodMagicIngredientTypes.INGREDIENT_TYPES.register(modBus);
+        BloodMagicArmorMaterials.ARMOR_MATERIALS.register(modBus);
+        BloodMagicAttachments.ATTACHMENT_TYPES.register(modBus);
         BloodMagicPotions.MOB_EFFECTS.register(modBus);
         BloodMagicCreativeTabs.CREATIVE_TABS.register(modBus);
         SoundRegistry.SOUNDS.register(modBus);
 
-        // Register the setup method for modloading
         modBus.addListener(this::setup);
-        // Register the enqueueIMC method for modloading
-        // modBus.addListener(this::enqueueIMC);
-        // Register the processIMC method for modloading
-        modBus.addListener(this::processIMC);
-        // Register the doClientStuff method for modloading
-        modBus.addListener(this::doClientStuff);
-        modBus.addListener(this::gatherData);
+        modBus.addListener(this::onLoadComplete);
         modBus.addListener(this::addPackfinders);
-        modBus.addListener(this::onRegisterCapabilities);
-
-        modBus.addListener(this::registerRecipes);
-        modBus.addListener(ConfigManager::onCommonReload);
-        modBus.addListener(ConfigManager::onClientReload);
+        modBus.addListener(BloodMagicCapabilities::register);
+        modBus.addListener(packetHandler::register);
+        modBus.addListener(ConfigManager::onConfigLoad);
+        modBus.addListener(ConfigManager::onConfigReload);
 
         NeoForge.EVENT_BUS.register(new GenericHandler());
-        modBus.addListener(this::registerColors);
-
+        NeoForge.EVENT_BUS.register(new WillHandler());
+        NeoForge.EVENT_BUS.addListener(NetworkHelper::resetDatahandler);
+        NeoForge.EVENT_BUS.addListener(WorldDemonWillHandler::loadOldData);
         NeoForge.EVENT_BUS.addListener(CommandBloodMagic::register);
 
-        NeoForge.EVENT_BUS.register(new WillHandler());
-//		NeoForge.EVENT_BUS.register(new BloodMagicBlocks());
-//		NeoForge.EVENT_BUS.addListener(this::commonSetup);
-
-        // Register ourselves for server and other game events we are interested in
-        NeoForge.EVENT_BUS.register(this);
-        NeoForge.EVENT_BUS.addListener(BloodMagic::handleMissingMappings);
-
-        ModLoadingContext context = ModLoadingContext.get();
-        context.registerConfig(ModConfig.Type.CLIENT, ConfigManager.CLIENT_SPEC);
-        context.registerConfig(ModConfig.Type.COMMON, ConfigManager.COMMON_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ConfigManager.CLIENT_SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, ConfigManager.COMMON_SPEC);
 
         ModDungeons.init();
         ModRoomPools.init();
     }
 
     public static ResourceLocation rl(String name) {
-        return BloodMagic.rl(name);
+        return ResourceLocation.fromNamespaceAndPath(MODID, name);
     }
 
-    public static void handleMissingMappings(MissingMappingsEvent event) {
-        event.getMappings(Registries.BLOCK, MODID)
-                .forEach(mapping -> {
-                    String path = mapping.getKey().getPath().replaceAll("_c$", "_corrosive");
-                    path = path.replaceAll("_d$", "_destructive");
-                    path = path.replaceAll("_s$", "_steadfast");
-                    path = path.replaceAll("_v$", "_vengeful");
-
-                    mapping.remap(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(MODID, path)));
-                });
-
-        event.getMappings(Registries.ITEM, MODID)
-                .forEach(mapping -> {
-                    String path = mapping.getKey().getPath().replaceAll("_c$", "_corrosive");
-                    path = path.replaceAll("_d$", "_destructive");
-                    path = path.replaceAll("_s$", "_steadfast");
-                    path = path.replaceAll("_v$", "_vengeful");
-
-                    mapping.remap(BuiltInRegistries.ITEM.get(ResourceLocation.parse(MODID, path)));
-                });
+    private static void keepShortNames(DeferredRegister<?> register) {
+        for (DeferredHolder<?, ?> entry : register.getEntries()) {
+            ResourceLocation id = entry.getId();
+            SHORT_NAMES.forEach((ending, old) -> {
+                if (id.getPath().endsWith(ending))
+                    register.addAlias(rl(id.getPath().substring(0, id.getPath().length() - ending.length()) + old), id);
+            });
+        }
     }
 
     public static void handleConfigValues(BloodMagicAPI api) {
@@ -209,17 +155,6 @@ public class BloodMagic {
         for (String value : ConfigManager.COMMON.wellOfSuffering.get()) {
             api.getBlacklist().addWellOfSuffering(ResourceLocation.parse(value));
         }
-    }
-
-    private void registerRecipes(RegisterEvent event) {
-        if (event.getRegistryKey() == Registries.RECIPE_SERIALIZER) {
-            CraftingHelper.register(IngredientBloodOrb.NAME, IngredientBloodOrb.Serializer.INSTANCE);
-        }
-
-    }
-
-    private void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
-        event.register(CapabilityRuneType.class);
     }
 
     public void onLoadComplete(FMLLoadCompleteEvent event) {
@@ -239,94 +174,22 @@ public class BloodMagic {
         ModRoomPools.registerSpecialRooms();
 
         if (curiosLoaded) {
-            curiosCompat.registerInventory();
+            new CuriosCompat().registerInventory();
         }
         if (ModList.get().isLoaded("patchouli")) {
             new RegisterPatchouliMultiblocks();
         }
     }
 
-    @SubscribeEvent
-    public void gatherData(GatherDataEvent event) {
-
-        DataGenerator gen = event.getGenerator();
-        PackOutput output = gen.getPackOutput();
-        gen.addProvider(event.includeServer(), new GeneratorItemModels(output, event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorBlockStates(output, event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorSpriteSources(output, event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorLanguage(output));
-        gen.addProvider(event.includeServer(), new GeneratorRecipes(output));
-        gen.addProvider(event.includeServer(), new GeneratorLootTable(output));
-        gen.addProvider(event.includeServer(), new DungeonRoomProvider(output));
-
-        CompletableFuture<HolderLookup.Provider> provider = event.getLookupProvider();
-        GeneratorBlockTags blockTags = new GeneratorBlockTags(output, provider, event.getExistingFileHelper());
-        gen.addProvider(event.includeServer(), blockTags);
-        gen.addProvider(event.includeServer(), new GeneratorItemTags(output, provider, blockTags.contentsGetter(), event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorFluidTags(output, provider, event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorDamageTags(output, provider, event.getExistingFileHelper()));
-        gen.addProvider(event.includeServer(), new GeneratorEntityTags(output, provider, event.getExistingFileHelper()));
-    }
-
     public void addPackfinders(AddPackFindersEvent event) {
-        if (event.getPackType().equals(PackType.CLIENT_RESOURCES)) {
-            PathPackResources res = new PathPackResources(
-                    rl("translations").toString(),
-                    true,
-                    ModList.get().getModFileById(MODID).getFile().getSecureJar().getPath("packs", "translations")
-            );
-            Pack pack = Pack.readMetaAndCreate(
-                    res.packId(),
-                    Component.translatable("pack.bloodmagic.fan_translations"),
-                    false,
-                    id -> res,
-                    PackType.CLIENT_RESOURCES,
-                    Pack.Position.TOP,
-                    PackSource.BUILT_IN
-            );
-            if (pack != null) {
-                event.addRepositorySource(consumer -> consumer.accept(pack));
-            }
-        }
+        event.addPackFinders(rl("packs/translations"), PackType.CLIENT_RESOURCES, Component.translatable("pack.bloodmagic.fan_translations"), PackSource.BUILT_IN, false, Pack.Position.TOP);
     }
 
     private void setup(final FMLCommonSetupEvent event) {
-        packetHandler.initialize();
-        DispenserBlock.registerBehavior(BloodMagicItems.LIFE_ESSENCE_BUCKET.get(), DispenseFluidContainer.getInstance());
-        DispenserBlock.registerBehavior(BloodMagicItems.DOUBT_BUCKET.get(), DispenseFluidContainer.getInstance());
-        // adapted from Snowball behavior
-        DispenserBlock.registerBehavior(BloodMagicItems.SOUL_SNARE.get(), new AbstractProjectileDispenseBehavior() {
-            protected Projectile getProjectile(Level level, Position pos, ItemStack itemStack) {
-                return Util.make(new EntitySoulSnare(level, pos.x(), pos.y(), pos.z()), (snare) -> {
-                    snare.setItem(itemStack);
-                });
-            }
+        event.enqueueWork(() -> {
+            DispenserBlock.registerBehavior(BloodMagicItems.LIFE_ESSENCE_BUCKET.get(), DispenseFluidContainer.getInstance());
+            DispenserBlock.registerBehavior(BloodMagicItems.DOUBT_BUCKET.get(), DispenseFluidContainer.getInstance());
+            DispenserBlock.registerProjectileBehavior(BloodMagicItems.SOUL_SNARE.get());
         });
-
-        curiosLoaded = ModList.get().isLoaded("curios");
-    }
-
-    private void doClientStuff(final FMLClientSetupEvent event) {
-        ClientEvents.initClientEvents(event);
-        Elements.registerElements();
-        ElementRegistry.readConfig();
-        NeoForge.EVENT_BUS.register(new ClientEvents());
-        NeoForge.EVENT_BUS.register(new KeyBindingBloodMagic());
-        new BloodMagicKeyHandler();
-    }
-
-
-    private void registerColors(final RegisterColorHandlersEvent event) {
-        if (event instanceof RegisterColorHandlersEvent.Item)
-            ClientEvents.colorHandlerEvent((RegisterColorHandlersEvent.Item) event);
-    }
-
-//    private void enqueueIMC(final InterModEnqueueEvent event) {
-//        if (curiosLoaded) {
-//            curiosCompat.setupSlots(event);
-//        }
-//    }
-
-    private void processIMC(final InterModProcessEvent event) {
     }
 }

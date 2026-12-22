@@ -1,4 +1,4 @@
-package wayoftime.bloodmagic.anointment;
+package wayoftime.bloodmagic.client.color;
 
 import net.minecraft.client.color.item.ItemColor;
 import net.minecraft.world.item.ItemStack;
@@ -11,9 +11,9 @@ public class AnointmentColor implements ItemColor
 	{
 		if (layer == 0 && stack.getItem() instanceof ItemAnointmentProvider)
 		{
-			return ((ItemAnointmentProvider) stack.getItem()).getColor();
+			return 0xFF000000 | ((ItemAnointmentProvider) stack.getItem()).getColor();
 		}
 
-		return 0xFFFFFF;
+		return -1;
 	}
 }

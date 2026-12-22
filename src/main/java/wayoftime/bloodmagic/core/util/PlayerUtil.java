@@ -61,25 +61,4 @@ public class PlayerUtil
 
 		return ItemStack.EMPTY;
 	}
-
-	public static Multimap<Attribute, AttributeModifier> handle(Player player, Multimap<Attribute, AttributeModifier> existing)
-	{
-
-		ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-		boolean hasFullSet = LivingUtil.hasFullSet(player);
-
-		if (hasFullSet && existing == null)
-		{
-			existing = ((ExpandedArmor) chest.getItem()).getAttributeModifiers(EquipmentSlot.CHEST, chest);
-			player.getAttributes().addTransientAttributeModifiers(existing);
-		}
-
-		if (!hasFullSet && existing != null)
-		{
-			player.getAttributes().removeAttributeModifiers(existing);
-			existing = null;
-		}
-
-		return existing;
-	}
 }

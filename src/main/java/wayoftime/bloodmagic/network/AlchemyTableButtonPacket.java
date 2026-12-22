@@ -1,63 +1,33 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import wayoftime.bloodmagic.common.tile.TileAlchemyTable;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import wayoftime.bloodmagic.BloodMagic;
+import wayoftime.bloodmagic.common.container.tile.ContainerAlchemyTable;
 
-public class AlchemyTableButtonPacket
+/**
+ * Opens or closes one side of an alchemy table for one slot.
+ * The table is the one whose menu the sender has open; the client does not get to name a position.
+ */
+public record AlchemyTableButtonPacket(int slot, Direction dir, boolean enable) implements CustomPacketPayload
 {
-	private BlockPos pos;
-	private int slot;
-	private Direction dir;
-	private boolean enable;
+	public static final Type<AlchemyTableButtonPacket> TYPE = new Type<>(BloodMagic.rl("alchemy_table_button"));
 
-	public AlchemyTableButtonPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, AlchemyTableButtonPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, AlchemyTableButtonPacket::slot, Direction.STREAM_CODEC, AlchemyTableButtonPacket::dir, ByteBufCodecs.BOOL, AlchemyTableButtonPacket::enable, AlchemyTableButtonPacket::new);
+
+	@Override
+	public Type<AlchemyTableButtonPacket> type()
 	{
-		this(BlockPos.ZERO, 0, Direction.DOWN, true);
+		return TYPE;
 	}
 
-	public AlchemyTableButtonPacket(BlockPos pos, int slot, Direction dir, boolean enable)
+	public void handle(ServerPlayer player)
 	{
-		this.pos = pos;
-		this.slot = slot;
-		this.dir = dir;
-		this.enable = enable;
-	}
-
-	public static void encode(AlchemyTableButtonPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeBlockPos(pkt.pos);
-		buf.writeInt(pkt.slot);
-		buf.writeInt(pkt.dir.ordinal());
-		buf.writeBoolean(pkt.enable);
-	}
-
-	public static AlchemyTableButtonPacket decode(FriendlyByteBuf buf)
-	{
-		AlchemyTableButtonPacket pkt = new AlchemyTableButtonPacket(buf.readBlockPos(), buf.readInt(), Direction.from3DDataValue(buf.readInt()), buf.readBoolean());
-
-		return pkt;
-	}
-
-	public static void handle(AlchemyTableButtonPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> {
-			Player player = context.get().getSender();
-			if (player == null)
-			{
-				return;
-			}
-			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
-			if (tile instanceof TileAlchemyTable)
-			{
-				((TileAlchemyTable) tile).setSlotEnabled(message.enable, message.slot, message.dir);
-			}
-		});
-		context.get().setPacketHandled(true);
+		if (slot >= 0 && slot < 8 && PacketGuard.openMenu(player, ContainerAlchemyTable.class) instanceof ContainerAlchemyTable menu)
+			menu.tileTable.setSlotEnabled(enable, slot, dir);
 	}
 }

@@ -19,7 +19,6 @@ import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.block.BlockRitualStone;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.tile.TileMasterRitualStone;
-import wayoftime.bloodmagic.ritual.CapabilityRuneType;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
 import wayoftime.bloodmagic.ritual.IRitualStone;
 import wayoftime.bloodmagic.ritual.IRitualStoneTile;
@@ -91,58 +90,29 @@ public class RitualHelper
 
 	public static boolean isRuneType(Level world, BlockPos pos, EnumRuneType type)
 	{
-		if (world == null)
+		// The ritual waits rather than have the check load chunks around it.
+		if (world == null || !world.isLoaded(pos))
 			return false;
-		Block block = world.getBlockState(pos).getBlock();
-		BlockEntity tile = world.getBlockEntity(pos);
-
-		if (block instanceof IRitualStone)
-			return ((IRitualStone) block).isRuneType(world, pos, type);
-		else if (tile instanceof IRitualStoneTile)
-			return ((IRitualStoneTile) tile).isRuneType(type);
-		else if (tile != null && tile.getCapability(CapabilityRuneType.INSTANCE, null).isPresent())
-			return tile.getCapability(CapabilityRuneType.INSTANCE, null).resolve().get().isRuneType(type);
-
-		return false;
+		if (world.getBlockState(pos).getBlock() instanceof IRitualStone stone)
+			return stone.isRuneType(world, pos, type);
+		return world.getBlockEntity(pos) instanceof IRitualStoneTile tile && tile.isRuneType(type);
 	}
 
 	public static boolean isRune(Level world, BlockPos pos)
 	{
-		if (world == null)
+		if (world == null || !world.isLoaded(pos))
 			return false;
-		Block block = world.getBlockState(pos).getBlock();
-		BlockEntity tile = world.getBlockEntity(pos);
-
-		if (block instanceof IRitualStone)
-			return true;
-		else if (tile instanceof IRitualStoneTile)
-			return true;
-		else
-			return tile != null && tile.getCapability(CapabilityRuneType.INSTANCE, null).isPresent();
-
+		return world.getBlockState(pos).getBlock() instanceof IRitualStone || world.getBlockEntity(pos) instanceof IRitualStoneTile;
 	}
 
 	public static void setRuneType(Level world, BlockPos pos, EnumRuneType type)
 	{
-		if (world == null)
+		if (world == null || !world.isLoaded(pos))
 			return;
-		BlockState state = world.getBlockState(pos);
-		BlockEntity tile = world.getBlockEntity(pos);
-
-		if (state.getBlock() instanceof IRitualStone)
-			((IRitualStone) state.getBlock()).setRuneType(world, pos, type);
-		else if (tile instanceof IRitualStoneTile)
-			((IRitualStoneTile) tile).setRuneType(type);
-		else
-		{
-			LazyOptional<CapabilityRuneType> cap = tile.getCapability(CapabilityRuneType.INSTANCE, null);
-			if (cap.isPresent())
-			{
-				cap.resolve().get().setRuneType(type);
-				world.sendBlockUpdated(pos, state, state, 3);
-			}
-
-		}
+		if (world.getBlockState(pos).getBlock() instanceof IRitualStone stone)
+			stone.setRuneType(world, pos, type);
+		else if (world.getBlockEntity(pos) instanceof IRitualStoneTile tile)
+			tile.setRuneType(type);
 	}
 
 	public static boolean createRitual(Level world, BlockPos pos, Direction direction, Ritual ritual, boolean safe)

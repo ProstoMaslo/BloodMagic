@@ -132,7 +132,7 @@ public class ItemExperienceBook extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble("experience", exp);
+		NBTHelper.putDouble(stack, "experience", exp);
 	}
 
 	public static double getStoredExperience(ItemStack stack)

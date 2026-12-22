@@ -1,58 +1,30 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.item.sigil.ItemSigilHolding;
 
-public class SigilHoldingPacket
+public record SigilHoldingPacket(int slot, int mode) implements CustomPacketPayload
 {
-	private int slot;
-	private int mode;
+	public static final Type<SigilHoldingPacket> TYPE = new Type<>(BloodMagic.rl("sigil_holding"));
 
-	public SigilHoldingPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, SigilHoldingPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SigilHoldingPacket::slot, ByteBufCodecs.INT, SigilHoldingPacket::mode, SigilHoldingPacket::new);
+
+	@Override
+	public Type<SigilHoldingPacket> type()
 	{
+		return TYPE;
 	}
 
-	public SigilHoldingPacket(int slot, int mode)
+	public void handle(ServerPlayer player)
 	{
-		this.slot = slot;
-		this.mode = mode;
-	}
-
-	public static void encode(SigilHoldingPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeInt(pkt.slot);
-		buf.writeInt(pkt.mode);
-	}
-
-	public static SigilHoldingPacket decode(FriendlyByteBuf buf)
-	{
-		SigilHoldingPacket pkt = new SigilHoldingPacket(buf.readInt(), buf.readInt());
-
-		return pkt;
-	}
-
-	public static void handle(SigilHoldingPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> sendKeyToServer(message, context.get().getSender()));
-		context.get().setPacketHandled(true);
-	}
-
-	public static void sendKeyToServer(SigilHoldingPacket msg, Player playerEntity)
-	{
-		ItemStack itemStack = ItemStack.EMPTY;
-
-		if (msg.slot > -1 && msg.slot < 9)
-		{
-			itemStack = playerEntity.getInventory().getItem(msg.slot);
-		}
-
-		if (!itemStack.isEmpty())
-		{
-			ItemSigilHolding.cycleToNextSigil(itemStack, msg.mode);
-		}
+		ItemStack stack = PacketGuard.hotbarStack(player, slot);
+		if (stack.getItem() instanceof ItemSigilHolding && ItemSigilHolding.isValidMode(mode))
+			ItemSigilHolding.cycleToNextSigil(stack, mode);
 	}
 }

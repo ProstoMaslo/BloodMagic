@@ -1,59 +1,34 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import wayoftime.bloodmagic.BloodMagic;
+import wayoftime.bloodmagic.common.container.item.ContainerTrainingBracelet;
 import wayoftime.bloodmagic.common.item.ItemLivingTrainer;
 
-public class LivingTrainerWhitelistPacket
+public record LivingTrainerWhitelistPacket(boolean isWhitelist) implements CustomPacketPayload
 {
-	private int slot;
-	private boolean isWhitelist;
+	public static final Type<LivingTrainerWhitelistPacket> TYPE = new Type<>(BloodMagic.rl("living_trainer_whitelist"));
 
-	public LivingTrainerWhitelistPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, LivingTrainerWhitelistPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, LivingTrainerWhitelistPacket::isWhitelist, LivingTrainerWhitelistPacket::new);
+
+	@Override
+	public Type<LivingTrainerWhitelistPacket> type()
 	{
+		return TYPE;
 	}
 
-	public LivingTrainerWhitelistPacket(int slot, boolean isWhitelist)
+	public void handle(ServerPlayer player)
 	{
-		this.slot = slot;
-		this.isWhitelist = isWhitelist;
-	}
+		if (!(PacketGuard.openMenu(player, ContainerTrainingBracelet.class) instanceof ContainerTrainingBracelet menu))
+			return;
 
-	public static void encode(LivingTrainerWhitelistPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeInt(pkt.slot);
-		buf.writeBoolean(pkt.isWhitelist);
-	}
-
-	public static LivingTrainerWhitelistPacket decode(FriendlyByteBuf buf)
-	{
-		LivingTrainerWhitelistPacket pkt = new LivingTrainerWhitelistPacket(buf.readInt(), buf.readBoolean());
-
-		return pkt;
-	}
-
-	public static void handle(LivingTrainerWhitelistPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> sendKeyToServer(message, context.get().getSender()));
-		context.get().setPacketHandled(true);
-	}
-
-	public static void sendKeyToServer(LivingTrainerWhitelistPacket msg, Player playerEntity)
-	{
-		ItemStack itemStack = ItemStack.EMPTY;
-
-		if (msg.slot > -1 && msg.slot < 9)
-		{
-			itemStack = playerEntity.getInventory().getItem(msg.slot);
-		}
-
-		if (!itemStack.isEmpty() && itemStack.getItem() instanceof ItemLivingTrainer)
-		{
-//			((IItemFilterProvider) itemStack.getItem()).setGhostItemAmount(itemStack, msg.ghostSlot, msg.level);
-			((ItemLivingTrainer) itemStack.getItem()).setIsWhitelist(itemStack, msg.isWhitelist);
-		}
+		ItemStack stack = menu.trainerStack;
+		if (stack.getItem() instanceof ItemLivingTrainer trainer)
+			trainer.setIsWhitelist(stack, isWhitelist);
 	}
 }

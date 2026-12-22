@@ -19,7 +19,9 @@ public class DemonWillHolder
 		}
 
 		double added = Math.min(max - current, amount);
-		addWill(type, amount);
+		if (added <= 0)
+			return 0;
+		addWill(type, added);
 
 		return added;
 	}

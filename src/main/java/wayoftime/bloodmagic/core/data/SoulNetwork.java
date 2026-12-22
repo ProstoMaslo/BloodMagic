@@ -14,19 +14,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import wayoftime.bloodmagic.common.registries.BloodMagicDamageTypes;
 import wayoftime.bloodmagic.event.SoulNetworkEvent;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.BooleanResult;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 
-public class SoulNetwork implements INBTSerializable<CompoundTag>
+public class SoulNetwork
 {
 
 	private final Queue<SoulTicket> ticketHistory;
 	private BMWorldSavedData parent;
-	private Player cachedPlayer;
 	private UUID playerId;
 	private int currentEssence;
 	private int orbTier;
@@ -45,7 +43,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 	public int add(SoulTicket ticket, int maximum)
 	{
 		SoulNetworkEvent.Fill event = new SoulNetworkEvent.Fill(this, ticket, maximum);
-		if (NeoForge.EVENT_BUS.post(event))
+		if (NeoForge.EVENT_BUS.post(event).isCanceled())
 			return 0;
 
 		int currEss = getCurrentEssence();
@@ -90,7 +88,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 	public int syphon(SoulTicket ticket, boolean skipEvent)
 	{
 		SoulNetworkEvent.Syphon event = new SoulNetworkEvent.Syphon(this, ticket);
-		if (!skipEvent && NeoForge.EVENT_BUS.post(event))
+		if (!skipEvent && NeoForge.EVENT_BUS.post(event).isCanceled())
 			return 0;
 
 		int syphon = event.getTicket().getAmount();
@@ -123,7 +121,7 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 
 		SoulNetworkEvent.Syphon.User event = new SoulNetworkEvent.Syphon.User(this, ticket, user);
 
-		if (NeoForge.EVENT_BUS.post(event))
+		if (NeoForge.EVENT_BUS.post(event).isCanceled())
 			return BooleanResult.newResult(false, 0);
 
 		int drainAmount = syphon(event.getTicket(), true);
@@ -200,10 +198,9 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 	@Nullable
 	public Player getPlayer()
 	{
-		if (cachedPlayer == null)
-			cachedPlayer = PlayerHelper.getPlayerFromUUID(playerId);
-
-		return cachedPlayer;
+		// Always the player who is online now: a kept reference would point at the old
+		// entity after a relog or a respawn.
+		return PlayerHelper.getPlayerFromUUID(playerId);
 	}
 
 	public BMWorldSavedData getParent()
@@ -216,11 +213,6 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 		this.parent = parent;
 		markDirty();
 		return this;
-	}
-
-	public Player getCachedPlayer()
-	{
-		return cachedPlayer;
 	}
 
 	public UUID getPlayerId()
@@ -259,7 +251,6 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 
 	// INBTSerializable
 
-	@Override
 	public CompoundTag serializeNBT()
 	{
 		CompoundTag tagCompound = new CompoundTag();
@@ -269,7 +260,6 @@ public class SoulNetwork implements INBTSerializable<CompoundTag>
 		return tagCompound;
 	}
 
-	@Override
 	public void deserializeNBT(CompoundTag nbt)
 	{
 		this.playerId = UUID.fromString(nbt.getString("playerId"));

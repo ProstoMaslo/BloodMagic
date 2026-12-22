@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -42,9 +43,9 @@ public class TileAlchemyArray extends TileInventory
 	}
 
 	@Override
-	public void deserialize(CompoundTag tagCompound)
+	public void deserialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.deserialize(tagCompound);
+		super.deserialize(tagCompound, registries);
 		this.isActive = tagCompound.getBoolean("isActive");
 		this.activeCounter = tagCompound.getInt("activeCounter");
 		this.key = tagCompound.getString("stringKey");
@@ -71,9 +72,9 @@ public class TileAlchemyArray extends TileInventory
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tagCompound)
+	public CompoundTag serialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.serialize(tagCompound);
+		super.serialize(tagCompound, registries);
 		tagCompound.putBoolean("isActive", isActive);
 		tagCompound.putInt("activeCounter", activeCounter);
 		tagCompound.putString("stringKey", "".equals(key) ? "empty" : key.toString());

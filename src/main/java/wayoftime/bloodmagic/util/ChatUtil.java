@@ -1,40 +1,18 @@
 package wayoftime.bloodmagic.util;
 
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.network.FriendlyByteBuf;
+import wayoftime.bloodmagic.network.NoSpamChatPacket;
+import java.util.List;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.util.helper.TextHelper;
-
 import java.text.DecimalFormat;
-import java.util.function.Supplier;
 
 public class ChatUtil
 {
-	private static final int DELETION_ID = 2525277;
-	private static int lastAdded;
 	public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("###,###.##");
-
-	private static void sendNoSpamMessages(Component[] messages)
-	{
-		ChatComponent chat = Minecraft.getInstance().gui.getChat();
-//		 Minecraft.getMinecraft().ingameGUI.getChatGUI();
-//		for (int i = DELETION_ID + messages.length - 1; i <= lastAdded; i++)
-//		{
-//			chat.
-////			chat.deleteChatLine(i);
-//		}
-		for (int i = 0; i < messages.length; i++)
-		{
-			chat.addMessage(messages[i]);
-//			chat.printChatMessageWithOptionalDeletion(messages[i], DELETION_ID + i);
-		}
-		lastAdded = DELETION_ID + messages.length - 1;
-	}
 
 	/**
 	 * Returns a standard {@link TextComponentString} for the given {@link String} .
@@ -111,38 +89,6 @@ public class ChatUtil
 	/**
 	 * Localizes the strings before sending them.
 	 *
-	 * @see #sendNoSpamClient(String...)
-	 */
-	public static void sendNoSpamClientUnloc(String... unlocLines)
-	{
-		sendNoSpamClient(TextHelper.localizeAll(unlocLines));
-	}
-
-	/**
-	 * Same as {@link #sendNoSpamClient(ITextComponent...)}, but wraps the Strings
-	 * automatically.
-	 *
-	 * @param lines The chat lines to send
-	 * @see #wrap(String)
-	 */
-	public static void sendNoSpamClient(String... lines)
-	{
-		sendNoSpamClient(wrap(lines));
-	}
-
-	/**
-	 * Skips the packet sending, unsafe to call on servers.
-	 *
-	 * @see #sendNoSpam(ServerPlayerEntity, ITextComponent...)
-	 */
-	public static void sendNoSpamClient(Component... lines)
-	{
-		sendNoSpamMessages(lines);
-	}
-
-	/**
-	 * Localizes the strings before sending them.
-	 *
 	 * @see #sendNoSpam(EntityPlayer, String...)
 	 */
 	public static void sendNoSpamUnloc(Player player, String... unlocLines)
@@ -204,64 +150,6 @@ public class ChatUtil
 	public static void sendNoSpam(ServerPlayer player, Component... lines)
 	{
 		if (lines.length > 0)
-			BloodMagic.packetHandler.sendTo(new PacketNoSpamChat(lines), player);
-	}
-
-	/**
-	 * @author tterrag1098
-	 *         <p>
-	 *         Ripped from EnderCore (and slightly altered)
-	 */
-	public static class PacketNoSpamChat
-	{
-		private Component[] chatLines;
-
-		public PacketNoSpamChat()
-		{
-			chatLines = new Component[0];
-		}
-
-		private PacketNoSpamChat(Component... lines)
-		{
-			// this is guaranteed to be >1 length by accessing methods
-			this.chatLines = lines;
-		}
-
-		public static void encode(PacketNoSpamChat pkt, FriendlyByteBuf buf)
-		{
-			buf.writeInt(pkt.chatLines.length);
-			for (Component c : pkt.chatLines)
-			{
-//				ByteBufUtils.writeUTF8String(buf, ITextComponent.Serializer.componentToJson(c));
-				buf.writeUtf(Component.Serializer.toJson(c));
-			}
-		}
-
-		public static PacketNoSpamChat decode(FriendlyByteBuf buf)
-		{
-			PacketNoSpamChat pkt = new PacketNoSpamChat(new Component[buf.readInt()]);
-			for (int i = 0; i < pkt.chatLines.length; i++)
-			{
-//				pkt.chatLines[i] = ITextComponent.Serializer.jsonToComponent(ByteBufUtils.readUTF8String(buf));
-				pkt.chatLines[i] = Component.Serializer.fromJsonLenient(buf.readUtf());
-			}
-			return pkt;
-		}
-
-		public static void handle(PacketNoSpamChat message, Supplier<Context> context)
-		{
-			context.get().enqueueWork(() -> sendNoSpamMessages(message.chatLines));
-			context.get().setPacketHandled(true);
-		}
-
-//		public static class Handler implements IMessageHandler<PacketNoSpamChat, IMessage>
-//		{
-//			@Override
-//			public IMessage onMessage(final PacketNoSpamChat message, MessageContext ctx)
-//			{
-//				Minecraft.getMinecraft().addScheduledTask(() -> sendNoSpamMessages(message.chatLines));
-//				return null;
-//			}
-//		}
+			BloodMagic.packetHandler.sendTo(new NoSpamChatPacket(List.of(lines)), player);
 	}
 }

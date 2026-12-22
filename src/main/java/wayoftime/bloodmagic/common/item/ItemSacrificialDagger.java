@@ -101,7 +101,7 @@ public class ItemSacrificialDagger extends Item
 		if (!player.getAbilities().instabuild)
 		{
 			SacrificeKnifeUsedEvent evt = new SacrificeKnifeUsedEvent(player, true, true, 2, lpAdded);
-			if (NeoForge.EVENT_BUS.post(evt))
+			if (NeoForge.EVENT_BUS.post(evt).isCanceled())
 				return super.use(world, player, hand);
 
 			if (evt.shouldDrainHealth)

@@ -217,9 +217,9 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 	public ItemStack setBlockPos(ItemStack stack, BlockPos pos)
 	{
 		CompoundTag itemTag = NBTHelper.read(stack);
-		itemTag.putInt(Constants.NBT.X_COORD, pos.getX());
-		itemTag.putInt(Constants.NBT.Y_COORD, pos.getY());
-		itemTag.putInt(Constants.NBT.Z_COORD, pos.getZ());
+		NBTHelper.putInt(stack, Constants.NBT.X_COORD, pos.getX());
+		NBTHelper.putInt(stack, Constants.NBT.Y_COORD, pos.getY());
+		NBTHelper.putInt(stack, Constants.NBT.Z_COORD, pos.getZ());
 		return stack;
 	}
 }

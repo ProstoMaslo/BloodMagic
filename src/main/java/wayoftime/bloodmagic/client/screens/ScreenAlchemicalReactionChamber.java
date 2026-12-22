@@ -28,7 +28,7 @@ import org.joml.Matrix4f;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.container.tile.ContainerAlchemicalReactionChamber;
 import wayoftime.bloodmagic.common.tile.TileAlchemicalReactionChamber;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 
 import java.util.ArrayList;
 import java.util.List;

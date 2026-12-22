@@ -6,8 +6,7 @@ import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.Event;
 import wayoftime.bloodmagic.common.item.IBindable;
 
-@Cancelable
-public class ItemBindEvent extends Event
+public class ItemBindEvent extends Event implements ICancellableEvent
 {
 	private final Player player;
 	private final ItemStack itemStack;
@@ -19,7 +18,7 @@ public class ItemBindEvent extends Event
 	 * @param player    The player doing the binding
 	 * @param itemStack The {@link ItemStack} that the player is binding
 	 *                  <p>
-	 *                  This event is {@link Cancelable}.<br>
+	 *                  This event is cancellable.<br>
 	 */
 	public ItemBindEvent(Player player, ItemStack itemStack)
 	{

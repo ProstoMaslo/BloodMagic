@@ -361,12 +361,12 @@ public class ScreenTrainingBracelet extends ScreenBase<ContainerTrainingBracelet
 				int currentLevel = getCurrentActiveSlotUpgradeLevel();
 				int newLevel = setCurrentActiveSlotUpgradeLevel(currentLevel + 1);
 //				System.out.println("Sending incrementation packet with new level of: " + newLevel);
-				BloodMagic.packetHandler.sendToServer(new LivingTrainerPacket(player.getInventory().selected, screen.container.lastGhostSlotClicked, newLevel));
+				BloodMagic.packetHandler.sendToServer(new LivingTrainerPacket(screen.container.lastGhostSlotClicked, newLevel));
 			} else if (id == 1)
 			{
 				int currentLevel = getCurrentActiveSlotUpgradeLevel();
 				int newLevel = setCurrentActiveSlotUpgradeLevel(currentLevel - 1);
-				BloodMagic.packetHandler.sendToServer(new LivingTrainerPacket(player.getInventory().selected, screen.container.lastGhostSlotClicked, newLevel));
+				BloodMagic.packetHandler.sendToServer(new LivingTrainerPacket(screen.container.lastGhostSlotClicked, newLevel));
 			}
 		}
 	}
@@ -387,7 +387,7 @@ public class ScreenTrainingBracelet extends ScreenBase<ContainerTrainingBracelet
 
 			screen.isWhitelist = newWhitelistState;
 			((ItemLivingTrainer) screen.container.trainerStack.getItem()).setIsWhitelist(screen.container.trainerStack, newWhitelistState);
-			BloodMagic.packetHandler.sendToServer(new LivingTrainerWhitelistPacket(player.getInventory().selected, newWhitelistState));
+			BloodMagic.packetHandler.sendToServer(new LivingTrainerWhitelistPacket(newWhitelistState));
 
 		}
 	}

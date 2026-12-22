@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -40,8 +41,6 @@ import wayoftime.bloodmagic.recipe.helper.FluidStackIngredient;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.MultiSlotItemHandler;
-
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -72,12 +71,10 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	public double currentProgress = 0;
 	public static final double DEFAULT_SPEED = 0.005;
 
-	private LazyOptional fluidOptional;
 
 	public TileAlchemicalReactionChamber(BlockEntityType<?> type, BlockPos pos, BlockState state)
 	{
 		super(type, 9, "alchemicalreactionchamber", pos, state);
-		this.initializeFluidCapabilities();
 	}
 
 	public TileAlchemicalReactionChamber(BlockPos pos, BlockState state)
@@ -86,32 +83,32 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		currentProgress = tag.getDouble(Constants.NBT.ARC_PROGRESS);
 
 		CompoundTag inputTankTag = tag.getCompound("inputtank");
-		inputTank.readFromNBT(inputTankTag);
+		inputTank.readFromNBT(registries, inputTankTag);
 
 		CompoundTag outputTankTag = tag.getCompound("outputtank");
-		outputTank.readFromNBT(outputTankTag);
+		outputTank.readFromNBT(registries, outputTankTag);
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 
 		tag.putDouble(Constants.NBT.ARC_PROGRESS, currentProgress);
 
 		CompoundTag inputTankTag = new CompoundTag();
-		inputTank.writeToNBT(inputTankTag);
+		inputTank.writeToNBT(registries, inputTankTag);
 		tag.put("inputtank", inputTankTag);
 
 		CompoundTag outputTankTag = new CompoundTag();
-		outputTank.writeToNBT(outputTankTag);
+		outputTank.writeToNBT(registries, outputTankTag);
 		tag.put("outputtank", outputTankTag);
 
 		return tag;
@@ -503,34 +500,6 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 		return index >= OUTPUT_SLOT && index < OUTPUT_SLOT + NUM_OUTPUTS;
 	}
 
-	protected void initializeFluidCapabilities()
-	{
-		this.fluidOptional = LazyOptional.of(() -> this);
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing)
-	{
-		if (capability == ForgeCapabilities.FLUID_HANDLER)
-		{
-			return fluidOptional.cast();
-		}
-
-		return super.getCapability(capability, facing);
-	}
-
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		if (fluidOptional != null)
-		{
-			fluidOptional.invalidate();
-			fluidOptional = null;
-		}
-	}
-
 	@Override
 	public int getTanks()
 	{
@@ -577,7 +546,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	public int fill(FluidStack resource, FluidAction action)
 	{
 		int fillAmount = inputTank.fill(resource, action);
-		if (fillAmount > 0 && !level.isClientSide)
+		if (fillAmount > 0 && action.execute() && !level.isClientSide)
 		{
 			BloodMagic.packetHandler.sendToAllTracking(new ARCTanksPacket(this), this);
 //			this.world.notifyBlockUpdate(pos, getBlockState(), getBlockState(), 3);
@@ -589,7 +558,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	public FluidStack drain(FluidStack resource, FluidAction action)
 	{
 		FluidStack drainedStack = outputTank.drain(resource, action);
-		if (!drainedStack.isEmpty() && !level.isClientSide)
+		if (!drainedStack.isEmpty() && action.execute() && !level.isClientSide)
 		{
 			BloodMagic.packetHandler.sendToAllTracking(new ARCTanksPacket(this), this);
 //			this.world.notifyBlockUpdate(pos, getBlockState(), getBlockState(), 3);
@@ -601,7 +570,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	public FluidStack drain(int maxDrain, FluidAction action)
 	{
 		FluidStack drainedStack = outputTank.drain(maxDrain, action);
-		if (!drainedStack.isEmpty() && !level.isClientSide)
+		if (!drainedStack.isEmpty() && action.execute() && !level.isClientSide)
 		{
 			BloodMagic.packetHandler.sendToAllTracking(new ARCTanksPacket(this), this);
 //			this.world.notifyBlockUpdate(pos, getBlockState(), getBlockState(), 3);

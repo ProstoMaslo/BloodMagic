@@ -250,7 +250,7 @@ public class ScreenAlchemyTable extends ScreenBase<ContainerAlchemyTable>
 			{
 				boolean enabled = table.isSlotEnabled(activeSlot, direction);
 				table.setSlotEnabled(!enabled, activeSlot, direction);
-				BloodMagicPacketHandler.INSTANCE.sendToServer(new AlchemyTableButtonPacket(table.getBlockPos(), activeSlot, direction, !enabled));
+				BloodMagic.packetHandler.sendToServer(new AlchemyTableButtonPacket(activeSlot, direction, !enabled));
 			}
 ////			if (button.visible)
 //			{

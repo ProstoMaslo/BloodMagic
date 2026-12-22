@@ -1,25 +1,16 @@
 package wayoftime.bloodmagic.loot;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
-
-import net.minecraft.core.registries.Registries;
-
-import com.google.common.base.Suppliers;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -27,348 +18,187 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import wayoftime.bloodmagic.BloodMagic;
-import wayoftime.bloodmagic.anointment.AnointmentData;
+import wayoftime.bloodmagic.anointment.Anointment;
 import wayoftime.bloodmagic.anointment.AnointmentHolder;
 import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.core.AnointmentRegistrar;
-import wayoftime.bloodmagic.util.BMLog;
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 
-import javax.annotation.Nonnull;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Supplier;
 
+/**
+ * What anointments on a tool do to the drops of a block broken with it.
+ */
 public class GlobalLootModifier
 {
-//	public static final DeferredRegister<GlobalLootModifierSerializer<?>> GLM = DeferredRegister.create(BuiltInRegistries.LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
-	public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> GLM = DeferredRegister.create(Registries.GLOBAL_LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
-	public static final DeferredHolder<?, Codec<SilkTouchTestModifier>> SILKTOUCH = GLM.register("silk_touch_bamboo", SilkTouchTestModifier.CODEC);
-	public static final DeferredHolder<?, Codec<FortuneModifier>> FORTUNE = GLM.register("fortune", FortuneModifier.CODEC);
-	public static final DeferredHolder<?, Codec<LootingModifier>> LOOTING = GLM.register("looting", LootingModifier.CODEC);
-	public static final DeferredHolder<?, Codec<SmeltingModifier>> SMELT = GLM.register("smelt", SmeltingModifier.CODEC);
-	public static final DeferredHolder<?, Codec<VoidingModifier>> VOID = GLM.register("voiding", VoidingModifier.CODEC);
+	public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLM = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, BloodMagic.MODID);
 
-	private static class SilkTouchTestModifier extends LootModifier
+	public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<SilkTouchModifier>> SILKTOUCH = GLM.register("silk_touch_bamboo", () -> SilkTouchModifier.CODEC);
+	public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<FortuneModifier>> FORTUNE = GLM.register("fortune", () -> FortuneModifier.CODEC);
+	public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<SmeltingModifier>> SMELT = GLM.register("smelt", () -> SmeltingModifier.CODEC);
+	public static final DeferredHolder<MapCodec<? extends IGlobalLootModifier>, MapCodec<VoidingModifier>> VOID = GLM.register("voiding", () -> VoidingModifier.CODEC);
+
+	/** Marks the copy of a tool used to roll a table again, so that it isn't rolled a third time. */
+	private static final String CHECKED_FORTUNE = "bloodmagic:checked_fortune";
+
+	private abstract static class AnointmentModifier extends LootModifier
 	{
-		public static final Supplier<Codec<SilkTouchTestModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, SilkTouchTestModifier::new)));
-		public SilkTouchTestModifier(LootItemCondition[] conditionsIn)
+		private final Supplier<? extends Anointment> anointment;
+
+		private AnointmentModifier(LootItemCondition[] conditions, Supplier<? extends Anointment> anointment)
 		{
-			super(conditionsIn);
-//			System.out.println("Registering silk touch modifier");
+			super(conditions);
+			this.anointment = anointment;
 		}
 
-		@Nonnull
 		@Override
-		protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
-			// charges use anointment differently
-            if (ctxTool.is(BloodMagicTags.CHARGES)) {
-                return generatedLoot;
-            }
-
-			BlockEntity be = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-			// dont apply on BE's
-			if (be != null) {
+		protected final ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context)
+		{
+			ItemStack tool = context.getParamOrNull(LootContextParams.TOOL);
+			// Charges apply their anointments themselves.
+			if (tool == null || !NBTHelper.hasTag(tool) || tool.is(BloodMagicTags.CHARGES))
 				return generatedLoot;
-			}
 
-			// return early if silk-touch is already applied (otherwise we'll get stuck in
-			// an infinite loop).
-			if (EnchantmentHelper.getEnchantments(ctxTool).containsKey(Enchantments.SILK_TOUCH)) {
-                return generatedLoot;
-            }
-			AnointmentHolder holder = AnointmentHolder.fromItemStack(ctxTool);
-			if (holder == null || holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()) <= 0)
-			{
-				return generatedLoot;
-			}
+			int level = AnointmentHolder.fromItemStack(tool).getAnointmentLevel(anointment.get());
+			return level > 0 ? apply(generatedLoot, context, tool, level) : generatedLoot;
+		}
 
-			ItemStack fakeTool = ctxTool.copy();
-			fakeTool.enchant(Enchantments.SILK_TOUCH, 1);
+		protected abstract ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context, ItemStack tool, int level);
 
-			ResourceLocation tableID = context.getQueriedLootTableId();
-			ServerLevel level = context.getLevel();
-			LootTable table = level.getServer().getLootData().getLootTable(tableID);
-			LootParams params = new LootParams.Builder(level)
-					.withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
-					.withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
-					.withParameter(LootContextParams.TOOL, fakeTool)
-					.withOptionalParameter(LootContextParams.THIS_ENTITY, context.getParamOrNull(LootContextParams.THIS_ENTITY))
-					.withLuck(context.getLuck())
-					.create(LootContextParamSets.BLOCK);
+		protected static Holder<Enchantment> enchantment(LootContext context, ResourceKey<Enchantment> key)
+		{
+			return context.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+		}
 
+		/**
+		 * @return whether the block may be rolled again with another tool. One with a block
+		 *         entity may not, because what it holds would drop twice.
+		 */
+		protected static boolean canRollAgain(LootContext context, ItemStack tool)
+		{
+			return context.hasParam(LootContextParams.BLOCK_STATE) && !context.hasParam(LootContextParams.BLOCK_ENTITY) && tool.getEnchantmentLevel(enchantment(context, Enchantments.SILK_TOUCH)) <= 0;
+		}
+
+		protected static ObjectArrayList<ItemStack> rollWith(LootContext context, ItemStack tool)
+		{
+			LootTable table = context.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, context.getQueriedLootTableId()));
+			LootParams params = new LootParams.Builder(context.getLevel()).withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN)).withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE)).withParameter(LootContextParams.TOOL, tool).withOptionalParameter(LootContextParams.THIS_ENTITY, context.getParamOrNull(LootContextParams.THIS_ENTITY)).withLuck(context.getLuck()).create(LootContextParamSets.BLOCK);
 			return table.getRandomItems(params);
 		}
+	}
+
+	private static class SilkTouchModifier extends AnointmentModifier
+	{
+		private static final MapCodec<SilkTouchModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, SilkTouchModifier::new));
+
+		private SilkTouchModifier(LootItemCondition[] conditions)
+		{
+			super(conditions, AnointmentRegistrar.ANOINTMENT_SILK_TOUCH);
+		}
 
 		@Override
-		public Codec<? extends IGlobalLootModifier> codec() {
-			return CODEC.get();
+		protected ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context, ItemStack tool, int level)
+		{
+			if (!canRollAgain(context, tool))
+				return generatedLoot;
+
+			ItemStack silkTool = tool.copy();
+			silkTool.enchant(enchantment(context, Enchantments.SILK_TOUCH), 1);
+			return rollWith(context, silkTool);
+		}
+
+		@Override
+		public MapCodec<? extends IGlobalLootModifier> codec()
+		{
+			return CODEC;
 		}
 	}
 
-	private static class FortuneModifier extends LootModifier
+	private static class FortuneModifier extends AnointmentModifier
 	{
-		public static final Supplier<Codec<FortuneModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, FortuneModifier::new)));
-		public FortuneModifier(LootItemCondition[] conditionsIn)
+		private static final MapCodec<FortuneModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, FortuneModifier::new));
+
+		private FortuneModifier(LootItemCondition[] conditions)
 		{
-			super(conditionsIn);
-//			System.out.println("Registering silk touch modifier");
-		}
-
-//		List<ItemStack> bufferList = new ArrayList<ItemStack>();
-
-		@Nonnull
-		@Override
-		protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
-			// return early if silk-touch is already applied (otherwise we'll get stuck in
-			// an infinite loop).
-			if (NBTHelper.read(ctxTool) != null && NBTHelper.read(ctxTool).getBoolean("bloodmagic:checked_fortune"))
-			{
-				return generatedLoot;
-			}
-
-            if (ctxTool.is(BloodMagicTags.CHARGES)) {
-                return generatedLoot;
-            }
-
-			BlockEntity be = context.getParamOrNull(LootContextParams.BLOCK_ENTITY);
-			// dont apply on BE's
-			if (be != null) {
-				return generatedLoot;
-			}
-
-			if (EnchantmentHelper.getEnchantments(ctxTool).containsKey(Enchantments.SILK_TOUCH)) {
-				return generatedLoot;
-			}
-
-			AnointmentHolder holder = AnointmentHolder.fromItemStack(ctxTool);
-			if (holder == null)
-			{
-				return generatedLoot;
-			}
-
-			int additionalFortune = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_FORTUNE.get());
-			if (additionalFortune <= 0)
-			{
-				return generatedLoot;
-			}
-
-			ItemStack fakeTool = ctxTool.copy();
-			NBTHelper.putBoolean(fakeTool, "bloodmagic:checked_fortune", true);
-			int baseFortuneLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, ctxTool);
-
-			Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(fakeTool);
-			enchants.put(Enchantments.FORTUNE, baseFortuneLevel + additionalFortune);
-			EnchantmentHelper.setEnchantments(enchants, fakeTool);
-
-			ResourceLocation tableID = context.getQueriedLootTableId();
-			ServerLevel level = context.getLevel();
-			LootTable table = level.getServer().getLootData().getLootTable(tableID);
-			LootParams params = new LootParams.Builder(level)
-					.withParameter(LootContextParams.ORIGIN, context.getParam(LootContextParams.ORIGIN))
-					.withParameter(LootContextParams.BLOCK_STATE, context.getParam(LootContextParams.BLOCK_STATE))
-					.withParameter(LootContextParams.TOOL, fakeTool)
-					.withOptionalParameter(LootContextParams.THIS_ENTITY, context.getParamOrNull(LootContextParams.THIS_ENTITY))
-					.withLuck(context.getLuck())
-					.create(LootContextParamSets.BLOCK);
-
-			return table.getRandomItems(params);
+			super(conditions, AnointmentRegistrar.ANOINTMENT_FORTUNE);
 		}
 
 		@Override
-		public Codec<? extends IGlobalLootModifier> codec() {
-			return CODEC.get();
+		protected ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context, ItemStack tool, int level)
+		{
+			if (NBTHelper.read(tool).getBoolean(CHECKED_FORTUNE) || !canRollAgain(context, tool))
+				return generatedLoot;
+
+			Holder<Enchantment> fortune = enchantment(context, Enchantments.FORTUNE);
+			ItemStack fortuneTool = tool.copy();
+			NBTHelper.putBoolean(fortuneTool, CHECKED_FORTUNE, true);
+			fortuneTool.enchant(fortune, tool.getEnchantmentLevel(fortune) + level);
+			return rollWith(context, fortuneTool);
+		}
+
+		@Override
+		public MapCodec<? extends IGlobalLootModifier> codec()
+		{
+			return CODEC;
 		}
 	}
 
-	private static class LootingModifier extends LootModifier
+	private static class SmeltingModifier extends AnointmentModifier
 	{
-		public static final Supplier<Codec<LootingModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, LootingModifier::new)));
-		public LootingModifier(LootItemCondition[] conditionsIn)
+		private static final MapCodec<SmeltingModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, SmeltingModifier::new));
+
+		private SmeltingModifier(LootItemCondition[] conditions)
 		{
-			super(conditionsIn);
-		}
-
-		@Nonnull
-		@Override
-		protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-//			System.out.println("Checking for looting");
-//			Entity killerEntity = context.get(LootParameters.KILLER_ENTITY);
-//			if (!(killerEntity instanceof PlayerEntity))
-//			{
-			return generatedLoot;
-//			}
-//			Entity killedEntity = context.get(LootParameters.THIS_ENTITY);
-//			if (!(killedEntity instanceof LivingEntity))
-//			{
-//				return generatedLoot;
-//			}
-//			ItemStack ctxTool = ((PlayerEntity) killerEntity).getHeldItemMainhand();
-//			// return early if silk-touch is already applied (otherwise we'll get stuck in
-//			// an infinite loop).
-//
-//			System.out.println("Checking looting. ItemStack context: ");
-////			EndermanEntity d;
-//			if (NBTHelper.read(ctxTool) != null && NBTHelper.read(ctxTool).getBoolean("bloodmagic:checked_looting"))
-//			{
-//				return generatedLoot;
-//			}
-//
-//			if (EnchantmentHelper.getEnchantments(ctxTool).containsKey(Enchantments.SILK_TOUCH))
-//				return generatedLoot;
-//			AnointmentHolder holder = AnointmentHolder.fromItemStack(ctxTool);
-//			if (holder == null)
-//			{
-//				return generatedLoot;
-//			}
-//
-//			int additionalLooting = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get()) * 20;
-//			if (additionalLooting <= 0)
-//			{
-//				return generatedLoot;
-//			}
-//
-////			if (holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()) > 0)
-////			{
-////				return generatedLoot;
-////			}
-//
-//			ItemStack fakeTool = ctxTool.copy();
-//			NBTHelper.putBoolean(fakeTool, "bloodmagic:checked_looting", true);
-//			int baseLootingLevel = EnchantmentHelper.getEnchantmentLevel(Enchantments.LOOTING, ctxTool);
-//
-//			fakeTool.addEnchantment(Enchantments.LOOTING, baseLootingLevel + additionalLooting);
-//			LootContext.Builder builder = new LootContext.Builder(context);
-//			builder.withParameter(LootParameters.TOOL, fakeTool);
-//			LootContext ctx = builder.build(LootParameterSets.ENTITY);
-//			ResourceLocation resource = ((LivingEntity) killedEntity).getLootTableResourceLocation();
-//			LootTable loottable = context.getWorld().getServer().getLootTableManager().getLootTableFromLocation(resource);
-//			return loottable.generate(ctx);
+			super(conditions, AnointmentRegistrar.ANOINTMENT_SMELTING);
 		}
 
 		@Override
-		public Codec<? extends IGlobalLootModifier> codec() {
-			return CODEC.get();
-		}
-	}
-
-	private static class SmeltingModifier extends LootModifier
-	{
-		public static final Supplier<Codec<SmeltingModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, SmeltingModifier::new)));
-		public SmeltingModifier(LootItemCondition[] conditionsIn)
+		protected ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context, ItemStack tool, int level)
 		{
-			super(conditionsIn);
-		}
-
-		@Nonnull
-		@Override
-		protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
-			// return early if silk-touch is already applied (otherwise we'll get stuck in
-			// an infinite loop).
-			if (NBTHelper.read(ctxTool) == null)
-			{
-				return generatedLoot;
-			}
-            if (ctxTool.is(BloodMagicTags.CHARGES)) {
-                return generatedLoot;
-            }
-
-			AnointmentHolder holder = AnointmentHolder.fromItemStack(ctxTool);
-			if (holder == null)
-			{
-				return generatedLoot;
-			}
-
-			int smeltingLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SMELTING.get());
-			if (smeltingLevel <= 0)
-			{
-				return generatedLoot;
-			}
-
 			ObjectArrayList<ItemStack> ret = new ObjectArrayList<>();
-			generatedLoot.forEach((stack) -> ret.add(smelt(stack, context)));
+			for (ItemStack stack : generatedLoot)
+				ret.add(smelt(stack, context));
 			return ret;
 		}
 
 		private static ItemStack smelt(ItemStack stack, LootContext context)
 		{
-			return context.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), context.getLevel())
-					.map((a) -> a.getResultItem(context.getLevel().registryAccess()))
-					.filter(itemStack -> !itemStack.isEmpty())
-					.map(itemStack -> itemStack.copyWithCount(stack.getCount() * itemStack.getCount()))
-					.orElse(stack);
+			return context.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), context.getLevel()).map(recipe -> recipe.value().getResultItem(context.getLevel().registryAccess())).filter(result -> !result.isEmpty()).map(result -> result.copyWithCount(stack.getCount() * result.getCount())).orElse(stack);
 		}
 
 		@Override
-		public Codec<? extends IGlobalLootModifier> codec() {
-			return CODEC.get();
+		public MapCodec<? extends IGlobalLootModifier> codec()
+		{
+			return CODEC;
 		}
 	}
 
-	private static class VoidingModifier extends LootModifier
+	private static class VoidingModifier extends AnointmentModifier
 	{
-		public static final Supplier<Codec<VoidingModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, VoidingModifier::new)));
-		public VoidingModifier(LootItemCondition[] conditionsIn)
+		private static final MapCodec<VoidingModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, VoidingModifier::new));
+
+		private VoidingModifier(LootItemCondition[] conditions)
 		{
-			super(conditionsIn);
-		}
-
-		@Nonnull
-		@Override
-		protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-			BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
-			if (blockState == null)
-			{
-				return generatedLoot;
-			}
-
-			if (!blockState.is(BloodMagicTags.Blocks.MUNDANE_BLOCK))
-			{
-				return generatedLoot;
-			}
-
-			ItemStack ctxTool = context.getParamOrNull(LootContextParams.TOOL);
-			// return early if silk-touch is already applied (otherwise we'll get stuck in
-			// an infinite loop).
-			if (NBTHelper.read(ctxTool) == null)
-			{
-				return generatedLoot;
-			}
-            if (ctxTool.is(BloodMagicTags.CHARGES)) {
-                return generatedLoot;
-            }
-
-			AnointmentHolder holder = AnointmentHolder.fromItemStack(ctxTool);
-			if (holder == null)
-			{
-				return generatedLoot;
-			}
-
-			int voidingLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_VOIDING.get());
-			if (voidingLevel <= 0)
-			{
-				return generatedLoot;
-			}
-
-			ObjectArrayList<ItemStack> ret = new ObjectArrayList<>();
-//			generatedLoot.forEach((stack) -> ret.add(smelt(stack, context)));
-			return ret;
+			super(conditions, AnointmentRegistrar.ANOINTMENT_VOIDING);
 		}
 
 		@Override
-		public Codec<? extends IGlobalLootModifier> codec() {
-			return CODEC.get();
+		protected ObjectArrayList<ItemStack> apply(ObjectArrayList<ItemStack> generatedLoot, LootContext context, ItemStack tool, int level)
+		{
+			BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);
+			return state != null && state.is(BloodMagicTags.Blocks.MUNDANE_BLOCK) ? new ObjectArrayList<>() : generatedLoot;
+		}
+
+		@Override
+		public MapCodec<? extends IGlobalLootModifier> codec()
+		{
+			return CODEC;
 		}
 	}
 }

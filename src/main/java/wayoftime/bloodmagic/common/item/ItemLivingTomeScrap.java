@@ -83,7 +83,7 @@ public class ItemLivingTomeScrap extends Item implements ILivingUpgradePointsPro
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putInt(Constants.NBT.POINTS, points);
+		NBTHelper.putInt(stack, Constants.NBT.POINTS, points);
 	}
 
 	@Override

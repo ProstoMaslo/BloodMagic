@@ -194,7 +194,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
                 {
                     inv.setStackInSlot(i, nestedFilterStack);
                     CompoundTag tag = NBTHelper.read(copyStack);
-                    tag.put(Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
+                    NBTHelper.put(copyStack, Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
                     return copyStack;
                 }
             }

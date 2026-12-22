@@ -60,7 +60,7 @@ public class EntitySoulSnare extends ThrowableItemProjectile
 
 		if (entity instanceof LivingEntity livingEntity)
 		{
-			livingEntity.addEffect(new MobEffectInstance(BloodMagicPotions.SOUL_SNARE.get(), 300, 0));
+			livingEntity.addEffect(new MobEffectInstance(BloodMagicPotions.SOUL_SNARE, 300, 0));
 			livingEntity.hurt(livingEntity.damageSources().thrown(this, this.getOwner()), (float) 0);
 		}
 

@@ -1,9 +1,19 @@
 package wayoftime.bloodmagic.client;
 
-import net.neoforged.fml.common.EventBusSubscriber;
+import wayoftime.bloodmagic.network.CycleRitualDivinerPacket;
+import wayoftime.bloodmagic.common.item.ItemRitualDiviner;
+
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.core.component.DataComponents;
+
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.PlayerSkin;
+
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -11,7 +21,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,19 +28,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ConfigManager;
-import wayoftime.bloodmagic.anointment.AnointmentColor;
+import wayoftime.bloodmagic.client.color.AnointmentColor;
 import wayoftime.bloodmagic.anointment.AnointmentHolder;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.api.compat.IMultiWillTool;
@@ -56,32 +62,27 @@ import wayoftime.bloodmagic.common.item.sigil.ItemSigilToggleable;
 import wayoftime.bloodmagic.common.item.soul.ItemSentientSword;
 import wayoftime.bloodmagic.common.registries.BloodMagicEntityTypes;
 import wayoftime.bloodmagic.common.tile.BloodMagicTileEntities;
-import wayoftime.bloodmagic.core.registry.AlchemyArrayRendererRegistry;
+import wayoftime.bloodmagic.client.render.alchemyarray.AlchemyArrayRendererRegistry;
 import wayoftime.bloodmagic.network.BloodMagicPacketHandler;
 import wayoftime.bloodmagic.network.SigilHoldingPacket;
-import wayoftime.bloodmagic.potion.FlaskColor;
-import wayoftime.bloodmagic.potion.TippedDaggerColor;
+import wayoftime.bloodmagic.client.color.FlaskColor;
+import wayoftime.bloodmagic.client.color.TippedDaggerColor;
 import wayoftime.bloodmagic.util.GhostItemHelper;
-import wayoftime.bloodmagic.util.helper.NBTHelper;
 
-@EventBusSubscriber(value = Dist.CLIENT, modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ClientEvents
 {
-//	@SubscribeEvent
-//	public static void registerModels(ModelRegistryEvent event)
+////	public static void registerModels(ModelRegistryEvent event)
 //	{
 //
 //
 ////		ClientRegistry.bindTileEntityRenderer(TileSoulForge.TYPE, RenderAlchemyArray::new);
 //	}
 
-	@SubscribeEvent
 	public static void registerLayerDefinition(EntityRenderersEvent.RegisterLayerDefinitions event)
 	{
 		event.registerLayerDefinition(BloodMagicModelLayerLocations.METEOR_LOC, ModelMeteor::createBodyLayer);
 	}
 
-	@SubscribeEvent
 	public static void registerModels(EntityRenderersEvent.RegisterRenderers event)
 	{
 		event.registerBlockEntityRenderer(BloodMagicTileEntities.ALTAR_TYPE.get(), RenderAltar::new);
@@ -111,32 +112,32 @@ public class ClientEvents
 //		event.registerBlockEntityRenderer(BloodMagicTileEntities.ALTAR_TYPE, RenderAltar::new);
 	}
 
-	public static void registerContainerScreens()
+	public static void registerContainerScreens(RegisterMenuScreensEvent event)
 	{
-		MenuScreens.register(BloodMagicBlocks.SOUL_FORGE_CONTAINER.get(), ScreenSoulForge::new);
-		MenuScreens.register(BloodMagicBlocks.ARC_CONTAINER.get(), ScreenAlchemicalReactionChamber::new);
-		MenuScreens.register(BloodMagicBlocks.ALCHEMY_TABLE_CONTAINER.get(), ScreenAlchemyTable::new);
-		MenuScreens.register(BloodMagicBlocks.HOLDING_CONTAINER.get(), ScreenHolding::new);
-		MenuScreens.register(BloodMagicBlocks.FILTER_CONTAINER.get(), ScreenFilter::new);
-		MenuScreens.register(BloodMagicBlocks.ROUTING_NODE_CONTAINER.get(), ScreenItemRoutingNode::new);
-		MenuScreens.register(BloodMagicBlocks.TRAINING_BRACELET_CONTAINER.get(), ScreenTrainingBracelet::new);
-		MenuScreens.register(BloodMagicBlocks.TELEPOSER_CONTAINER.get(), ScreenTeleposer::new);
-		MenuScreens.register(BloodMagicBlocks.MASTER_ROUTING_NODE_CONTAINER.get(), ScreenMasterRoutingNode::new);
+		event.register(BloodMagicBlocks.SOUL_FORGE_CONTAINER.get(), ScreenSoulForge::new);
+		event.register(BloodMagicBlocks.ARC_CONTAINER.get(), ScreenAlchemicalReactionChamber::new);
+		event.register(BloodMagicBlocks.ALCHEMY_TABLE_CONTAINER.get(), ScreenAlchemyTable::new);
+		event.register(BloodMagicBlocks.HOLDING_CONTAINER.get(), ScreenHolding::new);
+		event.register(BloodMagicBlocks.FILTER_CONTAINER.get(), ScreenFilter::new);
+		event.register(BloodMagicBlocks.ROUTING_NODE_CONTAINER.get(), ScreenItemRoutingNode::new);
+		event.register(BloodMagicBlocks.TRAINING_BRACELET_CONTAINER.get(), ScreenTrainingBracelet::new);
+		event.register(BloodMagicBlocks.TELEPOSER_CONTAINER.get(), ScreenTeleposer::new);
+		event.register(BloodMagicBlocks.MASTER_ROUTING_NODE_CONTAINER.get(), ScreenMasterRoutingNode::new);
 
 	}
 
 	public static void colorHandlerEvent(RegisterColorHandlersEvent.Item event)
 	{
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT.get(), BloodMagicItems.FORTUNE_ANOINTMENT.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT.get(), BloodMagicItems.LOOTING_ANOINTMENT.get(), BloodMagicItems.BOW_POWER_ANOINTMENT.get(), BloodMagicItems.WILL_POWER_ANOINTMENT.get(), BloodMagicItems.SMELTING_ANOINTMENT.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT.get(), BloodMagicItems.VOIDING_ANOINTMENT.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT.get());
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.BOW_POWER_ANOINTMENT_STRONG.get());
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_L.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT_L.get(), BloodMagicItems.FORTUNE_ANOINTMENT_L.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_L.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_L.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_L.get(), BloodMagicItems.LOOTING_ANOINTMENT_L.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_L.get(), BloodMagicItems.SMELTING_ANOINTMENT_L.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_L.get(), BloodMagicItems.VOIDING_ANOINTMENT_L.get());
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_2.get(), BloodMagicItems.FORTUNE_ANOINTMENT_2.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_2.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_2.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_2.get(), BloodMagicItems.LOOTING_ANOINTMENT_2.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_2.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_2.get());
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_XL.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT_XL.get(), BloodMagicItems.FORTUNE_ANOINTMENT_XL.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_XL.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_XL.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_XL.get(), BloodMagicItems.LOOTING_ANOINTMENT_XL.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_XL.get(), BloodMagicItems.SMELTING_ANOINTMENT_XL.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_XL.get(), BloodMagicItems.VOIDING_ANOINTMENT_XL.get());
-		event.getItemColors().register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_3.get(), BloodMagicItems.FORTUNE_ANOINTMENT_3.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_3.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_3.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_3.get(), BloodMagicItems.LOOTING_ANOINTMENT_3.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_3.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_3.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_2.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_3.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_L.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_XL.get());
-		event.getItemColors().register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK.get());
-		event.getItemColors().register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK_THROWABLE.get());
-		event.getItemColors().register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK_LINGERING.get());
-		event.getItemColors().register(new TippedDaggerColor(), BloodMagicItems.THROWING_DAGGER_COPPER_POTION.get());
+		event.register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT.get(), BloodMagicItems.FORTUNE_ANOINTMENT.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT.get(), BloodMagicItems.LOOTING_ANOINTMENT.get(), BloodMagicItems.BOW_POWER_ANOINTMENT.get(), BloodMagicItems.WILL_POWER_ANOINTMENT.get(), BloodMagicItems.SMELTING_ANOINTMENT.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT.get(), BloodMagicItems.VOIDING_ANOINTMENT.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT.get());
+		event.register(new AnointmentColor(), BloodMagicItems.BOW_POWER_ANOINTMENT_STRONG.get());
+		event.register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_L.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT_L.get(), BloodMagicItems.FORTUNE_ANOINTMENT_L.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_L.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_L.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_L.get(), BloodMagicItems.LOOTING_ANOINTMENT_L.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_L.get(), BloodMagicItems.SMELTING_ANOINTMENT_L.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_L.get(), BloodMagicItems.VOIDING_ANOINTMENT_L.get());
+		event.register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_2.get(), BloodMagicItems.FORTUNE_ANOINTMENT_2.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_2.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_2.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_2.get(), BloodMagicItems.LOOTING_ANOINTMENT_2.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_2.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_2.get());
+		event.register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_XL.get(), BloodMagicItems.SILK_TOUCH_ANOINTMENT_XL.get(), BloodMagicItems.FORTUNE_ANOINTMENT_XL.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_XL.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_XL.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_XL.get(), BloodMagicItems.LOOTING_ANOINTMENT_XL.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_XL.get(), BloodMagicItems.SMELTING_ANOINTMENT_XL.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_XL.get(), BloodMagicItems.VOIDING_ANOINTMENT_XL.get());
+		event.register(new AnointmentColor(), BloodMagicItems.MELEE_DAMAGE_ANOINTMENT_3.get(), BloodMagicItems.FORTUNE_ANOINTMENT_3.get(), BloodMagicItems.HOLY_WATER_ANOINTMENT_3.get(), BloodMagicItems.HIDDEN_KNOWLEDGE_ANOINTMENT_3.get(), BloodMagicItems.QUICK_DRAW_ANOINTMENT_3.get(), BloodMagicItems.LOOTING_ANOINTMENT_3.get(), BloodMagicItems.BOW_POWER_ANOINTMENT_3.get(), BloodMagicItems.BOW_VELOCITY_ANOINTMENT_3.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_2.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_3.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_L.get(), BloodMagicItems.WEAPON_REPAIR_ANOINTMENT_XL.get());
+		event.register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK.get());
+		event.register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK_THROWABLE.get());
+		event.register(new FlaskColor(), BloodMagicItems.ALCHEMY_FLASK_LINGERING.get());
+		event.register(new TippedDaggerColor(), BloodMagicItems.THROWING_DAGGER_COPPER_POTION.get());
 	}
 
 	public static void cycleSigil(ItemStack stack, Player player, int dWheel)
@@ -149,17 +150,16 @@ public class ClientEvents
 		}
 
 		ItemSigilHolding.cycleToNextSigil(stack, mode);
-		BloodMagicPacketHandler.INSTANCE.sendToServer(new SigilHoldingPacket(player.getInventory().selected, mode));
+		BloodMagic.packetHandler.sendToServer(new SigilHoldingPacket(player.getInventory().selected, mode));
 		ItemStack newStack = ItemSigilHolding.getItemStackInSlot(stack, ItemSigilHolding.getCurrentItemOrdinal(stack));
 		player.displayClientMessage(newStack.isEmpty() ? Component.literal("") : newStack.getDisplayName(), true);
 	}
 
-	@SubscribeEvent
-	public void onMouseEvent(InputEvent.MouseScrollingEvent event)
+	public static void onMouseEvent(InputEvent.MouseScrollingEvent event)
 	{
 		LocalPlayer player = Minecraft.getInstance().player;
 
-		if (event.getScrollDelta() != 0 && player != null && player.isShiftKeyDown())
+		if (event.getScrollDeltaY() != 0 && player != null && player.isShiftKeyDown())
 		{
 			ItemStack stack = player.getMainHandItem();
 
@@ -169,19 +169,18 @@ public class ClientEvents
 
 				if (item instanceof ItemSigilHolding)
 				{
-					cycleSigil(stack, player, event.getScrollDelta() > 0 ? 1 : -1);
+					cycleSigil(stack, player, event.getScrollDeltaY() > 0 ? 1 : -1);
 					event.setCanceled(true);
 				}
 			}
 		}
 	}
 
-	@SubscribeEvent
-	public void appendTooltip(ItemTooltipEvent event)
+	public static void appendTooltip(ItemTooltipEvent event)
 	{
 		ItemStack stack = event.getItemStack();
 		AnointmentHolder holder = AnointmentHolder.fromItemStack(stack);
-		AnointmentHolder.appendAnointmentTooltip(holder, event.getToolTip());
+		AnointmentHolder.appendAnointmentTooltip(holder, event.getToolTip(), Screen.hasShiftDown());
 		if (GhostItemHelper.hasGhostAmount(stack))
 		{
 			int amount = GhostItemHelper.getItemGhostAmount(stack);
@@ -213,7 +212,6 @@ public class ClientEvents
 			ItemBlockRenderTypes.setRenderLayer(BloodMagicBlocks.SPIKES.get(), rendertype);
 			ItemBlockRenderTypes.setRenderLayer(BloodMagicBlocks.SPECTRAL.get(), RenderType.translucent());
 
-			ClientEvents.registerContainerScreens();
 
 			registerToggleableProperties(BloodMagicItems.GREEN_GROVE_SIGIL.get());
 			registerToggleableProperties(BloodMagicItems.FAST_MINER_SIGIL.get());
@@ -240,19 +238,14 @@ public class ClientEvents
 				}
 			});
 
-			for (DeferredHolder<Item, Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
+			for (DeferredHolder<Item, ? extends Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
 				ItemProperties.register(item.get(), BloodMagic.rl("will_type"), (stack, level, entity, value) -> {
-					CompoundTag tag = NBTHelper.read(stack);
-					if (tag == null) {
-						return 0;
-					}
-					CompoundTag stateTag = tag.getCompound(BlockItem.BLOCK_STATE_TAG);
-					EnumDemonWillType type = EnumDemonWillType.getType(stateTag.getString("will_type"));
+					String will = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).properties().get("will_type");
+					EnumDemonWillType type = will == null ? null : EnumDemonWillType.getType(will);
 					return type == null ? 0 : type.ordinal();
 				});
 			}
 
-			Minecraft.getInstance().getBlockColors().register(new MimicColor(), BloodMagicBlocks.MIMIC.get());
 			ItemBlockRenderTypes.setRenderLayer(BloodMagicBlocks.MIMIC.get(), (RenderType) -> true);
 		});
 
@@ -266,26 +259,19 @@ public class ClientEvents
 
 	}
 
-	@SubscribeEvent
 	public static void initRenderLayer(EntityRenderersEvent.AddLayers event)
 	{
-		PlayerRenderer render = event.getSkin("default");
+		PlayerRenderer render = event.getSkin(PlayerSkin.Model.WIDE);
 		render.addLayer(new BloodElytraLayer(render, event.getEntityModels()));
-		render = event.getSkin("slim");
+		render = event.getSkin(PlayerSkin.Model.SLIM);
 		render.addLayer(new BloodElytraLayer(render, event.getEntityModels()));
 	}
 
-	@SubscribeEvent
 	public static void loadModels(final ModelEvent.RegisterGeometryLoaders event) {
-		event.register("mimicloader", new MimicModelLoader(BloodMagic.rl("block/solidopaquemimic")));
-		event.register("mimicloader_ethereal", new MimicModelLoader(BloodMagic.rl("block/etherealopaquemimic")));
+		event.register(BloodMagic.rl("mimicloader"), new MimicModelLoader(BloodMagic.rl("block/solidopaquemimic")));
+		event.register(BloodMagic.rl("mimicloader_ethereal"), new MimicModelLoader(BloodMagic.rl("block/etherealopaquemimic")));
 
-		event.register("loader_holding", new SigilHoldingModelLoader(BloodMagic.rl("item/sigilofholding_base")));
-	}
-
-	public static void registerItemModelProperties(FMLClientSetupEvent event)
-	{
-
+		event.register(BloodMagic.rl("loader_holding"), new SigilHoldingModelLoader(BloodMagic.rl("item/sigilofholding_base")));
 	}
 
 	public static void registerToggleableProperties(Item item)
@@ -337,5 +323,30 @@ public class ClientEvents
 				return 0;
 			}
 		});
+	}
+
+	public static void blockColorHandlerEvent(RegisterColorHandlersEvent.Block event)
+	{
+		event.register(new MimicColor(), BloodMagicBlocks.MIMIC.get());
+	}
+
+	/**
+	 * The ritual diviner turns to the next ritual on a left click.
+	 */
+	public static void onLeftClickAir(PlayerInteractEvent.LeftClickEmpty event)
+	{
+		cycleDiviner(event);
+	}
+
+	public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event)
+	{
+		if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START)
+			cycleDiviner(event);
+	}
+
+	private static void cycleDiviner(PlayerInteractEvent event)
+	{
+		if (event.getLevel().isClientSide && event.getItemStack().getItem() instanceof ItemRitualDiviner)
+			BloodMagic.packetHandler.sendToServer(new CycleRitualDivinerPacket(event.getEntity().getInventory().selected));
 	}
 }

@@ -1,7 +1,6 @@
 package wayoftime.bloodmagic.event;
 
 import java.util.UUID;
-
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.ICancellableEvent;
@@ -45,8 +44,7 @@ public class RitualEvent extends Event
 	 * <p>
 	 * {@link WayofTime.bloodmagic.tile.TileMasterRitualStone#activateRitual(ItemStack, PlayerEntity, Ritual)}
 	 */
-	@Cancelable
-	public static class RitualActivatedEvent extends RitualEvent
+	public static class RitualActivatedEvent extends RitualEvent implements ICancellableEvent
 	{
 
 		private final Player player;
@@ -84,8 +82,7 @@ public class RitualEvent extends Event
 	 * <p>
 	 * {@link WayofTime.bloodmagic.tile.TileMasterRitualStone#performRitual(World, net.minecraft.util.math.BlockPos)}
 	 */
-	@Cancelable
-	public static class RitualRunEvent extends RitualEvent
+	public static class RitualRunEvent extends RitualEvent implements ICancellableEvent
 	{
 
 		public RitualRunEvent(IMasterRitualStone mrs, UUID ownerId, Ritual ritual)
@@ -117,8 +114,7 @@ public class RitualEvent extends Event
 		}
 	}
 
-	@Cancelable
-	public static class ImperfectRitualActivatedEvent extends Event
+	public static class ImperfectRitualActivatedEvent extends Event implements ICancellableEvent
 	{
 
 		private final IImperfectRitualStone ims;

@@ -32,7 +32,7 @@ import wayoftime.bloodmagic.ritual.IMasterRitualStone;
 import wayoftime.bloodmagic.ritual.Ritual;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Constants;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.TextHelper;
 import wayoftime.bloodmagic.will.DemonWillHolder;
@@ -257,9 +257,9 @@ public class ItemRitualReader extends Item
 	public ItemStack setBlockPos(ItemStack stack, BlockPos pos)
 	{
 		CompoundTag itemTag = NBTHelper.read(stack);
-		itemTag.putInt(Constants.NBT.X_COORD, pos.getX());
-		itemTag.putInt(Constants.NBT.Y_COORD, pos.getY());
-		itemTag.putInt(Constants.NBT.Z_COORD, pos.getZ());
+		NBTHelper.putInt(stack, Constants.NBT.X_COORD, pos.getX());
+		NBTHelper.putInt(stack, Constants.NBT.Y_COORD, pos.getY());
+		NBTHelper.putInt(stack, Constants.NBT.Z_COORD, pos.getZ());
 		return stack;
 	}
 
@@ -271,9 +271,9 @@ public class ItemRitualReader extends Item
 	public ItemStack setMasterBlockPos(ItemStack stack, BlockPos pos)
 	{
 		CompoundTag itemTag = NBTHelper.read(stack);
-		itemTag.putInt(Constants.NBT.X_COORD + "master", pos.getX());
-		itemTag.putInt(Constants.NBT.Y_COORD + "master", pos.getY());
-		itemTag.putInt(Constants.NBT.Z_COORD + "master", pos.getZ());
+		NBTHelper.putInt(stack, Constants.NBT.X_COORD + "master", pos.getX());
+		NBTHelper.putInt(stack, Constants.NBT.Y_COORD + "master", pos.getY());
+		NBTHelper.putInt(stack, Constants.NBT.Z_COORD + "master", pos.getZ());
 		return stack;
 	}
 
@@ -290,7 +290,7 @@ public class ItemRitualReader extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putString("range", range);
+		NBTHelper.putString(stack, "range", range);
 	}
 
 	public void cycleReader(ItemStack stack, Player player)
@@ -314,7 +314,7 @@ public class ItemRitualReader extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putInt(Constants.NBT.RITUAL_READER, state.ordinal());
+		NBTHelper.putInt(stack, Constants.NBT.RITUAL_READER, state.ordinal());
 	}
 
 	public EnumRitualReaderState getState(ItemStack stack)

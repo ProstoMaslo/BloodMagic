@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -14,25 +14,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
 import wayoftime.bloodmagic.common.tile.base.TileBase;
-
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class TileInventory extends TileBase implements Container
 {
 	protected int[] syncedSlots = new int[0];
 	protected NonNullList<ItemStack> inventory;
-	LazyOptional<IItemHandler> handlerDown;
-	LazyOptional<IItemHandler> handlerUp;
-	LazyOptional<IItemHandler> handlerNorth;
-	LazyOptional<IItemHandler> handlerSouth;
-	LazyOptional<IItemHandler> handlerWest;
-	LazyOptional<IItemHandler> handlerEast;
 	private int size;
 
 	// IInventory
@@ -44,7 +35,6 @@ public class TileInventory extends TileBase implements Container
 		this.inventory = NonNullList.withSize(size, ItemStack.EMPTY);
 		this.size = size;
 		this.name = name;
-		initializeItemHandlers();
 	}
 
 	protected boolean isSyncedSlot(int slot)
@@ -60,13 +50,13 @@ public class TileInventory extends TileBase implements Container
 	}
 
 	@Override
-	public void deserialize(CompoundTag tagCompound)
+	public void deserialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.deserialize(tagCompound);
+		super.deserialize(tagCompound, registries);
 
 		this.inventory = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
 
-		ContainerHelper.loadAllItems(tagCompound, this.inventory);
+		ContainerHelper.loadAllItems(tagCompound, this.inventory, registries);
 
 //		ListNBT tags = tagCompound.getList("Items", 10);
 //		inventory = NonNullList.withSize(size, ItemStack.EMPTY);
@@ -92,11 +82,11 @@ public class TileInventory extends TileBase implements Container
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tagCompound)
+	public CompoundTag serialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.serialize(tagCompound);
+		super.serialize(tagCompound, registries);
 
-		ContainerHelper.saveAllItems(tagCompound, this.inventory);
+		ContainerHelper.saveAllItems(tagCompound, this.inventory, registries);
 //		NBTTagList tags = new NBTTagList();
 //
 //		for (int i = 0; i < inventory.size(); i++)
@@ -241,103 +231,17 @@ public class TileInventory extends TileBase implements Container
 	@Override
 	public boolean stillValid(Player player)
 	{
-		return true;
+		return Container.stillValidBlockEntity(this, player);
 	}
 
-//	@Override
-//	public String getName()
-//	{
-//		return TextHelper.localize("tile.bloodmagic." + name + ".name");
-//	}
-//
-//	@Override
-//	public boolean hasCustomName()
-//	{
-//		return true;
-//	}
-//
-//	@Override
-//	public ITextComponent getDisplayName()
-//	{
-//		return Component.literalString(getName());
-//	}
-
-	protected void initializeItemHandlers()
+	/**
+	 * What pipes and other mods see from one side, or null when they may see nothing.
+	 */
+	@Nullable
+	public IItemHandler getItemHandler(@Nullable Direction side)
 	{
-		if (this instanceof WorldlyContainer)
-		{
-			handlerDown = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.DOWN));
-			handlerUp = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.UP));
-			handlerNorth = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.NORTH));
-			handlerSouth = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.SOUTH));
-			handlerWest = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.WEST));
-			handlerEast = LazyOptional.of(() -> new SidedInvWrapper((WorldlyContainer) this, Direction.EAST));
-		} else
-		{
-			handlerDown = LazyOptional.of(() -> new InvWrapper(this));
-			handlerUp = handlerDown;
-			handlerNorth = handlerDown;
-			handlerSouth = handlerDown;
-			handlerWest = handlerDown;
-			handlerEast = handlerDown;
-		}
+		if (this instanceof WorldlyContainer worldly)
+			return new SidedInvWrapper(worldly, side == null ? Direction.DOWN : side);
+		return new InvWrapper(this);
 	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing)
-	{
-		if (facing != null && capability == ForgeCapabilities.ITEM_HANDLER)
-		{
-			switch (facing)
-			{
-			case DOWN:
-				return handlerDown.cast();
-			case EAST:
-				return handlerEast.cast();
-			case NORTH:
-				return handlerNorth.cast();
-			case SOUTH:
-				return handlerSouth.cast();
-			case UP:
-				return handlerUp.cast();
-			case WEST:
-				return handlerWest.cast();
-			}
-		} else if (facing == null && capability == ForgeCapabilities.ITEM_HANDLER)
-		{
-			return handlerDown.cast();
-		}
-
-		return super.getCapability(capability, facing);
-	}
-
-	@Override
-	public void invalidateCaps()
-	{
-		super.invalidateCaps();
-		if (handlerDown != null)
-			handlerDown.invalidate();
-
-		if (handlerEast != null)
-			handlerEast.invalidate();
-
-		if (handlerNorth != null)
-			handlerNorth.invalidate();
-
-		if (handlerSouth != null)
-			handlerSouth.invalidate();
-
-		if (handlerUp != null)
-			handlerUp.invalidate();
-
-		if (handlerUp != null)
-			handlerUp.invalidate();
-	}
-
-//	@Override
-//	public boolean hasCapability(Capability<?> capability, Direction facing)
-//	{
-//		return capability == ForgeCapabilities.ITEM_HANDLER || super.hasCapability(capability, facing);
-//	}
 }

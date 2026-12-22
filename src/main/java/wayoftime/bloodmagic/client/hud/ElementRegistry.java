@@ -1,26 +1,27 @@
 package wayoftime.bloodmagic.client.hud;
 
-import net.neoforged.fml.common.EventBusSubscriber;
+import wayoftime.bloodmagic.ConfigManager;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.minecraft.client.gui.GuiGraphics;
+
+import net.minecraft.client.DeltaTracker;
+
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec2;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.client.hud.element.HUDElement;
-
 import java.awt.*;
 import java.io.File;
 import java.io.FileReader;
@@ -29,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-@EventBusSubscriber(modid = BloodMagic.MODID, value = Dist.CLIENT)
 public class ElementRegistry
 {
 
@@ -130,24 +130,30 @@ public class ElementRegistry
 		}
 	}
 
-	@OnlyIn(Dist.CLIENT)
-	@SubscribeEvent
-	public static void onRenderOverlay(RenderGuiOverlayEvent.Pre event)
+	public static void registerLayer(RegisterGuiLayersEvent event)
 	{
-		if (event.getOverlay() == VanillaGuiOverlay.CHAT_PANEL.type())
+		event.registerBelow(VanillaGuiLayers.CHAT, BloodMagic.rl("hud"), ElementRegistry::render);
+	}
+
+	public static void onConfigLoad(ModConfigEvent event)
+	{
+		if (event.getConfig().getSpec() == ConfigManager.CLIENT_SPEC)
+			readConfig();
+	}
+
+	private static void render(GuiGraphics graphics, DeltaTracker delta)
+	{
+		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.options.hideGui || minecraft.player == null)
+			return;
+
+		for (HUDElement element : HUD_ELEMENTS.values())
 		{
-			Window window = event.getWindow();
+			if (!element.shouldRender(minecraft))
+				continue;
 
-			for (HUDElement element : HUD_ELEMENTS.values())
-			{
-				if (!element.shouldRender(Minecraft.getInstance()))
-					continue;
-
-				Vec2 position = ELEMENT_INFO.get(getKey(element)).getPosition();
-				int xPos = (int) (window.getGuiScaledWidth() * position.x);
-				int yPos = (int) (window.getGuiScaledHeight() * position.y);
-				element.draw(event.getGuiGraphics(), event.getPartialTick(), xPos, yPos);
-			}
+			Vec2 position = ELEMENT_INFO.get(getKey(element)).getPosition();
+			element.draw(graphics, delta.getGameTimeDeltaPartialTick(false), (int) (graphics.guiWidth() * position.x), (int) (graphics.guiHeight() * position.y));
 		}
 	}
 

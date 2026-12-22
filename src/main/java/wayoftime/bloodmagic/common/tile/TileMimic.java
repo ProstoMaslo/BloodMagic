@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +29,6 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Utils;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
@@ -300,9 +300,9 @@ public class TileMimic extends TileInventory
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		dropItemsOnBreak = tag.getBoolean("dropItemsOnBreak");
 		tileTag = tag.getCompound("tileTag");
@@ -323,7 +323,7 @@ public class TileMimic extends TileInventory
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		tag.putBoolean("dropItemsOnBreak", dropItemsOnBreak);
 		tag.put("tileTag", tileTag);
@@ -332,7 +332,7 @@ public class TileMimic extends TileInventory
 		tag.putInt("potionSpawnInterval", potionSpawnInterval);
 //        tag.putString("stateOfReplacedBlock", stateOfReplacedBlock.toString());
 		writeMimic(tag);
-		return super.serialize(tag);
+		return super.serialize(tag, registries);
 	}
 
 	private void writeMimic(CompoundTag tag)

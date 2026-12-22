@@ -4,7 +4,6 @@ import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -53,7 +52,6 @@ public class AnointmentHolder
 		if (canApplyAnointment(stack, anointment, data))
 		{
 			anointments.put(anointment, data);
-			anointment.applyAnointment(this, stack, data.getLevel());
 			return true;
 		}
 
@@ -203,7 +201,6 @@ public class AnointmentHolder
 	public boolean removeAnointment(ItemStack weaponStack, EquipmentSlot type, Anointment anointment, LivingEntity user)
 	{
 		anointments.remove(anointment);
-		anointment.removeAnointment(this, weaponStack, type);
 
 		SoundEvent soundevent = SoundEvents.SPLASH_POTION_BREAK;
 		user.level().playSound(null, user.blockPosition(), soundevent, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -279,21 +276,12 @@ public class AnointmentHolder
 		return holder;
 	}
 
+	/**
+	 * @return the anointments on the stack, never null.
+	 */
 	public static AnointmentHolder fromItemStack(ItemStack stack)
 	{
-		CompoundTag nbtTag = NBTHelper.read(stack);
-		if (nbtTag == null)
-		{
-			return null;
-		}
-
-		CompoundTag holderTag = nbtTag.getCompound(Constants.NBT.ANOINTMENTS);
-		if (holderTag != null)
-		{
-			return fromNBT(holderTag);
-		}
-
-		return null;
+		return fromNBT(NBTHelper.read(stack).getCompound(Constants.NBT.ANOINTMENTS));
 	}
 
 	public void toItemStack(ItemStack stack)
@@ -301,7 +289,7 @@ public class AnointmentHolder
 		CompoundTag nbtTag = NBTHelper.read(stack);
 		CompoundTag childTag = this.serialize();
 
-		nbtTag.put(Constants.NBT.ANOINTMENTS, childTag);
+		NBTHelper.put(stack, Constants.NBT.ANOINTMENTS, childTag);
 	}
 
 	public static AnointmentHolder fromPlayer(Player player, InteractionHand hand)
@@ -323,7 +311,7 @@ public class AnointmentHolder
 		holder.toItemStack(heldItem);
 	}
 
-	public static void appendAnointmentTooltip(AnointmentHolder holder, List<Component> tooltip)
+	public static void appendAnointmentTooltip(AnointmentHolder holder, List<Component> tooltip, boolean detailed)
 	{
 		if (holder != null)
 		{
@@ -335,7 +323,7 @@ public class AnointmentHolder
 
 //				if (k.getLevel(v.intValue()) <= 0)
 //					return;
-				boolean sneaking = Screen.hasShiftDown();
+				boolean sneaking = detailed;
 //				if (!InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), 340) || k.getNextRequirement(v) == 0)
 				if (!sneaking)
 					tooltip.add(Component.translatable("%s %s", Component.translatable(k.getTranslationKey()), Component.translatable("enchantment.level." + v.getLevel())));

@@ -1,68 +1,59 @@
 package wayoftime.bloodmagic.network;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
-
-import java.util.function.Supplier;
-
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import java.util.List;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
-import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
-import wayoftime.bloodmagic.common.item.routing.IRoutingFilterProvider;
-import wayoftime.bloodmagic.util.BMLog;
-import wayoftime.bloodmagic.util.Constants;
-import wayoftime.bloodmagic.util.GhostItemHelper;
 
-public class FilterGhostSlotPacket
+/**
+ * Puts an item dragged from an item list into a ghost slot of the filter whose menu the sender has open.
+ */
+public record FilterGhostSlotPacket(int ghostSlot, ItemStack stack) implements CustomPacketPayload
 {
-	private final int ghostSlot;
-	private final ItemStack stack;
+	public static final Type<FilterGhostSlotPacket> TYPE = new Type<>(BloodMagic.rl("filter_ghost_slot"));
 
-	public FilterGhostSlotPacket(int ghostSlot, ItemStack stack)
+	public static final StreamCodec<RegistryFriendlyByteBuf, FilterGhostSlotPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FilterGhostSlotPacket::ghostSlot, ItemStack.OPTIONAL_STREAM_CODEC, FilterGhostSlotPacket::stack, FilterGhostSlotPacket::new);
+
+	private static final List<DataComponentType<?>> KEPT = List.of(DataComponents.ENCHANTMENTS, DataComponents.STORED_ENCHANTMENTS, DataComponents.POTION_CONTENTS);
+
+	@Override
+	public Type<FilterGhostSlotPacket> type()
 	{
-		this.ghostSlot = ghostSlot;
-		this.stack = stack;
+		return TYPE;
 	}
 
-	public static void encode(FilterGhostSlotPacket pkt, FriendlyByteBuf buf)
+	public void handle(ServerPlayer player)
 	{
-		buf.writeInt(pkt.ghostSlot);
-		buf.writeItem(pkt.stack);
+		if (PacketGuard.openMenu(player, ContainerFilter.class) instanceof ContainerFilter menu && ghostSlot >= 0 && ghostSlot < menu.inventoryFilter.getSlots())
+			menu.inventoryFilter.setStackInSlot(ghostSlot, sanitize(stack));
 	}
 
-	public static FilterGhostSlotPacket decode(FriendlyByteBuf buf)
+	/**
+	 * The stack comes from the client, so only what a filter can match on is kept of
+	 * it: one item, its enchantments and its potion.
+	 */
+	public static ItemStack sanitize(ItemStack stack)
 	{
-		return new FilterGhostSlotPacket(buf.readInt(), buf.readItem());
+		if (stack.isEmpty())
+			return ItemStack.EMPTY;
+
+		ItemStack clean = new ItemStack(stack.getItem());
+		for (DataComponentType<?> type : KEPT)
+			copy(type, stack, clean);
+		return clean;
 	}
 
-	public static void handle(FilterGhostSlotPacket message, Supplier<Context> context)
+	private static <T> void copy(DataComponentType<T> type, ItemStack from, ItemStack to)
 	{
-		context.get().enqueueWork(() -> { // not sure .enqueueWork is needed here, according to neo docs this should be executed on server thread anyways, but whatever
-			ServerPlayer sender = context.get().getSender();
-			if (sender == null) {
-                return;
-            }
-
-            if (!(sender.containerMenu instanceof ContainerFilter filterMenu)) {
-                return;
-            }
-            filterMenu.inventoryFilter.setStackInSlot(message.ghostSlot, message.stack);
-
-            /* actually dont need any of this since setting the stack in the server side menu will save it to the filter stack automatically
-            ItemStack filterStack = sender.getItemInHand(InteractionHand.MAIN_HAND);
-            CompoundTag tag = NBTHelper.read(filterStack);
-            InventoryFilter filterInv = new InventoryFilter(9);
-            filterInv.deserializeNBT(tag.getCompound(Constants.NBT.ITEM_INVENTORY));
-            filterInv.setStackInSlot(message.ghostSlot, message.stack);
-            tag.put(Constants.NBT.ITEM_INVENTORY, filterInv.serializeNBT());
-            NBTHelper.setTag(filterStack, tag);
-             */
-		});
-		context.get().setPacketHandled(true);
+		T value = from.get(type);
+		if (value != null)
+			to.set(type, value);
 	}
 }

@@ -1,64 +1,93 @@
 package wayoftime.bloodmagic.network;
 
-import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.simple.SimpleChannel;
-import wayoftime.bloodmagic.BloodMagic;
-import wayoftime.bloodmagic.util.ChatUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
-public class BloodMagicPacketHandler extends BasePacketHandler
+import java.util.function.BiConsumer;
+
+public class BloodMagicPacketHandler
 {
-//	public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(BloodMagic.rl("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
-	public static final SimpleChannel INSTANCE = createChannel(BloodMagic.rl("main"));
+	private static final String PROTOCOL_VERSION = "2";
 
-	@Override
-	public void initialize()
+	private static ClientPayloadHandler client;
+
+	public static void setClientHandler(ClientPayloadHandler handler)
 	{
-		registerServerToClient(ChatUtil.PacketNoSpamChat.class, ChatUtil.PacketNoSpamChat::encode, ChatUtil.PacketNoSpamChat::decode, ChatUtil.PacketNoSpamChat::handle);
-		registerServerToClient(ARCTanksPacket.class, ARCTanksPacket::encode, ARCTanksPacket::decode, ARCTanksPacket::handle);
-		registerServerToClient(DemonAuraClientPacket.class, DemonAuraClientPacket::encode, DemonAuraClientPacket::decode, DemonAuraClientPacket::handle);
-		registerServerToClient(SetClientHealthPacket.class, SetClientHealthPacket::encode, SetClientHealthPacket::decode, SetClientHealthPacket::handle);
-		registerServerToClient(SetClientVelocityPacket.class, SetClientVelocityPacket::encode, SetClientVelocityPacket::decode, SetClientVelocityPacket::handle);
-		registerServerToClient(AlchemyTableFlagPacket.class, AlchemyTableFlagPacket::encode, AlchemyTableFlagPacket::decode, AlchemyTableFlagPacket::handle);
-
-		registerClientToServer(KeyProcessorPacket.class, KeyProcessorPacket::encode, KeyProcessorPacket::decode, KeyProcessorPacket::handle);
-		registerClientToServer(SigilHoldingPacket.class, SigilHoldingPacket::encode, SigilHoldingPacket::decode, SigilHoldingPacket::handle);
-		registerClientToServer(AlchemyTableButtonPacket.class, AlchemyTableButtonPacket::encode, AlchemyTableButtonPacket::decode, AlchemyTableButtonPacket::handle);
-		registerClientToServer(RouterFilterPacket.class, RouterFilterPacket::encode, RouterFilterPacket::decode, RouterFilterPacket::handle);
-		registerClientToServer(ItemRoutingNodeButtonPacket.class, ItemRoutingNodeButtonPacket::encode, ItemRoutingNodeButtonPacket::decode, ItemRoutingNodeButtonPacket::handle);
-		registerClientToServer(FilterButtonPacket.class, FilterButtonPacket::encode, FilterButtonPacket::decode, FilterButtonPacket::handle);
-		registerClientToServer(LivingTrainerPacket.class, LivingTrainerPacket::encode, LivingTrainerPacket::decode, LivingTrainerPacket::handle);
-		registerClientToServer(LivingTrainerWhitelistPacket.class, LivingTrainerWhitelistPacket::encode, LivingTrainerWhitelistPacket::decode, LivingTrainerWhitelistPacket::handle);
-		registerClientToServer(CycleRitualDivinerPacket.class, CycleRitualDivinerPacket::encode, CycleRitualDivinerPacket::decode, CycleRitualDivinerPacket::handle);
-		registerClientToServer(FilterGhostSlotPacket.class, FilterGhostSlotPacket::encode, FilterGhostSlotPacket::decode, FilterGhostSlotPacket::handle);
-
-//		INSTANCE.registerMessage(id, messageType, encoder, decoder, messageConsumer);
-//		INSTANCE.registerMessage(ChatUtil.PacketNoSpamChat.Handler.class, ChatUtil.PacketNoSpamChat.class, 0, Side.CLIENT);
-//		INSTANCE.registerMessage(ItemRouterButtonPacketProcessor.class, ItemRouterButtonPacketProcessor.class, 1, Side.SERVER);
-//		INSTANCE.registerMessage(PlayerVelocityPacketProcessor.class, PlayerVelocityPacketProcessor.class, 2, Side.CLIENT);
-//		INSTANCE.registerMessage(PlayerFallDistancePacketProcessor.class, PlayerFallDistancePacketProcessor.class, 3, Side.SERVER);
-//		INSTANCE.registerMessage(SigilHoldingPacketProcessor.class, SigilHoldingPacketProcessor.class, 4, Side.SERVER);
-//		INSTANCE.registerMessage(KeyProcessor.class, KeyProcessor.class, 5, Side.SERVER);
-//		INSTANCE.registerMessage(DemonAuraPacketProcessor.class, DemonAuraPacketProcessor.class, 6, Side.CLIENT);
-//		INSTANCE.registerMessage(ItemRouterAmountPacketProcessor.class, ItemRouterAmountPacketProcessor.class, 7, Side.SERVER);
+		client = handler;
 	}
 
-	protected SimpleChannel getChannel()
+	public void register(RegisterPayloadHandlersEvent event)
 	{
-		return INSTANCE;
+		PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+
+		toClient(registrar, NoSpamChatPacket.TYPE, NoSpamChatPacket.STREAM_CODEC, ClientPayloadHandler::noSpamChat);
+		toClient(registrar, ARCTanksPacket.TYPE, ARCTanksPacket.STREAM_CODEC, ClientPayloadHandler::arcTanks);
+		toClient(registrar, DemonAuraClientPacket.TYPE, DemonAuraClientPacket.STREAM_CODEC, ClientPayloadHandler::demonAura);
+		toClient(registrar, SetClientHealthPacket.TYPE, SetClientHealthPacket.STREAM_CODEC, ClientPayloadHandler::health);
+		toClient(registrar, SetClientVelocityPacket.TYPE, SetClientVelocityPacket.STREAM_CODEC, ClientPayloadHandler::velocity);
+		toClient(registrar, AlchemyTableFlagPacket.TYPE, AlchemyTableFlagPacket.STREAM_CODEC, ClientPayloadHandler::alchemyTableFlags);
+
+		toServer(registrar, KeyProcessorPacket.TYPE, KeyProcessorPacket.STREAM_CODEC, KeyProcessorPacket::handle);
+		toServer(registrar, SigilHoldingPacket.TYPE, SigilHoldingPacket.STREAM_CODEC, SigilHoldingPacket::handle);
+		toServer(registrar, AlchemyTableButtonPacket.TYPE, AlchemyTableButtonPacket.STREAM_CODEC, AlchemyTableButtonPacket::handle);
+		toServer(registrar, ItemRoutingNodeButtonPacket.TYPE, ItemRoutingNodeButtonPacket.STREAM_CODEC, ItemRoutingNodeButtonPacket::handle);
+		toServer(registrar, LivingTrainerPacket.TYPE, LivingTrainerPacket.STREAM_CODEC, LivingTrainerPacket::handle);
+		toServer(registrar, LivingTrainerWhitelistPacket.TYPE, LivingTrainerWhitelistPacket.STREAM_CODEC, LivingTrainerWhitelistPacket::handle);
+		toServer(registrar, CycleRitualDivinerPacket.TYPE, CycleRitualDivinerPacket.STREAM_CODEC, CycleRitualDivinerPacket::handle);
+		toServer(registrar, FilterGhostSlotPacket.TYPE, FilterGhostSlotPacket.STREAM_CODEC, FilterGhostSlotPacket::handle);
 	}
 
-//	public static void sendToAllAround(IMessage message, TileEntity te, int range)
-//	{
-//		INSTANCE.sendToAllAround(message, new NetworkRegistry.TargetPoint(te.getWorld().provider.getDimension(), te.getPos().getX(), te.getPos().getY(), te.getPos().getZ(), range));
-//	}
-//
-//	public static void sendToAllAround(IMessage message, TileEntity te)
-//	{
-//		sendToAllAround(message, te, 64);
-//	}
-//
-//	public static void sendTo(IMessage message, EntityPlayerMP player)
-//	{
-//		INSTANCE.sendTo(message, player);
-//	}
+	private static <T extends CustomPacketPayload> void toClient(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<ClientPayloadHandler, T> handler)
+	{
+		registrar.playToClient(type, codec, (packet, context) -> {
+			if (client != null)
+				handler.accept(client, packet);
+		});
+	}
+
+	/**
+	 * Handlers run on the server thread. Nothing a client sends reaches a handler
+	 * without passing {@link PacketGuard#mayAct}.
+	 */
+	private static <T extends CustomPacketPayload> void toServer(PayloadRegistrar registrar, CustomPacketPayload.Type<T> type, StreamCodec<RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler)
+	{
+		registrar.playToServer(type, codec, (packet, context) -> {
+			if (context.player() instanceof ServerPlayer player && PacketGuard.mayAct(player))
+				handler.accept(packet, player);
+		});
+	}
+
+	public void sendTo(CustomPacketPayload message, ServerPlayer player)
+	{
+		// A fake player has no connection to send to.
+		if (!(player instanceof FakePlayer))
+			PacketDistributor.sendToPlayer(player, message);
+	}
+
+	public void sendToServer(CustomPacketPayload message)
+	{
+		PacketDistributor.sendToServer(message);
+	}
+
+	public void sendToAllTracking(CustomPacketPayload message, BlockEntity tile)
+	{
+		sendToAllTracking(message, tile.getLevel(), tile.getBlockPos());
+	}
+
+	public void sendToAllTracking(CustomPacketPayload message, Level level, BlockPos pos)
+	{
+		if (level instanceof ServerLevel serverLevel)
+			PacketDistributor.sendToPlayersTrackingChunk(serverLevel, new ChunkPos(pos), message);
+	}
 }

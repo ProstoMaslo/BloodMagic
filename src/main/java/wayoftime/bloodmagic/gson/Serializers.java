@@ -81,7 +81,7 @@ public class Serializers
 		{
 			String domain = json.getAsJsonObject().get("domain").getAsString();
 			String path = json.getAsJsonObject().get("path").getAsString();
-			return ResourceLocation.parse(domain, path);
+			return ResourceLocation.fromNamespaceAndPath(domain, path);
 		}
 
 		@Override

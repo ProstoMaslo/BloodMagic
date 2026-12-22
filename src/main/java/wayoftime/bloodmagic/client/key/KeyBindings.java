@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.client.key;
 
+import wayoftime.bloodmagic.common.item.IKeybindable;
+
 import java.util.Locale;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -16,7 +18,7 @@ import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.client.ClientEvents;
 import wayoftime.bloodmagic.common.item.sigil.ItemSigilHolding;
 import wayoftime.bloodmagic.network.KeyProcessorPacket;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 
 public enum KeyBindings
 {
@@ -29,11 +31,11 @@ public enum KeyBindings
 		{
 			ItemStack itemStack = ClientHandler.minecraft.player.getMainHandItem();
 			if (itemStack.getItem() instanceof IKeybindable)
-				BloodMagic.packetHandler.sendToServer(new KeyProcessorPacket(this.ordinal(), false));
+				BloodMagic.packetHandler.sendToServer(new KeyProcessorPacket(false));
 //			System.out.println("I is on the client.");
 //			
 //			
-//				BloodMagicPacketHandler.INSTANCE.sendToServer(new KeyProcessorPacket(this, false));
+//				BloodMagic.packetHandler.sendToServer(new KeyProcessorPacket(this, false));
 		}
 	},
 	CYCLE_HOLDING_POS(KeyConflictContext.IN_GAME, KeyModifier.SHIFT, -1)

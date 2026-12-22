@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +20,6 @@ import wayoftime.bloodmagic.common.tile.base.TileBase;
 import wayoftime.bloodmagic.structures.DungeonSynthesizer;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Constants;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,7 +97,7 @@ public class TileDungeonSeal extends TileBase
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		CompoundTag masterTag = tag.getCompound(Constants.NBT.DUNGEON_CONTROLLER);
 		controllerPos = new BlockPos(masterTag.getInt(Constants.NBT.X_COORD), masterTag.getInt(Constants.NBT.Y_COORD), masterTag.getInt(Constants.NBT.Z_COORD));
@@ -128,7 +128,7 @@ public class TileDungeonSeal extends TileBase
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		CompoundTag masterTag = new CompoundTag();
 		masterTag.putInt(Constants.NBT.X_COORD, controllerPos.getX());

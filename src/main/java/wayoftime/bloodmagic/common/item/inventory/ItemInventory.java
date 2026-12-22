@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.item.inventory;
 
+import wayoftime.bloodmagic.util.helper.RegistryHelper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -51,12 +52,12 @@ public class ItemInventory implements Container
 	{
 		this.inventory = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
 
-		ContainerHelper.loadAllItems(tagCompound, this.inventory);
+		ContainerHelper.loadAllItems(tagCompound, this.inventory, RegistryHelper.lookup());
 	}
 
 	public void writeToNBT(CompoundTag tagCompound)
 	{
-		ContainerHelper.saveAllItems(tagCompound, this.inventory);
+		ContainerHelper.saveAllItems(tagCompound, this.inventory, RegistryHelper.lookup());
 //		ListNBT tags = new ListNBT();
 //
 //		for (int i = 0; i < inventory.size(); i++)
@@ -89,6 +90,7 @@ public class ItemInventory implements Container
 		{
 			CompoundTag tag = NBTHelper.read(masterStack);
 			writeToNBT(tag);
+			NBTHelper.setTag(masterStack, tag);
 			//tag.put(Constants.NBT.ITEM_INVENTORY + name, invTag);
 		}
 	}
@@ -129,7 +131,7 @@ public class ItemInventory implements Container
 			return itemStack;
 		}
 
-		return null;
+		return ItemStack.EMPTY;
 	}
 
 	@Override

@@ -71,7 +71,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 		}
 
 		CompoundTag tag = NBTHelper.read(soulStack);
-		tag.putDouble(Constants.NBT.SOULS, souls);
+		NBTHelper.putDouble(soulStack, Constants.NBT.SOULS, souls);
 
 		return true;
 	}

@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import java.util.Locale;
 
 import net.minecraft.core.BlockPos;
@@ -226,7 +227,7 @@ public class TileDemonCrystal extends TileTicking
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		holder.readFromNBT(tag, "Will");
 		placement = Direction.from3DDataValue(tag.getInt("placement"));
@@ -246,7 +247,7 @@ public class TileDemonCrystal extends TileTicking
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		holder.writeToNBT(tag, "Will");
 		tag.putInt("placement", placement.get3DDataValue());

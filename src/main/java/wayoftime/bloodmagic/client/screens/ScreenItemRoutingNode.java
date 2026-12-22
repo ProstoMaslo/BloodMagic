@@ -292,7 +292,7 @@ public class ScreenItemRoutingNode extends ScreenBase<ContainerItemRoutingNode>
 		{
 			if (button.active)
 			{
-				BloodMagicPacketHandler.INSTANCE.sendToServer(new ItemRoutingNodeButtonPacket(node.getBlockPos(), direction.ordinal()));
+				BloodMagic.packetHandler.sendToServer(new ItemRoutingNodeButtonPacket(direction.ordinal()));
 
 				if (id < 6)
 				{
@@ -320,7 +320,7 @@ public class ScreenItemRoutingNode extends ScreenBase<ContainerItemRoutingNode>
 		{
 			if (button.active)
 			{
-				BloodMagicPacketHandler.INSTANCE.sendToServer(new ItemRoutingNodeButtonPacket(node.getBlockPos(), id));
+				BloodMagic.packetHandler.sendToServer(new ItemRoutingNodeButtonPacket(id));
 			}
 		}
 	}

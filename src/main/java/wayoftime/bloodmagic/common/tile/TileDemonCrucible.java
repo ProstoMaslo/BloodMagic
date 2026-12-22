@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import java.util.HashMap;
 import java.util.Map.Entry;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -115,9 +115,9 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		willMap.clear();
 
@@ -132,9 +132,9 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 
 		for (Entry<EnumDemonWillType, Double> entry : willMap.entrySet())
 		{

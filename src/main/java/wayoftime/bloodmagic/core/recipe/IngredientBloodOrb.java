@@ -1,82 +1,60 @@
 package wayoftime.bloodmagic.core.recipe;
 
-import com.google.gson.JsonObject;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.crafting.IIngredientSerializer;
-import net.neoforged.neoforge.common.crafting.VanillaIngredientSerializer;
-import wayoftime.bloodmagic.BloodMagic;
+import net.neoforged.neoforge.common.crafting.ICustomIngredient;
+import net.neoforged.neoforge.common.crafting.IngredientType;
 import wayoftime.bloodmagic.common.item.BloodOrb;
+import wayoftime.bloodmagic.common.item.IBloodOrb;
+import wayoftime.bloodmagic.common.registries.BloodMagicIngredientTypes;
 import wayoftime.bloodmagic.core.registry.OrbRegistry;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.stream.Stream;
 
-public class IngredientBloodOrb extends Ingredient
+/**
+ * Any blood orb of at least the given tier.
+ */
+public record IngredientBloodOrb(int orbTier) implements ICustomIngredient
 {
-	public static final ResourceLocation NAME = BloodMagic.rl("bloodorb");
+	public static final MapCodec<IngredientBloodOrb> CODEC = Codec.INT.fieldOf("orb_tier").xmap(IngredientBloodOrb::new, IngredientBloodOrb::orbTier);
 
-	public final int orbTier;
+	public static final StreamCodec<RegistryFriendlyByteBuf, IngredientBloodOrb> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, IngredientBloodOrb::orbTier, IngredientBloodOrb::new);
 
-	public static IngredientBloodOrb fromTier(int orbTier)
+	public static Ingredient fromTier(int orbTier)
 	{
-		return new IngredientBloodOrb(orbTier);
+		return new IngredientBloodOrb(orbTier).toVanilla();
 	}
 
-	public static IngredientBloodOrb fromOrb(BloodOrb orb)
+	@Override
+	public boolean test(ItemStack stack)
 	{
-		return new IngredientBloodOrb(orb.getTier());
+		if (!(stack.getItem() instanceof IBloodOrb item))
+			return false;
+
+		BloodOrb orb = item.getOrb(stack);
+		return orb != null && orb.getTier() >= orbTier;
 	}
 
-	protected IngredientBloodOrb(int orbTier)
+	@Override
+	public Stream<ItemStack> getItems()
 	{
-		super(Stream.of(new ItemList(orbTier)));
-		this.orbTier = orbTier;
+		return OrbRegistry.getOrbsDownToTier(orbTier).stream();
 	}
 
-	public net.minecraftforge.common.crafting.IIngredientSerializer<? extends Ingredient> getSerializer()
+	@Override
+	public boolean isSimple()
 	{
-		return Serializer.INSTANCE;
+		return true;
 	}
 
-	private static class ItemList implements Value
+	@Override
+	public IngredientType<?> getType()
 	{
-		private final int orbTier;
-
-		public ItemList(int orbTier)
-		{
-			this.orbTier = orbTier;
-		}
-
-		@Override
-		public Collection<ItemStack> getItems()
-		{
-			List<ItemStack> orbGet = OrbRegistry.getOrbsDownToTier(orbTier);
-
-			return orbGet;
-		}
-
-		@Override
-		public JsonObject serialize()
-		{
-			JsonObject object = new JsonObject();
-			object.addProperty("type", NAME.toString());
-			object.addProperty("orb_tier", orbTier);
-			return object;
-		}
-	}
-
-	public static class Serializer extends VanillaIngredientSerializer
-	{
-		public static final IIngredientSerializer<? extends Ingredient> INSTANCE = new Serializer();
-
-		@Override
-		public Ingredient parse(JsonObject json)
-		{
-			return new IngredientBloodOrb(GsonHelper.getAsInt(json, "orb_tier"));
-		}
+		return BloodMagicIngredientTypes.BLOOD_ORB.get();
 	}
 }

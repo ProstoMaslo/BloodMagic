@@ -41,9 +41,16 @@ public final class NBTHelper
 		if (stack.isEmpty())
 			return;
 		if (tag == null || tag.isEmpty())
+		{
 			stack.remove(DataComponents.CUSTOM_DATA);
-		else
-			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+			return;
+		}
+
+		// A new component is sent to the client even when it says the same, and some
+		// items write their values every tick.
+		CustomData data = CustomData.of(tag);
+		if (!data.equals(stack.get(DataComponents.CUSTOM_DATA)))
+			stack.set(DataComponents.CUSTOM_DATA, data);
 	}
 
 	public static void update(ItemStack stack, Consumer<CompoundTag> change)

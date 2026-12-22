@@ -1,4 +1,4 @@
-package wayoftime.bloodmagic.util.handler.event;
+package wayoftime.bloodmagic.client;
 
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 

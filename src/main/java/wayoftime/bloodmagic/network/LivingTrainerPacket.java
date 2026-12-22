@@ -1,63 +1,40 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import wayoftime.bloodmagic.BloodMagic;
+import wayoftime.bloodmagic.common.container.item.ContainerTrainingBracelet;
 import wayoftime.bloodmagic.common.item.ItemLivingTrainer;
 
-public class LivingTrainerPacket
+/**
+ * Sets the level limit of one upgrade in the training bracelet whose menu the sender has open.
+ */
+public record LivingTrainerPacket(int ghostSlot, int level) implements CustomPacketPayload
 {
-	private int slot;
-	private int ghostSlot;
-	private int level;
+	public static final Type<LivingTrainerPacket> TYPE = new Type<>(BloodMagic.rl("living_trainer"));
 
-	public LivingTrainerPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, LivingTrainerPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, LivingTrainerPacket::ghostSlot, ByteBufCodecs.VAR_INT, LivingTrainerPacket::level, LivingTrainerPacket::new);
+
+	@Override
+	public Type<LivingTrainerPacket> type()
 	{
+		return TYPE;
 	}
 
-	public LivingTrainerPacket(int slot, int ghostSlot, int level)
+	public void handle(ServerPlayer player)
 	{
-		this.slot = slot;
-		this.ghostSlot = ghostSlot;
-		this.level = level;
-	}
+		if (!(PacketGuard.openMenu(player, ContainerTrainingBracelet.class) instanceof ContainerTrainingBracelet menu))
+			return;
+		if (ghostSlot < 0 || ghostSlot >= menu.inventoryTrainer.getContainerSize())
+			return;
 
-	public static void encode(LivingTrainerPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeInt(pkt.slot);
-		buf.writeInt(pkt.ghostSlot);
-		buf.writeInt(pkt.level);
-	}
-
-	public static LivingTrainerPacket decode(FriendlyByteBuf buf)
-	{
-		LivingTrainerPacket pkt = new LivingTrainerPacket(buf.readInt(), buf.readInt(), buf.readInt());
-
-		return pkt;
-	}
-
-	public static void handle(LivingTrainerPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> sendKeyToServer(message, context.get().getSender()));
-		context.get().setPacketHandled(true);
-	}
-
-	public static void sendKeyToServer(LivingTrainerPacket msg, Player playerEntity)
-	{
-		ItemStack itemStack = ItemStack.EMPTY;
-
-		if (msg.slot > -1 && msg.slot < 9)
-		{
-			itemStack = playerEntity.getInventory().getItem(msg.slot);
-		}
-
-		if (!itemStack.isEmpty() && itemStack.getItem() instanceof ItemLivingTrainer && msg.ghostSlot != -1)
-		{
-//			((IItemFilterProvider) itemStack.getItem()).setGhostItemAmount(itemStack, msg.ghostSlot, msg.level);
-//			System.out.println("Receiving packet for the trainer. Wanted level is: " + msg.level);
-			((ItemLivingTrainer) itemStack.getItem()).setTomeLevel(itemStack, msg.ghostSlot, msg.level);
-		}
+		ItemStack stack = menu.trainerStack;
+		if (stack.getItem() instanceof ItemLivingTrainer trainer)
+			trainer.setTomeLevel(stack, ghostSlot, Mth.clamp(level, 0, 100));
 	}
 }

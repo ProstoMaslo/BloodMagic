@@ -22,7 +22,7 @@ import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.util.Constants;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;

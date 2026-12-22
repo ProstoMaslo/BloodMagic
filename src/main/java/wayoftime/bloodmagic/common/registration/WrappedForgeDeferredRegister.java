@@ -1,43 +1,22 @@
 package wayoftime.bloodmagic.common.registration;
 
-import java.util.function.UnaryOperator;
-
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.RegistryBuilder;
 
+/**
+ * A deferred register for a registry this mod owns, which it therefore also creates.
+ */
 public class WrappedForgeDeferredRegister<T> extends WrappedDeferredRegister<T>
 {
-	protected WrappedForgeDeferredRegister(String modid, IForgeRegistry<T> registry)
-	{
-		super(DeferredRegister.create(registry, modid));
-	}
-
-	/**
-	 * @apiNote For use with custom registries
-	 */
 	protected WrappedForgeDeferredRegister(String modid, ResourceKey<? extends Registry<T>> registryName)
 	{
 		super(modid, registryName);
 	}
 
-	/**
-	 * Only call this from mekanism and for custom registries
-	 */
-	public void createAndRegister(IEventBus bus, Class<T> type)
+	public void createAndRegister(IEventBus bus)
 	{
-		createAndRegister(bus, type, UnaryOperator.identity());
-	}
-
-	/**
-	 * Only call this from mekanism and for custom registries
-	 */
-	public void createAndRegister(IEventBus bus, Class<T> type, UnaryOperator<RegistryBuilder<T>> builder)
-	{
-//		internal.makeRegistry(type, () -> builder.apply(new RegistryBuilder<>()));
-		internal.makeRegistry(() -> builder.apply(new RegistryBuilder<>()));
+		internal.makeRegistry(builder -> {});
 		register(bus);
 	}
 }

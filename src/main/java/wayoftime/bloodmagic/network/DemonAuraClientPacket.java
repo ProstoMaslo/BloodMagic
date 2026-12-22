@@ -1,63 +1,35 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
 import wayoftime.bloodmagic.will.DemonWillHolder;
 
-public class DemonAuraClientPacket
+public record DemonAuraClientPacket(DemonWillHolder will) implements CustomPacketPayload
 {
-	public DemonWillHolder currentWill = new DemonWillHolder();
+	public static final Type<DemonAuraClientPacket> TYPE = new Type<>(BloodMagic.rl("demon_aura_client"));
 
-	public DemonAuraClientPacket()
-	{
+	public static final StreamCodec<RegistryFriendlyByteBuf, DemonAuraClientPacket> STREAM_CODEC = StreamCodec.of(DemonAuraClientPacket::encode, DemonAuraClientPacket::decode);
 
-	}
-
-	public DemonAuraClientPacket(DemonWillHolder holder)
-	{
-		this.currentWill = holder;
-	}
-
-	public static void encode(DemonAuraClientPacket pkt, FriendlyByteBuf buf)
+	private static void encode(RegistryFriendlyByteBuf buf, DemonAuraClientPacket packet)
 	{
 		for (EnumDemonWillType type : EnumDemonWillType.values())
-		{
-			if (pkt.currentWill.willMap.containsKey(type))
-			{
-				buf.writeDouble(pkt.currentWill.willMap.get(type));
-			} else
-			{
-				buf.writeDouble(0);
-			}
-		}
-
+			buf.writeDouble(packet.will.willMap.getOrDefault(type, 0D));
 	}
 
-	public static DemonAuraClientPacket decode(FriendlyByteBuf buf)
+	private static DemonAuraClientPacket decode(RegistryFriendlyByteBuf buf)
 	{
-		DemonAuraClientPacket pkt = new DemonAuraClientPacket();
+		DemonWillHolder holder = new DemonWillHolder();
 		for (EnumDemonWillType type : EnumDemonWillType.values())
-		{
-			pkt.currentWill.willMap.put(type, buf.readDouble());
-		}
-
-		return pkt;
+			holder.willMap.put(type, buf.readDouble());
+		return new DemonAuraClientPacket(holder);
 	}
 
-	public static void handle(DemonAuraClientPacket message, Supplier<Context> context)
+	@Override
+	public Type<DemonAuraClientPacket> type()
 	{
-		context.get().enqueueWork(() -> updateClientHolder(message.currentWill));
-		context.get().setPacketHandled(true);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public static void updateClientHolder(DemonWillHolder holder)
-	{
-		ClientHandler.currentAura = holder;
+		return TYPE;
 	}
 }

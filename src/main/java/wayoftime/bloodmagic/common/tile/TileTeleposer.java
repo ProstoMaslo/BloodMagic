@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,6 @@ import wayoftime.bloodmagic.core.data.SoulTicket;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.Utils;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -217,17 +217,17 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 	}
 
 	@Override
-	public void deserialize(CompoundTag tagCompound)
+	public void deserialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.deserialize(tagCompound);
+		super.deserialize(tagCompound, registries);
 
 		this.previousInput = tagCompound.getInt(Constants.NBT.REDSTONE);
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tagCompound)
+	public CompoundTag serialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.serialize(tagCompound);
+		super.serialize(tagCompound, registries);
 
 		tagCompound.putInt(Constants.NBT.REDSTONE, previousInput);
 

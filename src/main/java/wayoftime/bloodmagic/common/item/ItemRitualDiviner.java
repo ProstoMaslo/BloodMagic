@@ -42,7 +42,7 @@ import wayoftime.bloodmagic.ritual.Ritual;
 import wayoftime.bloodmagic.ritual.RitualComponent;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.Utils;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.RitualHelper;
 import wayoftime.bloodmagic.util.helper.TextHelper;
@@ -89,9 +89,9 @@ public class ItemRitualDiviner extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putInt(Constants.NBT.X_COORD, pos.getX());
-		tag.putInt(Constants.NBT.Y_COORD, pos.getY());
-		tag.putInt(Constants.NBT.Z_COORD, pos.getZ());
+		NBTHelper.putInt(stack, Constants.NBT.X_COORD, pos.getX());
+		NBTHelper.putInt(stack, Constants.NBT.Y_COORD, pos.getY());
+		NBTHelper.putInt(stack, Constants.NBT.Z_COORD, pos.getZ());
 	}
 
 	public BlockPos getStoredPos(ItemStack stack)
@@ -458,7 +458,7 @@ public class ItemRitualDiviner extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putInt(Constants.NBT.DIRECTION, direction.get3DDataValue());
+		NBTHelper.putInt(stack, Constants.NBT.DIRECTION, direction.get3DDataValue());
 	}
 
 	public Direction getDirection(ItemStack stack)
@@ -565,7 +565,7 @@ public class ItemRitualDiviner extends Item
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putString("current_ritual", key);
+		NBTHelper.putString(stack, "current_ritual", key);
 	}
 
 	public String getCurrentRitual(ItemStack stack)

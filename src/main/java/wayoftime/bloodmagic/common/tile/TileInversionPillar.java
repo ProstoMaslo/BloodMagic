@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import com.sun.jna.platform.win32.WinDef;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSource;
@@ -36,7 +37,6 @@ import wayoftime.bloodmagic.structures.ModDungeons;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Constants;
-
 import java.util.UUID;
 
 public class TileInversionPillar extends TileBase implements CommandSource
@@ -66,9 +66,9 @@ public class TileInversionPillar extends TileBase implements CommandSource
     }
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		CompoundTag positionTag = tag.getCompound(Constants.NBT.DUNGEON_TELEPORT_POS);
 		teleportPos = new BlockPos(positionTag.getInt(Constants.NBT.X_COORD), positionTag.getInt(Constants.NBT.Y_COORD), positionTag.getInt(Constants.NBT.Z_COORD));
@@ -82,9 +82,9 @@ public class TileInversionPillar extends TileBase implements CommandSource
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 
 		CompoundTag positionTag = new CompoundTag();
 		positionTag.putInt(Constants.NBT.X_COORD, teleportPos.getX());

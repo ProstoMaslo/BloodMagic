@@ -55,6 +55,7 @@ public class PlayerDemonWillHandler
 			if (value > max)
 			{
 				type = testType;
+				max = value;
 			}
 		}
 

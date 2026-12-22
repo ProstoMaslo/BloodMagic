@@ -1,95 +1,33 @@
 package wayoftime.bloodmagic.demonaura;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
+import wayoftime.bloodmagic.common.BloodMagicAttachments;
+import wayoftime.bloodmagic.will.DemonWillHolder;
 
 import javax.annotation.Nullable;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import wayoftime.bloodmagic.util.BMLog;
-import wayoftime.bloodmagic.will.DemonWillHolder;
-import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
-
+/**
+ * The demon will in the aura of each chunk. It is kept on the chunk itself, so it
+ * is loaded, saved and forgotten together with it.
+ * <p>
+ * Nothing here loads a chunk: one that is not loaded has no will to give and takes
+ * none.
+ */
 public class WorldDemonWillHandler
 {
-	public static ConcurrentHashMap<ResourceLocation, ConcurrentLinkedQueue<PosXY>> dirtyChunks = new ConcurrentHashMap<>();
-	static ConcurrentHashMap<ResourceLocation, WillWorld> containedWills = new ConcurrentHashMap<>();
-
+	/**
+	 * @return the aura of the chunk, for reading, or null when it is not loaded.
+	 */
 	@Nullable
-	public static DemonWillHolder getWillHolder(ResourceLocation resourceLocation, int x, int y)
-	{
-		WillChunk chunk = getWillChunk(resourceLocation, x, y);
-		if (chunk != null)
-		{
-			return chunk.getCurrentWill();
-		}
-
-		return null;
-	}
-
 	public static DemonWillHolder getWillHolder(Level world, BlockPos pos)
 	{
-		return getWillHolder(getDimensionResourceLocation(world), pos.getX() >> 4, pos.getZ() >> 4);
-	}
-
-	public static WillWorld getWillWorld(ResourceLocation rl)
-	{
-		return containedWills.get(rl);
-	}
-
-	@Nullable
-	public static WillChunk getWillChunk(ResourceLocation resourceLocation, int x, int y)
-	{
-		if (!containedWills.containsKey(resourceLocation))
-		{
-			addWillWorld(resourceLocation);
-		}
-
-		return (containedWills.get(resourceLocation)).getWillChunkAt(x, y);
-	}
-
-	public static void addWillWorld(ResourceLocation resourceLocation)
-	{
-		if (!containedWills.containsKey(resourceLocation))
-		{
-			containedWills.put(resourceLocation, new WillWorld(resourceLocation));
-			BMLog.DEBUG.info("Creating demon will cache for world {}", resourceLocation);
-		}
-	}
-
-	public static void removeWillWorld(ResourceLocation rl)
-	{
-		containedWills.remove(rl);
-		BMLog.DEBUG.info("Removing demon will cache for world {}", rl);
-	}
-
-	public static void addWillChunk(ResourceLocation resourceLocation, ChunkAccess chunk, short base, DemonWillHolder currentWill)
-	{
-		WillWorld aw = containedWills.get(resourceLocation);
-		if (aw == null)
-		{
-			aw = new WillWorld(resourceLocation);
-		}
-		aw.getWillChunks().put(new PosXY(chunk.getPos().x, chunk.getPos().z), new WillChunk(chunk, base, currentWill));
-
-		containedWills.put(resourceLocation, aw);
-	}
-
-	public static void removeWillChunk(ResourceLocation resourceLocation, int x, int y)
-	{
-		WillWorld aw = containedWills.get(resourceLocation);
-		if (aw != null)
-		{
-			WillChunk chunk = aw.getWillChunks().remove(new PosXY(x, y));
-			if (chunk != null)
-			{
-				markChunkAsDirty(chunk, resourceLocation);
-			}
-		}
+		LevelChunk chunk = getChunk(world, pos);
+		return chunk == null ? null : chunk.getData(BloodMagicAttachments.DEMON_WILL);
 	}
 
 	public static EnumDemonWillType getHighestDemonWillType(Level world, BlockPos pos)
@@ -97,14 +35,12 @@ public class WorldDemonWillHandler
 		double currentMax = 0;
 		EnumDemonWillType currentHighest = EnumDemonWillType.DEFAULT;
 
-		WillChunk willChunk = getWillChunk(world, pos);
-
-		DemonWillHolder currentWill = willChunk.getCurrentWill();
 		for (EnumDemonWillType type : EnumDemonWillType.values())
 		{
-			if (currentWill.getWill(type) > currentMax)
+			double will = getCurrentWill(world, pos, type);
+			if (will > currentMax)
 			{
-				currentMax = currentWill.getWill(type);
+				currentMax = will;
 				currentHighest = type;
 			}
 		}
@@ -112,109 +48,80 @@ public class WorldDemonWillHandler
 		return currentHighest;
 	}
 
+	/**
+	 * @return how much was drained, or could be when {@code doDrain} is false.
+	 */
 	public static double drainWill(Level world, BlockPos pos, EnumDemonWillType type, double amount, boolean doDrain)
 	{
-		WillChunk willChunk = getWillChunk(world, pos);
+		LevelChunk chunk = getChunk(world, pos);
+		if (chunk == null || amount <= 0)
+			return 0;
 
-		DemonWillHolder currentWill = willChunk.getCurrentWill();
-		double drain = Math.min(currentWill.getWill(type), amount);
-		if (!doDrain)
-		{
+		DemonWillHolder will = chunk.getData(BloodMagicAttachments.DEMON_WILL);
+		double drain = Math.min(will.getWill(type), amount);
+		if (!doDrain || drain <= 0)
 			return drain;
-		}
 
-		drain = currentWill.drainWill(type, drain);
-		markChunkAsDirty(willChunk, getDimensionResourceLocation(world));
-
+		drain = will.drainWill(type, drain);
+		chunk.setUnsaved(true);
 		return drain;
 	}
 
+	/**
+	 * @return how much was added, or could be when {@code doFill} is false.
+	 */
 	public static double fillWillToMaximum(Level world, BlockPos pos, EnumDemonWillType type, double amount, double max, boolean doFill)
 	{
-		WillChunk willChunk = getWillChunk(world, pos);
+		LevelChunk chunk = getChunk(world, pos);
+		if (chunk == null)
+			return 0;
 
-		DemonWillHolder currentWill = willChunk.getCurrentWill();
-		double fill = Math.min(amount, max - currentWill.getWill(type));
-		if (!doFill || fill <= 0)
-		{
-			return fill > 0 ? fill : 0;
-		}
+		DemonWillHolder will = chunk.getData(BloodMagicAttachments.DEMON_WILL);
+		double fill = Math.min(amount, max - will.getWill(type));
+		if (fill <= 0)
+			return 0;
+		if (!doFill)
+			return fill;
 
-		fill = currentWill.addWill(type, amount, max);
-		markChunkAsDirty(willChunk, getDimensionResourceLocation(world));
-
+		fill = will.addWill(type, amount, max);
+		chunk.setUnsaved(true);
 		return fill;
 	}
 
 	public static double fillWill(Level world, BlockPos pos, EnumDemonWillType type, double amount, boolean doFill)
 	{
-		WillChunk willChunk = getWillChunk(world, pos);
-
-		DemonWillHolder currentWill = willChunk.getCurrentWill();
+		LevelChunk chunk = getChunk(world, pos);
+		if (chunk == null)
+			return 0;
 		if (!doFill)
-		{
 			return amount;
-		}
 
-		currentWill.addWill(type, amount);
-		markChunkAsDirty(willChunk, getDimensionResourceLocation(world));
-
+		chunk.getData(BloodMagicAttachments.DEMON_WILL).addWill(type, amount);
+		chunk.setUnsaved(true);
 		return amount;
-	}
-
-	public static WillChunk getWillChunk(Level world, BlockPos pos)
-	{
-		WillChunk willChunk = getWillChunk(getDimensionResourceLocation(world), pos.getX() >> 4, pos.getZ() >> 4);
-		if (willChunk == null)
-		{
-			LevelChunk chunk = world.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-			generateWill(chunk, world);
-
-			willChunk = getWillChunk(getDimensionResourceLocation(world), pos.getX() >> 4, pos.getZ() >> 4);
-		}
-
-		return willChunk;
 	}
 
 	public static double getCurrentWill(Level world, BlockPos pos, EnumDemonWillType type)
 	{
-		WillChunk willChunk = getWillChunk(world, pos);
-
-		if (willChunk == null)
-		{
-			return 0;
-		}
-
-		DemonWillHolder currentWill = willChunk.getCurrentWill();
-		return currentWill.getWill(type);
+		DemonWillHolder will = getWillHolder(world, pos);
+		return will == null ? 0 : will.getWill(type);
 	}
 
-	private static void markChunkAsDirty(WillChunk chunk, ResourceLocation resourceLocation)
+	/**
+	 * Takes over the aura that versions before 1.21 wrote into the chunk's own data.
+	 */
+	public static void loadOldData(ChunkDataEvent.Load event)
 	{
-		if (chunk.isModified())
-		{
+		CompoundTag old = event.getData().getCompound("BloodMagic");
+		if (!old.contains("current") || !(event.getChunk() instanceof LevelChunk chunk) || chunk.hasData(BloodMagicAttachments.DEMON_WILL))
 			return;
-		}
-		PosXY pos = new PosXY(chunk.loc.x, chunk.loc.y);
-		if (!dirtyChunks.containsKey(resourceLocation))
-		{
-			dirtyChunks.put(resourceLocation, new ConcurrentLinkedQueue<>());
-		}
-		ConcurrentLinkedQueue<PosXY> dc = dirtyChunks.get(resourceLocation);
-		if (!dc.contains(pos))
-		{
-			dc.add(pos);
-		}
+
+		chunk.getData(BloodMagicAttachments.DEMON_WILL).readFromNBT(old, "current");
 	}
 
-	public static void generateWill(ChunkAccess chunk, Level world)
+	@Nullable
+	private static LevelChunk getChunk(Level world, BlockPos pos)
 	{
-		addWillChunk(getDimensionResourceLocation(world), chunk, (short) 1, new DemonWillHolder());
+		return world.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
 	}
-
-	public static ResourceLocation getDimensionResourceLocation(Level world)
-	{
-		return world.dimension().location();
-	}
-
 }

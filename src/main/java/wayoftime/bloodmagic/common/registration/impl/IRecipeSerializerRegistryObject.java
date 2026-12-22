@@ -10,7 +10,7 @@ import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 public class IRecipeSerializerRegistryObject<RECIPE extends Recipe<?>> extends WrappedRegistryObject<RecipeSerializer<RECIPE>>
 {
 
-	public IRecipeSerializerRegistryObject(RegistryObject<RecipeSerializer<RECIPE>> registryObject)
+	public IRecipeSerializerRegistryObject(DeferredHolder<?, RecipeSerializer<RECIPE>> registryObject)
 	{
 		super(registryObject);
 	}

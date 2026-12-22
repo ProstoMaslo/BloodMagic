@@ -1,71 +1,27 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.fluids.FluidStack;
+import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.tile.TileAlchemicalReactionChamber;
 
-public class ARCTanksPacket
+public record ARCTanksPacket(BlockPos pos, FluidStack input, FluidStack output) implements CustomPacketPayload
 {
-	private BlockPos pos;
-	private CompoundTag inputNBT;
-	private CompoundTag outputNBT;
+	public static final Type<ARCTanksPacket> TYPE = new Type<>(BloodMagic.rl("arctanks"));
 
-	public ARCTanksPacket()
-	{
-		pos = BlockPos.ZERO;
-		inputNBT = new CompoundTag();
-		outputNBT = new CompoundTag();
-	}
+	public static final StreamCodec<RegistryFriendlyByteBuf, ARCTanksPacket> STREAM_CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, ARCTanksPacket::pos, FluidStack.OPTIONAL_STREAM_CODEC, ARCTanksPacket::input, FluidStack.OPTIONAL_STREAM_CODEC, ARCTanksPacket::output, ARCTanksPacket::new);
 
 	public ARCTanksPacket(TileAlchemicalReactionChamber tile)
 	{
-		this(tile.getBlockPos(), tile.inputTank.writeToNBT(new CompoundTag()), tile.outputTank.writeToNBT(new CompoundTag()));
+		this(tile.getBlockPos(), tile.inputTank.getFluid().copy(), tile.outputTank.getFluid().copy());
 	}
 
-	public ARCTanksPacket(BlockPos pos, CompoundTag inputNBT, CompoundTag outputNBT)
+	@Override
+	public Type<ARCTanksPacket> type()
 	{
-		this.pos = pos;
-		this.inputNBT = inputNBT;
-		this.outputNBT = outputNBT;
-	}
-
-	public static void encode(ARCTanksPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeBlockPos(pkt.pos);
-		buf.writeNbt(pkt.inputNBT);
-		buf.writeNbt(pkt.outputNBT);
-	}
-
-	public static ARCTanksPacket decode(FriendlyByteBuf buf)
-	{
-		ARCTanksPacket pkt = new ARCTanksPacket(buf.readBlockPos(), buf.readNbt(), buf.readNbt());
-
-		return pkt;
-	}
-
-	public static void handle(ARCTanksPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> updateTanks(message.pos, message.inputNBT, message.outputNBT));
-		context.get().setPacketHandled(true);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public static void updateTanks(BlockPos pos, CompoundTag inputNBT, CompoundTag outputNBT)
-	{
-		Level world = Minecraft.getInstance().level;
-		BlockEntity tile = world.getBlockEntity(pos);
-		if (tile instanceof TileAlchemicalReactionChamber)
-		{
-			((TileAlchemicalReactionChamber) tile).inputTank.readFromNBT(inputNBT);
-			((TileAlchemicalReactionChamber) tile).outputTank.readFromNBT(outputNBT);
-		}
+		return TYPE;
 	}
 }

@@ -107,7 +107,7 @@ public class ItemAlchemyFlask extends Item
 				listnbt.add(effectinstance.save(new CompoundTag()));
 			}
 
-			compoundnbt.put("CustomPotionEffects", listnbt);
+			NBTHelper.put(stack, "CustomPotionEffects", listnbt);
 			return stack;
 		}
 	}
@@ -127,7 +127,7 @@ public class ItemAlchemyFlask extends Item
 				listnbt.add(effectHolder.write(new CompoundTag()));
 			}
 
-			compoundnbt.put("effectholder", listnbt);
+			NBTHelper.put(stack, "effectholder", listnbt);
 		}
 	}
 

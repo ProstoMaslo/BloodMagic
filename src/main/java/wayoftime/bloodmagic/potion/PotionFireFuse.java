@@ -29,7 +29,7 @@ public class PotionFireFuse extends PotionBloodMagic
 
 		int radius = amplifier + 1;
 
-		if (entity.getEffect(BloodMagicPotions.FIRE_FUSE.get()).getDuration() <= 3)
+		if (entity.getEffect(BloodMagicPotions.FIRE_FUSE).getDuration() <= 3)
 		{
 			Level.ExplosionInteraction explosion$mode = net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(entity.level(), entity)
 					? Level.ExplosionInteraction.TNT

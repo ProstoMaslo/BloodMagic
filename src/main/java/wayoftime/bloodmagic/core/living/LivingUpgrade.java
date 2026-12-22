@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.core.living;
 
+import net.minecraft.core.Holder;
+import java.util.function.BiConsumer;
+
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -8,12 +11,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.UUID;
 import java.util.function.Consumer;
-
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.JsonDeserializationContext;
@@ -23,7 +23,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.annotations.SerializedName;
-
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -194,7 +193,7 @@ public class LivingUpgrade
 
 	public interface IAttributeProvider
 	{
-		void handleAttributes(LivingStats stats, Multimap<Attribute, AttributeModifier> modifiers, UUID uuid, LivingUpgrade upgrade, int level);
+		void handleAttributes(LivingStats stats, BiConsumer<Holder<Attribute>, AttributeModifier> modifiers, ResourceLocation id, LivingUpgrade upgrade, int level);
 	}
 
 	public interface IArmorProvider

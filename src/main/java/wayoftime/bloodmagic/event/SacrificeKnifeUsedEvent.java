@@ -4,8 +4,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.Event;
 
-@Cancelable
-public class SacrificeKnifeUsedEvent extends Event
+public class SacrificeKnifeUsedEvent extends Event implements ICancellableEvent
 {
 	public final Player player;
 	public final int healthDrained;
@@ -24,7 +23,7 @@ public class SacrificeKnifeUsedEvent extends Event
 	 * @param hp                Amount of health lost
 	 * @param lpAdded           Amount of LP added to the altar
 	 *                          <p>
-	 *                          This event is {@link Cancelable}.<br>
+	 *                          This event is cancellable.<br>
 	 */
 	public SacrificeKnifeUsedEvent(Player player, boolean shouldDrainHealth, boolean shouldFillAltar, int hp, int lpAdded)
 	{

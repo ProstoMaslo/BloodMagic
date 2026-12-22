@@ -55,9 +55,8 @@ public class InventoryTrainingBracelet extends ItemInventory
 	{
 		CompoundTag nbtTagCompound = NBTHelper.read(masterStack);
 
-		if (nbtTagCompound == null)
+		if (!Utils.hasUUID(masterStack))
 		{
-			nbtTagCompound = new CompoundTag();
 
 			UUID uuid = UUID.randomUUID();
 			nbtTagCompound.putLong(Constants.NBT.MOST_SIG, uuid.getMostSignificantBits());

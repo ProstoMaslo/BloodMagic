@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -103,14 +104,14 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		holder.readFromNBT(tag, "Will");
 		internalCounter = tag.getDouble("internalCounter");
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		holder.writeToNBT(tag, "Will");
 		tag.putDouble("internalCounter", internalCounter);

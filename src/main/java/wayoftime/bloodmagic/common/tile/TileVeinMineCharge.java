@@ -1,10 +1,10 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-
 import com.mojang.datafixers.util.Pair;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -269,14 +269,14 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		internalCounter = tag.getDouble("internalCounter");
 		maxBlocks = tag.getInt("maxBlocks");
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		tag.putDouble("internalCounter", internalCounter);
 		tag.putInt("maxBlocks", maxBlocks);

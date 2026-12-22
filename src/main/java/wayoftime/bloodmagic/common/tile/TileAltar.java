@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.tile;
 
-import javax.annotation.Nonnull;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.minecraft.core.HolderLookup;
 import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +21,6 @@ public class TileAltar extends TileInventory implements IBloodAltar
 {
 	private BloodAltar bloodAltar;
 
-	private LazyOptional fluidOptional;
 	private boolean isOutputOn;
 
 	public TileAltar(BlockEntityType<?> type, BlockPos pos, BlockState state)
@@ -50,9 +49,9 @@ public class TileAltar extends TileInventory implements IBloodAltar
 	}
 
 	@Override
-	public void deserialize(CompoundTag tagCompound)
+	public void deserialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.deserialize(tagCompound);
+		super.deserialize(tagCompound, registries);
 
 		CompoundTag altarTag = tagCompound.getCompound("bloodAltar");
 
@@ -60,9 +59,9 @@ public class TileAltar extends TileInventory implements IBloodAltar
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tagCompound)
+	public CompoundTag serialize(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
-		super.serialize(tagCompound);
+		super.serialize(tagCompound, registries);
 
 		CompoundTag altarTag = new CompoundTag();
 		this.bloodAltar.writeToNBT(altarTag);
@@ -247,32 +246,10 @@ public class TileAltar extends TileInventory implements IBloodAltar
 		return bloodAltar.getAnalogSignalStrength(redstoneMode);
 	}
 
-	@Override
-	public void invalidateCaps()
+	private final IFluidHandler fluidHandler = new BloodAltar.VariableSizeFluidHandler(this.bloodAltar);
+
+	public IFluidHandler getFluidHandler()
 	{
-		super.invalidateCaps();
-		if (fluidOptional != null)
-		{
-			fluidOptional.invalidate();
-			fluidOptional = null;
-		}
-
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing)
-	{
-		if (capability == ForgeCapabilities.FLUID_HANDLER)
-		{
-			if (fluidOptional == null)
-			{
-				fluidOptional = LazyOptional.of(() -> new BloodAltar.VariableSizeFluidHandler(bloodAltar));
-			}
-			return fluidOptional.cast();
-//			return (T) bloodAltar;
-		}
-
-		return super.getCapability(capability, facing);
+		return fluidHandler;
 	}
 }

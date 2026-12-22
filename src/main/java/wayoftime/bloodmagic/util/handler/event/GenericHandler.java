@@ -1,8 +1,18 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
+import net.neoforged.neoforge.event.level.BlockDropsEvent;
+
+import wayoftime.bloodmagic.network.PacketGuard;
+import wayoftime.bloodmagic.compat.CuriosCompat;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.neoforged.bus.api.ICancellableEvent;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
-import net.neoforged.fml.common.EventBusSubscriber;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,8 +25,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
@@ -26,18 +34,15 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.living.LivingEvent.LivingJumpEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerXpEvent;
-import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.anointment.Anointment;
 import wayoftime.bloodmagic.anointment.AnointmentData;
@@ -55,7 +60,6 @@ import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.event.ItemBindEvent;
 import wayoftime.bloodmagic.event.SacrificeKnifeUsedEvent;
 import wayoftime.bloodmagic.network.BloodMagicPacketHandler;
-import wayoftime.bloodmagic.network.CycleRitualDivinerPacket;
 import wayoftime.bloodmagic.network.DemonAuraClientPacket;
 import wayoftime.bloodmagic.potion.BloodMagicPotions;
 import wayoftime.bloodmagic.util.Utils;
@@ -64,16 +68,14 @@ import wayoftime.bloodmagic.util.helper.InventoryHelper;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 import wayoftime.bloodmagic.will.DemonWillHolder;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = BloodMagic.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class GenericHandler
 {
-	public static Map<UUID, Double> bounceMap = new HashMap<>();
+	public static Map<UUID, Double> bounceMap = new ConcurrentHashMap<>();
 
 //	@SubscribeEvent
 //	public void onCheckSpawn(LivingSpawnEvent.CheckSpawn event)
@@ -94,28 +96,18 @@ public class GenericHandler
 //	}
 
 	@SubscribeEvent
-	public void onItemBurn(FurnaceFuelBurnTimeEvent event)
-	{
-		ItemStack burnStack = event.getItemStack();
-		if (!burnStack.isEmpty() && burnStack.getItem() instanceof ItemLavaCrystal)
-		{
-			event.setBurnTime(((ItemLavaCrystal) burnStack.getItem()).getBurnTime(burnStack));
-		}
-	}
-
-	@SubscribeEvent
 	public void onLivingFall(LivingFallEvent event)
 	{
 		LivingEntity eventEntityLiving = event.getEntity();
 
-		if (eventEntityLiving.hasEffect(BloodMagicPotions.HEAVY_HEART.get()))
+		if (eventEntityLiving.hasEffect(BloodMagicPotions.HEAVY_HEART))
 		{
-			int i = eventEntityLiving.getEffect(BloodMagicPotions.HEAVY_HEART.get()).getAmplifier() + 1;
+			int i = eventEntityLiving.getEffect(BloodMagicPotions.HEAVY_HEART).getAmplifier() + 1;
 			event.setDamageMultiplier(event.getDamageMultiplier() + i);
 			event.setDistance(event.getDistance() + i);
 		}
 
-		if (eventEntityLiving.hasEffect(BloodMagicPotions.BOUNCE.get()))
+		if (eventEntityLiving.hasEffect(BloodMagicPotions.BOUNCE))
 		{
 			if (eventEntityLiving instanceof Player)
 			{
@@ -137,12 +129,12 @@ public class GenericHandler
 	}
 
 	@SubscribeEvent
-	public void playerTickPost(TickEvent.PlayerTickEvent event)
+	public void playerTickPost(PlayerTickEvent.Post event)
 	{
-		if (event.phase == TickEvent.Phase.END && bounceMap.containsKey(event.player.getUUID()))
+		if (bounceMap.containsKey(event.getEntity().getUUID()))
 		{
-			double motionY = bounceMap.remove(event.player.getUUID());
-			event.player.setDeltaMovement(event.player.getDeltaMovement().multiply(1, 0, 1).add(0, motionY, 0));
+			double motionY = bounceMap.remove(event.getEntity().getUUID());
+			event.getEntity().setDeltaMovement(event.getEntity().getDeltaMovement().multiply(1, 0, 1).add(0, motionY, 0));
 		}
 	}
 
@@ -168,7 +160,7 @@ public class GenericHandler
 				if (bindable.onBind(player, held))
 				{
 					ItemBindEvent toPost = new ItemBindEvent(player, held);
-					if (NeoForge.EVENT_BUS.post(toPost)) // Allow cancellation of binding
+					if (NeoForge.EVENT_BUS.post(toPost).isCanceled()) // Allow cancellation of binding
 						return;
 
 					BindableHelper.applyBinding(held, player); // Bind item to the player
@@ -197,28 +189,9 @@ public class GenericHandler
 	}
 
 	@SubscribeEvent
-	public void onPlayerLeftClickAir(PlayerInteractEvent.LeftClickEmpty event)
-	{
-		if (event.getItemStack().getItem() instanceof ItemRitualDiviner)
-		{
-			BloodMagicPacketHandler.INSTANCE.sendToServer(new CycleRitualDivinerPacket(event.getEntity().getInventory().selected));
-		}
-	}
-
-	@SubscribeEvent
-	// make cycling the diviner also work on clicking on a block instead of only on clicking nothing
-	public void onPlayerLeftClickBlock(PlayerInteractEvent.LeftClickBlock event)
-	{
-		if (event.getItemStack().getItem() instanceof ItemRitualDiviner)
-		{
-			BloodMagicPacketHandler.INSTANCE.sendToServer(new CycleRitualDivinerPacket(event.getEntity().getInventory().selected));
-		}
-	}
-
-	@SubscribeEvent
 	// Called when an entity is set to be hurt. Called before vanilla armour
 	// calculations.
-	public void onLivingHurt(LivingHurtEvent event)
+	public void onLivingHurt(LivingIncomingDamageEvent event)
 	{
 		Entity sourceEntity = event.getSource().getEntity();
 		LivingEntity living = event.getEntity();
@@ -271,20 +244,45 @@ public class GenericHandler
 			}
 		}
 
-		if (!event.getSource().is(DamageTypes.MAGIC) && living.hasEffect(BloodMagicPotions.OBSIDIAN_CLOAK.get()))
+		if (!event.getSource().is(DamageTypes.MAGIC) && living.hasEffect(BloodMagicPotions.OBSIDIAN_CLOAK))
 		{
-			float modifier = (float) (1 - 0.2 * (1 + living.getEffect(BloodMagicPotions.OBSIDIAN_CLOAK.get()).getAmplifier()));
+			float modifier = (float) (1 - 0.2 * (1 + living.getEffect(BloodMagicPotions.OBSIDIAN_CLOAK).getAmplifier()));
 			event.setAmount((float) (event.getAmount() * Math.max(0, modifier)));
 		}
 	}
 
 	@SubscribeEvent
-	public void onPlayerClick(PlayerInteractEvent event)
+	public void onClick(PlayerInteractEvent.RightClickItem event)
 	{
-		if (!event.isCancelable())
-		{
-			return;
-		}
+		onPlayerClick(event);
+	}
+
+	@SubscribeEvent
+	public void onClick(PlayerInteractEvent.RightClickBlock event)
+	{
+		onPlayerClick(event);
+	}
+
+	@SubscribeEvent
+	public void onClick(PlayerInteractEvent.EntityInteract event)
+	{
+		onPlayerClick(event);
+	}
+
+	@SubscribeEvent
+	public void onClick(PlayerInteractEvent.EntityInteractSpecific event)
+	{
+		onPlayerClick(event);
+	}
+
+	@SubscribeEvent
+	public void onClick(PlayerInteractEvent.LeftClickBlock event)
+	{
+		onPlayerClick(event);
+	}
+
+	private static <E extends PlayerInteractEvent & ICancellableEvent> void onPlayerClick(E event)
+	{
 
 		Player sourcePlayer = event.getEntity();
 		if (LivingUtil.hasFullSet(sourcePlayer))
@@ -318,7 +316,7 @@ public class GenericHandler
 	@SubscribeEvent
 	// Called after armour calculations (including LivingHurtEvent) are parsed.
 	// Damage that the player should receive after armour/absorption hearts.
-	public void onLivingDamage(LivingDamageEvent event)
+	public void onLivingDamage(LivingDamageEvent.Post event)
 	{
 		Entity sourceEntity = event.getSource().getEntity();
 		LivingEntity living = event.getEntity();
@@ -333,12 +331,12 @@ public class GenericHandler
 
 				if (sourcePlayer.isSprinting())
 				{
-					LivingUtil.applyNewExperience(sourcePlayer, LivingArmorRegistrar.UPGRADE_SPRINT_ATTACK.get(), event.getAmount());
+					LivingUtil.applyNewExperience(sourcePlayer, LivingArmorRegistrar.UPGRADE_SPRINT_ATTACK.get(), event.getNewDamage());
 				}
 
 				if (!event.getSource().is(DamageTypeTags.IS_PROJECTILE))
 				{
-					LivingUtil.applyNewExperience(sourcePlayer, LivingArmorRegistrar.UPGRADE_MELEE_DAMAGE.get(), event.getAmount());
+					LivingUtil.applyNewExperience(sourcePlayer, LivingArmorRegistrar.UPGRADE_MELEE_DAMAGE.get(), event.getNewDamage());
 				}
 
 				int battleHungryLevel = stats.getLevel(LivingArmorRegistrar.DOWNGRADE_BATTLE_HUNGRY.get().getKey());
@@ -401,15 +399,15 @@ public class GenericHandler
 //				{
 ////					LivingStats stats = LivingStats.fromPlayer(player);
 ////					stats.addExperience(LivingArmorRegistrar.TEST_UPGRADE.get().getKey(), 10);
-//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_ARROW_PROTECT.get(), event.getAmount());
+//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_ARROW_PROTECT.get(), event.getNewDamage());
 //				} else
 //				{
-//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_PHYSICAL_PROTECT.get(), event.getAmount());
+//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_PHYSICAL_PROTECT.get(), event.getNewDamage());
 //				}
 //
 //				if (event.getSource() == DamageSource.FALL)
 //				{
-//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_FALL_PROTECT.get(), event.getAmount());
+//					LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_FALL_PROTECT.get(), event.getNewDamage());
 //				}
 //			}
 //		}
@@ -457,17 +455,13 @@ public class GenericHandler
 	public void onExperiencePickup(PlayerXpEvent.PickupXp event)
 	{
 		Player player = event.getEntity();
-		Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, player);
-
-		if (entry != null)
+		Optional<EnchantedItemInUse> mending = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
+		if (mending.isPresent())
 		{
-			ItemStack itemStack = entry.getValue();
-			if (!itemStack.isEmpty() && itemStack.isDamaged())
-			{
-				int i = Math.min(xpToDurability(event.getOrb().value), itemStack.getDamageValue());
-				event.getOrb().value -= durabilityToXp(i);
-				itemStack.setDamageValue(itemStack.getDamageValue() - i);
-			}
+			ItemStack itemStack = mending.get().itemStack();
+			int i = Math.min(xpToDurability(event.getOrb().value), itemStack.getDamageValue());
+			event.getOrb().value -= durabilityToXp(i);
+			itemStack.setDamageValue(itemStack.getDamageValue() - i);
 		}
 
 		if (!player.getCommandSenderWorld().isClientSide)
@@ -498,8 +492,7 @@ public class GenericHandler
 	{
 		if (player instanceof ServerPlayer)
 		{
-			BlockPos pos = player.blockPosition();
-			DemonWillHolder holder = WorldDemonWillHandler.getWillHolder(WorldDemonWillHandler.getDimensionResourceLocation(player.level()), pos.getX() >> 4, pos.getZ() >> 4);
+			DemonWillHolder holder = WorldDemonWillHandler.getWillHolder(player.level(), player.blockPosition());
 			if (holder != null)
 			{
 				BloodMagic.packetHandler.sendTo(new DemonAuraClientPacket(holder), (ServerPlayer) player);
@@ -539,15 +532,13 @@ public class GenericHandler
 		}
 	}
 
-	public static Map<UUID, Double> posXMap = new HashMap<>();
-	public static Map<UUID, Double> posZMap = new HashMap<>();
-	public static Map<UUID, Integer> foodMap = new HashMap<>();
+	public static Map<UUID, Double> posXMap = new ConcurrentHashMap<>();
+	public static Map<UUID, Double> posZMap = new ConcurrentHashMap<>();
+	public static Map<UUID, Integer> foodMap = new ConcurrentHashMap<>();
 
-	Map<UUID, TargetGoal> goalMap = new HashMap<>();
-	Map<UUID, MeleeAttackGoal> attackGoalMap = new HashMap<>();
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
-	public void onEntityUpdate(LivingEvent.LivingTickEvent event)
+	public void onEntityUpdate(PlayerTickEvent.Pre event)
 	{
 		if (event.getEntity().level().isClientSide)
 		{
@@ -823,31 +814,6 @@ public class GenericHandler
 			{
 				boolean hasAnointmentChanged = false;
 
-				if (holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()) >= 1)
-				{
-					int bonusLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FORTUNE, player.getMainHandItem());
-					int exp = event.getState().getExpDrop(event.getLevel(), event.getLevel().getRandom(), event.getPos(), bonusLevel, holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()));
-					event.setExpToDrop(exp);
-				}
-
-				int hiddenLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get());
-				if (hiddenLevel > 0)
-				{
-					double expBonus = AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get().getBonusValue("exp", hiddenLevel).doubleValue();
-
-					if (event.getExpToDrop() > 0 && expBonus > 0)
-					{
-						int expAdded = (int) expBonus + (expBonus % 1 > event.getLevel().getRandom().nextDouble() ? 1
-								: 0);
-						event.setExpToDrop(event.getExpToDrop() + expAdded);
-
-						if (holder.consumeAnointmentDurability(heldStack, EquipmentSlot.MAINHAND, AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get(), player))
-						{
-							hasAnointmentChanged = true;
-						}
-					}
-				}
-
 				int repairLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_WEAPON_REPAIR.get());
 				if (repairLevel > 0)
 				{
@@ -883,7 +849,7 @@ public class GenericHandler
 	@SubscribeEvent
 	public void onJump(LivingJumpEvent event)
 	{
-		if (event.getEntity().hasEffect(BloodMagicPotions.GROUNDED.get()))
+		if (event.getEntity().hasEffect(BloodMagicPotions.GROUNDED))
 		{
 			Vec3 motion = event.getEntity().getDeltaMovement();
 			motion = motion.multiply(1, 0, 1);
@@ -908,7 +874,6 @@ public class GenericHandler
 		}
 	}
 
-	private static final Map<ItemStack, Double> rollMap = new HashMap<ItemStack, Double>();
 
 	@SubscribeEvent
 	public void onEntityUseTick(LivingEntityUseItemEvent.Tick event)
@@ -924,15 +889,9 @@ public class GenericHandler
 			int quickDrawLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_QUICK_DRAW.get());
 			if (quickDrawLevel > 0)
 			{
-				double amount = rollMap.getOrDefault(stack, 0D) + AnointmentRegistrar.ANOINTMENT_QUICK_DRAW.get().getBonusValue("speed", quickDrawLevel).doubleValue();
-				if (amount >= 1)
-				{
-					int drawReduction = (int) amount;
-					event.setDuration(event.getDuration() - drawReduction);
-				} else
-				{
-					rollMap.put(stack, amount);
-				}
+				double speed = AnointmentRegistrar.ANOINTMENT_QUICK_DRAW.get().getBonusValue("speed", quickDrawLevel).doubleValue();
+				int drawReduction = (int) speed + (speed % 1 > event.getEntity().getRandom().nextDouble() ? 1 : 0);
+				event.setDuration(event.getDuration() - drawReduction);
 			}
 		}
 	}
@@ -943,8 +902,8 @@ public class GenericHandler
 		ItemStack stack = event.getItem();
 		if (stack.getItem() instanceof CrossbowItem)
 		{
-			int i = stack.getUseDuration() - event.getDuration();
-			float f = getCharge(i, stack);
+			int i = stack.getUseDuration(event.getEntity()) - event.getDuration();
+			float f = (float) i / CrossbowItem.getChargeDuration(stack, event.getEntity());
 			if (f < 0)
 			{
 				return;
@@ -1069,33 +1028,7 @@ public class GenericHandler
 		}
 	}
 
-	@SubscribeEvent
-	public void onCheckLooting(LootingLevelEvent event)
-	{
-		DamageSource source = event.getDamageSource();
-		if (source == null)
-		{
-			return;
-		}
-		Entity entity = source.getEntity();
-		if (entity instanceof Player)
-		{
-			ItemStack heldStack = ((Player) entity).getMainHandItem();
-			AnointmentHolder holder = AnointmentHolder.fromItemStack(heldStack);
-			if (holder == null)
-			{
-				return;
-			}
-
-			int plunderLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get());
-			if (plunderLevel > 0)
-			{
-				event.setLootingLevel(event.getLootingLevel() + plunderLevel);
-			}
-		}
-	}
-
-	public static Map<UUID, Integer> curiosLevelMap = new HashMap<>();
+	public static Map<UUID, Integer> curiosLevelMap = new ConcurrentHashMap<>();
 
 	@SubscribeEvent
 	public void onLivingEquipmentChange(LivingEquipmentChangeEvent event)
@@ -1117,7 +1050,7 @@ public class GenericHandler
 							int curiosLevel = stats.getLevel(LivingArmorRegistrar.UPGRADE_CURIOS_SOCKET.get().getKey());
 							if (curiosLevelMap.getOrDefault(uuid, 0) != curiosLevel)
 							{ // Cache level does not match new level
-								curiosLevelMap.put(uuid, BloodMagic.curiosCompat.recalculateCuriosSlots(player));
+								curiosLevelMap.put(uuid, CURIOS.recalculateCuriosSlots(player));
 							}
 						} else if (curiosLevelMap.getOrDefault(uuid, 0) != 0)
 						{
@@ -1126,28 +1059,11 @@ public class GenericHandler
 
 					} else if (curiosLevelMap.getOrDefault(uuid, 0) != 0)
 					{ // cache has an upgrade that needs to be removed
-						curiosLevelMap.put(uuid, BloodMagic.curiosCompat.recalculateCuriosSlots(player));
+						curiosLevelMap.put(uuid, CURIOS.recalculateCuriosSlots(player));
 					}
 				}
 			}
 		}
-	}
-
-	private static float getCharge(int useTime, ItemStack stack)
-	{
-		float f = (float) useTime / (float) getChargeTime(stack);
-		if (f > 1.0F)
-		{
-			f = 1.0F;
-		}
-
-		return f;
-	}
-
-	public static int getChargeTime(ItemStack stack)
-	{
-		int i = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.QUICK_CHARGE, stack);
-		return i == 0 ? 25 : 25 - 5 * i;
 	}
 
 	@SubscribeEvent
@@ -1160,5 +1076,78 @@ public class GenericHandler
 				LivingUtil.applyNewExperience(player, LivingArmorRegistrar.UPGRADE_GILDED.get(), 1);
 			}
 		}
+	}
+
+	/** Only touched when Curios is loaded, so its classes are not needed otherwise. */
+	private static final class CURIOS
+	{
+		private static final CuriosCompat COMPAT = new CuriosCompat();
+
+		private static int recalculateCuriosSlots(Player player)
+		{
+			return COMPAT.recalculateCuriosSlots(player);
+		}
+	}
+
+	/**
+	 * Drops what is remembered about a player who leaves, so that nothing of it piles
+	 * up or is applied when they return.
+	 */
+	@SubscribeEvent
+	public void onLogout(PlayerEvent.PlayerLoggedOutEvent event)
+	{
+		UUID id = event.getEntity().getUUID();
+		bounceMap.remove(id);
+		posXMap.remove(id);
+		posZMap.remove(id);
+		foodMap.remove(id);
+		curiosLevelMap.remove(id);
+		if (event.getEntity() instanceof ServerPlayer player)
+			PacketGuard.forget(player);
+	}
+
+	/**
+	 * What the anointments of a tool do to the experience of a block broken with it.
+	 */
+	@SubscribeEvent
+	public void onBlockDrops(BlockDropsEvent event)
+	{
+		if (!(event.getBreaker() instanceof Player player) || event.getDroppedExperience() <= 0)
+			return;
+
+		ItemStack tool = event.getTool();
+		AnointmentHolder holder = AnointmentHolder.fromItemStack(tool);
+		if (holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_SILK_TOUCH.get()) > 0)
+		{
+			event.setDroppedExperience(0);
+			return;
+		}
+
+		int level = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get());
+		double bonus = AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get().getBonusValue("exp", level).doubleValue();
+		if (level <= 0 || bonus <= 0)
+			return;
+
+		event.setDroppedExperience(event.getDroppedExperience() + (int) bonus + (bonus % 1 > event.getLevel().getRandom().nextDouble() ? 1 : 0));
+
+		// The tool of the event is a copy, so the one in the hand is worn down.
+		ItemStack held = player.getMainHandItem();
+		AnointmentHolder heldHolder = AnointmentHolder.fromItemStack(held);
+		if (heldHolder.consumeAnointmentDurability(held, EquipmentSlot.MAINHAND, AnointmentRegistrar.ANOINTMENT_HIDDEN_KNOWLEDGE.get(), player))
+			heldHolder.toItemStack(held);
+	}
+
+	/**
+	 * The looting anointment counts as levels of the enchantment.
+	 */
+	@SubscribeEvent
+	public void onEnchantmentLevel(GetEnchantmentLevelEvent event)
+	{
+		if (!event.isTargetting(Enchantments.LOOTING) || !NBTHelper.hasTag(event.getStack()))
+			return;
+
+		int level = AnointmentHolder.fromItemStack(event.getStack()).getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get());
+		if (level > 0)
+			event.getHolder(Enchantments.LOOTING).ifPresent(looting -> event.getEnchantments().set(looting, event.getEnchantments().getLevel(looting) + level));
 	}
 }

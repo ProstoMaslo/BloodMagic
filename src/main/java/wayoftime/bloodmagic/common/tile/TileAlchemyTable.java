@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.neoforged.neoforge.items.IItemHandler;
+import javax.annotation.Nullable;
+
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -35,7 +39,6 @@ import wayoftime.bloodmagic.recipe.RecipeAlchemyTable;
 import wayoftime.bloodmagic.recipe.flask.RecipePotionFlaskBase;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -158,9 +161,9 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		isSlave = tag.getBoolean("isSlave");
 		direction = Direction.from3DDataValue(tag.getInt(Constants.NBT.DIRECTION));
@@ -184,9 +187,9 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 
 		tag.putBoolean("isSlave", isSlave);
 		tag.putInt(Constants.NBT.DIRECTION, direction.get3DDataValue());
@@ -213,27 +216,6 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 		}
 
 		return tag;
-	}
-
-	@Override
-	public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction facing)
-	{
-		if (facing != null && capability == ForgeCapabilities.ITEM_HANDLER)
-		{
-			if (this.isSlave())
-			{
-				BlockEntity tile = getLevel().getBlockEntity(connectedPos);
-				if (tile instanceof TileAlchemyTable && !((TileAlchemyTable) tile).isSlave)
-				{
-					return (LazyOptional<T>) tile.getCapability(capability, facing);
-				}
-			} else
-			{
-				return super.getCapability(capability, facing);
-			}
-		}
-
-		return super.getCapability(capability, facing);
 	}
 
 	@Override
@@ -744,5 +726,17 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 	public Component getDisplayName()
 	{
 		return Component.literal("Alchemy Table");
+	}
+
+	/**
+	 * Both halves of the table show the inventory of the main half.
+	 */
+	@Override
+	@Nullable
+	public IItemHandler getItemHandler(@Nullable Direction side)
+	{
+		if (side != null && isSlave())
+			return getLevel().isLoaded(connectedPos) && getLevel().getBlockEntity(connectedPos) instanceof TileAlchemyTable table && !table.isSlave ? table.getItemHandler(side) : null;
+		return super.getItemHandler(side);
 	}
 }

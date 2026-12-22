@@ -1,11 +1,11 @@
 package wayoftime.bloodmagic.core.data;
 
+import net.minecraft.core.HolderLookup;
 import wayoftime.bloodmagic.BloodMagic;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Player;
@@ -43,7 +43,7 @@ public class BMWorldSavedData extends SavedData
 		return soulNetworks.get(playerId);
 	}
 
-	public static BMWorldSavedData load(CompoundTag tagCompound)
+	public static BMWorldSavedData load(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
 		BMWorldSavedData worldData = new BMWorldSavedData();
 		ListTag networkData = tagCompound.getList("networkData", 10);
@@ -62,7 +62,7 @@ public class BMWorldSavedData extends SavedData
 	}
 
 //	@Override
-//	public void load(CompoundTag tagCompound)
+//	public void load(CompoundTag tagCompound, HolderLookup.Provider registries)
 //	{
 //		ListTag networkData = tagCompound.getList("networkData", 10);
 //
@@ -78,7 +78,7 @@ public class BMWorldSavedData extends SavedData
 //	}
 
 	@Override
-	public CompoundTag save(CompoundTag tagCompound)
+	public CompoundTag save(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
 		ListTag networkData = new ListTag();
 		for (SoulNetwork soulNetwork : soulNetworks.values()) networkData.add(soulNetwork.serializeNBT());

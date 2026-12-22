@@ -112,7 +112,7 @@ public class ItemSigilTeleposition extends ItemSigilBase
 				if (onBind(player, stack))
 				{
 					ItemBindEvent toPost = new ItemBindEvent(player, stack);
-					if (!NeoForge.EVENT_BUS.post(toPost))
+					if (!NeoForge.EVENT_BUS.post(toPost).isCanceled())
 						BindableHelper.applyBinding(stack, player);
 				}
 			}
@@ -131,9 +131,9 @@ public class ItemSigilTeleposition extends ItemSigilBase
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putInt(Constants.NBT.X_COORD, pos.getX());
-		tag.putInt(Constants.NBT.Y_COORD, pos.getY());
-		tag.putInt(Constants.NBT.Z_COORD, pos.getZ());
+		NBTHelper.putInt(stack, Constants.NBT.X_COORD, pos.getX());
+		NBTHelper.putInt(stack, Constants.NBT.Y_COORD, pos.getY());
+		NBTHelper.putInt(stack, Constants.NBT.Z_COORD, pos.getZ());
 	}
 
 	public BlockPos getStoredPos(ItemStack stack)

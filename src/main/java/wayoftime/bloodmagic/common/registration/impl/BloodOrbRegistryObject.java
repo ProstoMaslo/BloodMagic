@@ -6,7 +6,7 @@ import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 
 public class BloodOrbRegistryObject<ORB extends BloodOrb> extends WrappedRegistryObject<ORB>
 {
-	public BloodOrbRegistryObject(RegistryObject<ORB> registryObject)
+	public BloodOrbRegistryObject(DeferredHolder<?, ORB> registryObject)
 	{
 		super(registryObject);
 	}

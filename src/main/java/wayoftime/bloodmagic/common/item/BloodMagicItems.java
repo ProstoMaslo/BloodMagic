@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
-import wayoftime.bloodmagic.client.sounds.SoundRegistry;
+import wayoftime.bloodmagic.common.registries.SoundRegistry;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.fluid.BloodMagicFluids;
 import wayoftime.bloodmagic.common.item.arc.ItemARCToolBase;
@@ -56,11 +56,11 @@ public class BloodMagicItems
 	public static final DeferredRegister<Item> BASICITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, BloodMagic.MODID);
 	public static final DeferredRegister<Item> DECORATIVE_DUNGEON = DeferredRegister.create(BuiltInRegistries.ITEM, BloodMagic.MODID);
 
-	public static final BloodOrbDeferredHolder<?, BloodOrb> ORB_WEAK = BLOOD_ORBS.register("weakbloodorb", () -> new BloodOrb(BloodMagic.rl("weakbloodorb"), 1, 5000, 2));
-	public static final BloodOrbDeferredHolder<?, BloodOrb> ORB_APPRENTICE = BLOOD_ORBS.register("apprenticebloodorb", () -> new BloodOrb(BloodMagic.rl("apprenticebloodorb"), 2, 25000, 5));
-	public static final BloodOrbDeferredHolder<?, BloodOrb> ORB_MAGICIAN = BLOOD_ORBS.register("magicianbloodorb", () -> new BloodOrb(BloodMagic.rl("magicianbloodorb"), 3, 150000, 15));
-	public static final BloodOrbDeferredHolder<?, BloodOrb> ORB_MASTER = BLOOD_ORBS.register("masterbloodorb", () -> new BloodOrb(BloodMagic.rl("masterbloodorb"), 4, 1000000, 25));
-	public static final BloodOrbDeferredHolder<?, BloodOrb> ORB_ARCHMAGE = BLOOD_ORBS.register("archmagebloodorb", () -> new BloodOrb(BloodMagic.rl("archmagebloodorb"), 5, 10000000, 50));
+	public static final BloodOrbRegistryObject<BloodOrb> ORB_WEAK = BLOOD_ORBS.register("weakbloodorb", () -> new BloodOrb(BloodMagic.rl("weakbloodorb"), 1, 5000, 2));
+	public static final BloodOrbRegistryObject<BloodOrb> ORB_APPRENTICE = BLOOD_ORBS.register("apprenticebloodorb", () -> new BloodOrb(BloodMagic.rl("apprenticebloodorb"), 2, 25000, 5));
+	public static final BloodOrbRegistryObject<BloodOrb> ORB_MAGICIAN = BLOOD_ORBS.register("magicianbloodorb", () -> new BloodOrb(BloodMagic.rl("magicianbloodorb"), 3, 150000, 15));
+	public static final BloodOrbRegistryObject<BloodOrb> ORB_MASTER = BLOOD_ORBS.register("masterbloodorb", () -> new BloodOrb(BloodMagic.rl("masterbloodorb"), 4, 1000000, 25));
+	public static final BloodOrbRegistryObject<BloodOrb> ORB_ARCHMAGE = BLOOD_ORBS.register("archmagebloodorb", () -> new BloodOrb(BloodMagic.rl("archmagebloodorb"), 5, 10000000, 50));
 //	public static final DeferredRegister<BloodOrb> BLOOD_ORBS = DeferredRegister.create(RegistrarBloodMagic.BLOOD_ORBS, BloodMagic.MODID);
 
 //	public static final DeferredHolder<Item, Item> BLOODSTONE_ITEM = ITEMS.register("ruby_block", () -> new BlockItem(BloodMagicBlocks.BLOODSTONE.get(), new Item.Properties().group(BloodMagic.TAB)));

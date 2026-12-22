@@ -1,14 +1,11 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import net.minecraft.core.HolderLookup;
 import java.util.LinkedList;
 import java.util.List;
-
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.apache.commons.lang3.tuple.Triple;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -52,9 +49,9 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 		CompoundTag masterTag = new CompoundTag();
 		masterTag.putInt(Constants.NBT.X_COORD, masterPos.getX());
 		masterTag.putInt(Constants.NBT.Y_COORD, masterPos.getY());
@@ -75,9 +72,9 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 		connectionList.clear();
 		CompoundTag masterTag = tag.getCompound(Constants.NBT.ROUTING_MASTER);
 		masterPos = new BlockPos(masterTag.getInt(Constants.NBT.X_COORD), masterTag.getInt(Constants.NBT.Y_COORD), masterTag.getInt(Constants.NBT.Z_COORD));
@@ -307,17 +304,5 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 			boundingBox = super.getRenderBoundingBox().inflate(5);
 		}
 		return boundingBox;
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing)
-	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER && facing != null)
-		{
-			return LazyOptional.empty();
-		}
-
-		return super.getCapability(capability, facing);
 	}
 }

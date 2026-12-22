@@ -6,7 +6,7 @@ import wayoftime.bloodmagic.common.registration.WrappedRegistryObject;
 
 public class AnointmentRegistryObject<AN extends Anointment> extends WrappedRegistryObject<AN>
 {
-	public AnointmentRegistryObject(RegistryObject<AN> registryObject)
+	public AnointmentRegistryObject(DeferredHolder<?, AN> registryObject)
 	{
 		super(registryObject);
 	}

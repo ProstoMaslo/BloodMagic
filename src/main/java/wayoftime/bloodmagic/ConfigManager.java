@@ -10,14 +10,9 @@ import com.google.common.collect.ImmutableList;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
 import net.neoforged.fml.event.config.ModConfigEvent;
-import wayoftime.bloodmagic.client.hud.ElementRegistry;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
 
-@EventBusSubscriber(modid = BloodMagic.MODID, bus = Bus.MOD)
 public class ConfigManager
 {
 	private static final Logger LOGGER = LogManager.getLogger();
@@ -128,13 +123,20 @@ public class ConfigManager
 		}
 	}
 
-	@SubscribeEvent
-	public static void onCommonReload(ModConfigEvent ev)
+	public static void onConfigLoad(ModConfigEvent.Loading event)
 	{
-		if (ev.getConfig().getSpec().equals(COMMON_SPEC))
-		{
+		apply(event);
+	}
+
+	public static void onConfigReload(ModConfigEvent.Reloading event)
+	{
+		apply(event);
+	}
+
+	private static void apply(ModConfigEvent event)
+	{
+		if (event.getConfig().getSpec() == COMMON_SPEC)
 			BloodMagic.handleConfigValues(BloodMagicAPI.INSTANCE);
-		}
 	}
 
 	public static final ClientConfig CLIENT;
@@ -195,15 +197,5 @@ public class ConfigManager
 //			builder.pop();
 		}
 
-	}
-
-	@SubscribeEvent
-	public static void onClientReload(ModConfigEvent ev)
-	{
-		if (ev.getConfig().getSpec().equals(CLIENT_SPEC))
-		{
-			System.out.println("Reloading...?");
-			ElementRegistry.readConfig();
-		}
 	}
 }

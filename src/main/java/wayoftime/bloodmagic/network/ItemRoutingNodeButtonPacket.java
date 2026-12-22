@@ -1,69 +1,45 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
+import wayoftime.bloodmagic.BloodMagic;
+import wayoftime.bloodmagic.common.container.tile.ContainerItemRoutingNode;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import wayoftime.bloodmagic.common.tile.routing.TileFilteredRoutingNode;
-
-public class ItemRoutingNodeButtonPacket
+/**
+ * A button of the routing node screen: 0 to 5 choose a side, the two others change its priority.
+ * The node is the one whose menu the sender has open.
+ */
+public record ItemRoutingNodeButtonPacket(int button) implements CustomPacketPayload
 {
-	private BlockPos pos;
-	private int buttonPress;
+	public static final Type<ItemRoutingNodeButtonPacket> TYPE = new Type<>(BloodMagic.rl("item_routing_node_button"));
 
-	public ItemRoutingNodeButtonPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, ItemRoutingNodeButtonPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ItemRoutingNodeButtonPacket::button, ItemRoutingNodeButtonPacket::new);
+
+	public static final int INCREASE_PRIORITY = 6;
+	public static final int DECREASE_PRIORITY = 7;
+
+	@Override
+	public Type<ItemRoutingNodeButtonPacket> type()
 	{
-		this(BlockPos.ZERO, 0);
+		return TYPE;
 	}
 
-	public ItemRoutingNodeButtonPacket(BlockPos pos, int buttonPress)
+	public void handle(ServerPlayer player)
 	{
-		this.pos = pos;
-		this.buttonPress = buttonPress;
-	}
+		if (!(PacketGuard.openMenu(player, ContainerItemRoutingNode.class) instanceof ContainerItemRoutingNode menu))
+			return;
 
-	public static void encode(ItemRoutingNodeButtonPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeBlockPos(pkt.pos);
-		buf.writeInt(pkt.buttonPress);
-	}
-
-	public static ItemRoutingNodeButtonPacket decode(FriendlyByteBuf buf)
-	{
-		ItemRoutingNodeButtonPacket pkt = new ItemRoutingNodeButtonPacket(buf.readBlockPos(), buf.readInt());
-
-		return pkt;
-	}
-
-	public static void handle(ItemRoutingNodeButtonPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> {
-			Player player = context.get().getSender();
-			if (player == null || player.level().isClientSide)
-			{
-				return;
-			}
-			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
-			if (tile instanceof TileFilteredRoutingNode)
-			{
-				int buttonPress = message.buttonPress;
-				if (buttonPress >= 6)
-				{
-					if (buttonPress == 6)
-					{
-						((TileFilteredRoutingNode) tile).incrementCurrentPriotiryToMaximum(9);
-					} else if (buttonPress == 7)
-					{
-						((TileFilteredRoutingNode) tile).decrementCurrentPriority();
-					}
-				} else
-				{
-					((TileFilteredRoutingNode) tile).swapFilters(buttonPress);
-				}
-			}
-		});
-		context.get().setPacketHandled(true);
+		switch (button)
+		{
+		case 0, 1, 2, 3, 4, 5 -> menu.tileNode.swapFilters(button);
+		case INCREASE_PRIORITY -> menu.tileNode.incrementCurrentPriotiryToMaximum(9);
+		case DECREASE_PRIORITY -> menu.tileNode.decrementCurrentPriority();
+		default ->
+		{
+		}
+		}
 	}
 }

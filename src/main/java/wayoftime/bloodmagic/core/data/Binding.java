@@ -9,10 +9,8 @@ import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.NbtUtils;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 
-public class Binding implements INBTSerializable<CompoundTag>
+public class Binding
 {
 	private UUID uuid;
 	private String name;
@@ -28,20 +26,18 @@ public class Binding implements INBTSerializable<CompoundTag>
 		// No-op
 	}
 
-	@Override
 	public CompoundTag serializeNBT()
 	{
 		CompoundTag tag = new CompoundTag();
 //		tag.put("id", NBTUtil.writeUniqueId(uuid));
-		tag.put("id", NbtUtils.createUUID(uuid));
-		tag.putString("name", name);
+		tag.putUUID("id", uuid);
+		tag.putString("name", name == null ? "" : name);
 		return tag;
 	}
 
-	@Override
 	public void deserializeNBT(CompoundTag nbt)
 	{
-		this.uuid = NbtUtils.loadUUID(nbt.get("id"));
+		this.uuid = nbt.getUUID("id");
 		this.name = nbt.getString("name");
 	}
 
@@ -74,12 +70,12 @@ public class Binding implements INBTSerializable<CompoundTag>
 			return null;
 
 		Tag bindingTag = NBTHelper.read(stack).get("binding");
-		if (bindingTag == null || bindingTag.getId() != 10) // Make sure it's both a tag compound and that it has actual
+		if (!(bindingTag instanceof CompoundTag data) || !data.hasUUID("id")) // Make sure it's both a tag compound and that it has actual
 															// data.
 			return null;
 
 		Binding binding = new Binding();
-		binding.deserializeNBT((CompoundTag) bindingTag);
+		binding.deserializeNBT(data);
 		return binding;
 	}
 

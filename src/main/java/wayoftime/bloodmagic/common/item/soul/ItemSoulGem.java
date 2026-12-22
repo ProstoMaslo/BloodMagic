@@ -148,7 +148,7 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 
 		CompoundTag tag = NBTHelper.read(soulGemStack);
 
-		tag.putDouble(Constants.NBT.SOULS, souls);
+		NBTHelper.putDouble(soulGemStack, Constants.NBT.SOULS, souls);
 	}
 
 	@Override
@@ -206,13 +206,13 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 		{
 			if (tag.contains(Constants.NBT.WILL_TYPE))
 			{
-				tag.remove(Constants.NBT.WILL_TYPE);
+				NBTHelper.remove(soulGemStack, Constants.NBT.WILL_TYPE);
 			}
 
 			return;
 		}
 
-		tag.putString(Constants.NBT.WILL_TYPE, type.toString());
+		NBTHelper.putString(soulGemStack, Constants.NBT.WILL_TYPE, type.toString());
 	}
 
 	@Override

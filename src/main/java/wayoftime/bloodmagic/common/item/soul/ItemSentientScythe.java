@@ -597,7 +597,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putString(Constants.NBT.WILL_TYPE, type.toString());
+		NBTHelper.putString(stack, Constants.NBT.WILL_TYPE, type.toString());
 	}
 
 	@Override
@@ -750,7 +750,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_DAMAGE, damage);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_DAMAGE, damage);
 	}
 
 	public double getDrainOfActivatedSword(ItemStack stack)
@@ -765,7 +765,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_ACTIVE_DRAIN, drain);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_ACTIVE_DRAIN, drain);
 	}
 
 	public double getStaticDropOfActivatedSword(ItemStack stack)
@@ -780,7 +780,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_STATIC_DROP, drop);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_STATIC_DROP, drop);
 	}
 
 	public double getDropOfActivatedSword(ItemStack stack)
@@ -795,7 +795,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_DROP, drop);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_DROP, drop);
 	}
 
 	public double getHealthBonusOfSword(ItemStack stack)
@@ -810,7 +810,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_HEALTH, hp);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_HEALTH, hp);
 	}
 
 	public double getAttackSpeedOfSword(ItemStack stack)
@@ -825,7 +825,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_ATTACK_SPEED, speed);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_ATTACK_SPEED, speed);
 	}
 
 	public double getSpeedOfSword(ItemStack stack)
@@ -840,7 +840,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_SPEED, speed);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_SPEED, speed);
 	}
 
 	public double getDigSpeedOfSword(ItemStack stack)
@@ -855,6 +855,6 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 
 		CompoundTag tag = NBTHelper.read(stack);
 
-		tag.putDouble(Constants.NBT.SOUL_SWORD_DIG_SPEED, speed);
+		NBTHelper.putDouble(stack, Constants.NBT.SOUL_SWORD_DIG_SPEED, speed);
 	}
 }

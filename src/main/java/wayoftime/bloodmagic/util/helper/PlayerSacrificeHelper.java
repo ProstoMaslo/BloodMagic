@@ -80,7 +80,7 @@ public class PlayerSacrificeHelper
 				if (altar != null)
 				{
 					SacrificeKnifeUsedEvent evt = new SacrificeKnifeUsedEvent(player, true, true, (int) sacrificedHealth, lpAdded);
-					if (NeoForge.EVENT_BUS.post(evt))
+					if (NeoForge.EVENT_BUS.post(evt).isCanceled())
 						return false;
 
 					altar.sacrificialDaggerCall(evt.lpAdded, false);

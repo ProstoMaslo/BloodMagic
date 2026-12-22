@@ -23,9 +23,9 @@ public class WrappedDeferredRegister<T>
 		this(DeferredRegister.create(registryName, modid));
 	}
 
-	protected <I extends T, W extends WrappedRegistryObject<I>> W register(String name, Supplier<? extends I> sup, Function<RegistryObject<I>, W> objectWrapper)
+	protected <I extends T, W extends WrappedRegistryObject<I>> W register(String name, Supplier<? extends I> sup, Function<DeferredHolder<T, I>, W> objectWrapper)
 	{
-		return objectWrapper.apply(internal.register(name, sup));
+		return objectWrapper.apply(internal.<I>register(name, sup));
 	}
 
 	public void register(IEventBus bus)

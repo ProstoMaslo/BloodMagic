@@ -1,47 +1,20 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import wayoftime.bloodmagic.BloodMagic;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-
-public class SetClientHealthPacket
+public record SetClientHealthPacket(float health) implements CustomPacketPayload
 {
-	public float health;
+	public static final Type<SetClientHealthPacket> TYPE = new Type<>(BloodMagic.rl("set_client_health"));
 
-	public SetClientHealthPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, SetClientHealthPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, SetClientHealthPacket::health, SetClientHealthPacket::new);
+
+	@Override
+	public Type<SetClientHealthPacket> type()
 	{
-
-	}
-
-	public SetClientHealthPacket(float health)
-	{
-		this.health = health;
-	}
-
-	public static void encode(SetClientHealthPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeFloat(pkt.health);
-	}
-
-	public static SetClientHealthPacket decode(FriendlyByteBuf buf)
-	{
-		SetClientHealthPacket pkt = new SetClientHealthPacket(buf.readFloat());
-
-		return pkt;
-	}
-
-	public static void handle(SetClientHealthPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> updateClientHealth(message.health));
-		context.get().setPacketHandled(true);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public static void updateClientHealth(float health)
-	{
-		Minecraft.getInstance().player.setHealth(health);
+		return TYPE;
 	}
 }

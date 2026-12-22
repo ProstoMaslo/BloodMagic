@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,8 +26,6 @@ import wayoftime.bloodmagic.common.tile.BloodMagicTileEntities;
 import wayoftime.bloodmagic.common.tile.TileInventory;
 import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.util.Constants;
-
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.Map.Entry;
@@ -252,9 +251,9 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 		ListTag tags = new ListTag();
 		for (BlockPos pos : generalNodeList)
 		{
@@ -291,9 +290,9 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		ListTag tags = tag.getList(Constants.NBT.ROUTING_MASTER_GENERAL, 10);
 		for (int i = 0; i < tags.size(); i++)
@@ -522,18 +521,6 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	{
 		// This is a Master node... Of course we're connected...
 		return new LinkedList<BlockPos>();
-	}
-
-	@SuppressWarnings("unchecked")
-	@Override
-	public <T> LazyOptional<T> getCapability(@Nonnull Capability<T> capability, @Nullable Direction facing)
-	{
-		if (capability == ForgeCapabilities.ITEM_HANDLER)
-		{
-			return LazyOptional.empty();
-		}
-
-		return super.getCapability(capability, facing);
 	}
 
 	@Override

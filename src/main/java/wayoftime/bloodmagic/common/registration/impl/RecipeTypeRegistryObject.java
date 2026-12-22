@@ -8,7 +8,7 @@ import wayoftime.bloodmagic.recipe.BloodMagicRecipe;
 public class RecipeTypeRegistryObject<RECIPE extends BloodMagicRecipe> extends WrappedRegistryObject<RecipeType<RECIPE>>
 {
 
-	public RecipeTypeRegistryObject(RegistryObject<RecipeType<RECIPE>> registryObject)
+	public RecipeTypeRegistryObject(DeferredHolder<?, RecipeType<RECIPE>> registryObject)
 	{
 		super(registryObject);
 	}

@@ -1,53 +1,20 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import wayoftime.bloodmagic.BloodMagic;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.network.FriendlyByteBuf;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-
-public class SetClientVelocityPacket
+public record SetClientVelocityPacket(double motionX, double motionY, double motionZ) implements CustomPacketPayload
 {
-	public double motionX;
-	public double motionY;
-	public double motionZ;
+	public static final Type<SetClientVelocityPacket> TYPE = new Type<>(BloodMagic.rl("set_client_velocity"));
 
-	public SetClientVelocityPacket()
+	public static final StreamCodec<RegistryFriendlyByteBuf, SetClientVelocityPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, SetClientVelocityPacket::motionX, ByteBufCodecs.DOUBLE, SetClientVelocityPacket::motionY, ByteBufCodecs.DOUBLE, SetClientVelocityPacket::motionZ, SetClientVelocityPacket::new);
+
+	@Override
+	public Type<SetClientVelocityPacket> type()
 	{
-
-	}
-
-	public SetClientVelocityPacket(double motionX, double motionY, double motionZ)
-	{
-		this.motionX = motionX;
-		this.motionY = motionY;
-		this.motionZ = motionZ;
-	}
-
-	public static void encode(SetClientVelocityPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeDouble(pkt.motionX);
-		buf.writeDouble(pkt.motionY);
-		buf.writeDouble(pkt.motionZ);
-	}
-
-	public static SetClientVelocityPacket decode(FriendlyByteBuf buf)
-	{
-		SetClientVelocityPacket pkt = new SetClientVelocityPacket(buf.readDouble(), buf.readDouble(), buf.readDouble());
-
-		return pkt;
-	}
-
-	public static void handle(SetClientVelocityPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> updateClientVelocity(message.motionX, message.motionY, message.motionZ));
-		context.get().setPacketHandled(true);
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public static void updateClientVelocity(double motionX, double motionY, double motionZ)
-	{
-		Minecraft.getInstance().player.setDeltaMovement(motionX, motionY, motionZ);
+		return TYPE;
 	}
 }

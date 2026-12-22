@@ -26,9 +26,9 @@ public abstract class MixinLivingEntity extends Entity
     public boolean isCurrentlyGlowing(boolean original){
         Player player = Minecraft.getInstance().player;
 
-        if(player != null && player.hasEffect(BloodMagicPotions.SPECTRAL_SIGHT.get()))
+        if(player != null && player.hasEffect(BloodMagicPotions.SPECTRAL_SIGHT))
         {
-            double distance = (player.getEffect(BloodMagicPotions.SPECTRAL_SIGHT.get()).getAmplifier() * 32 + 24);
+            double distance = (player.getEffect(BloodMagicPotions.SPECTRAL_SIGHT).getAmplifier() * 32 + 24);
             if (distanceToSqr(Minecraft.getInstance().player) <= (distance * distance))
             {
                 return true;

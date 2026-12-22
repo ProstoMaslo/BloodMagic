@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.event;
 
+import net.neoforged.bus.api.ICancellableEvent;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.Event;
 import wayoftime.bloodmagic.core.living.LivingStats;
@@ -47,7 +48,7 @@ public class LivingEquipmentEvent extends Event
 		return stats;
 	}
 
-	public static class GainExperience extends LivingEquipmentEvent
+	public static class GainExperience extends LivingEquipmentEvent implements ICancellableEvent
 	{
 
 		private final LivingUpgrade upgrade;

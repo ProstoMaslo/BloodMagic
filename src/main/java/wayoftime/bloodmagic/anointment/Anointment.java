@@ -48,7 +48,6 @@ public class Anointment
 	private final Set<ResourceLocation> incompatible;
 	private String translationKey = null;
 	private final Map<String, Bonus> bonuses;
-	private IAttributeProvider attributeProvider;
 	private IDamageProvider damageProvider;
 	private boolean consumeOnAttack = false;
 	private boolean consumeOnUseFinish = false;
@@ -90,93 +89,6 @@ public class Anointment
 	public String toString()
 	{
 		return key.toString();
-	}
-
-	public boolean applyAnointment(AnointmentHolder holder, ItemStack stack, int level)
-	{
-		if (level < 0)
-		{
-			return false;
-		}
-
-		IAttributeProvider prov = this.getAttributeProvider();
-		if (prov == null)
-		{
-			return true;
-		}
-
-		Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
-		modifiers.putAll(stack.getItem().getAttributeModifiers(EquipmentSlot.MAINHAND, stack));
-
-		this.getAttributeProvider().handleAttributes(holder, modifiers, UUID.nameUUIDFromBytes(this.getKey().toString().getBytes()), this, level);
-
-		for (Entry<Attribute, AttributeModifier> entry : modifiers.entries())
-		{
-			stack.addAttributeModifier(entry.getKey(), entry.getValue(), EquipmentSlot.MAINHAND);
-		}
-
-		return true;
-	}
-
-	public boolean removeAnointment(AnointmentHolder holder, ItemStack stack, EquipmentSlot slot)
-	{
-		IAttributeProvider provider = this.getAttributeProvider();
-		if (provider != null)
-		{
-			Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
-			this.getAttributeProvider().handleAttributes(holder, modifiers, UUID.nameUUIDFromBytes(this.getKey().toString().getBytes()), this, 1);
-
-			if (NBTHelper.hasTag(stack) && NBTHelper.read(stack).contains("AttributeModifiers", 9))
-			{
-//		         multimap = HashMultimap.create();
-				ListTag listnbt = NBTHelper.read(stack).getList("AttributeModifiers", 10);
-				List<Integer> removeList = new ArrayList<Integer>();
-
-				for (int i = 0; i < listnbt.size(); i++)
-				{
-					CompoundTag compoundnbt = listnbt.getCompound(i);
-					if (!compoundnbt.contains("Slot", 8) || compoundnbt.getString("Slot").equals(slot.getName()))
-					{
-						Optional<Attribute> optional = Optional.ofNullable(BuiltInRegistries.ATTRIBUTES.get(ResourceLocation.tryParse(compoundnbt.getString("AttributeName"))));
-						if (optional.isPresent())
-						{
-							AttributeModifier attributemodifier = AttributeModifier.load(compoundnbt);
-							if (attributemodifier != null && attributemodifier.getId().getLeastSignificantBits() != 0L && attributemodifier.getId().getMostSignificantBits() != 0L)
-							{
-								for (Entry<Attribute, AttributeModifier> entry : modifiers.entries())
-								{
-									if (entry.getKey().equals(optional.get()) && entry.getValue().getId().equals(attributemodifier.getId()))
-									{
-										removeList.add(i);
-									}
-								}
-//								multimap.put(optional.get(), attributemodifier);
-							}
-						}
-					}
-				}
-
-				for (int index : removeList)
-				{
-					listnbt.remove(index);
-				}
-
-				if (removeList.size() >= 1)
-				{
-					NBTHelper.put(stack, "AttributeModifiers", listnbt);
-					if (listnbt.isEmpty())
-					{
-						NBTHelper.remove(stack, "AttributeModifiers");
-					}
-				}
-			}
-
-//			for (Entry<Attribute, AttributeModifier> entry : modifiers.entries())
-//			{
-//
-//			}
-		}
-		return false;
 	}
 
 	public boolean isCompatible(ResourceLocation otherUpgrade)
@@ -229,17 +141,6 @@ public class Anointment
 		return this.consumeOnHarvest;
 	}
 
-	public Anointment withAttributeProvider(IAttributeProvider attributeProvider)
-	{
-		this.attributeProvider = attributeProvider;
-		return this;
-	}
-
-	public IAttributeProvider getAttributeProvider()
-	{
-		return attributeProvider;
-	}
-
 	public Anointment withDamageProvider(IDamageProvider damageProvider)
 	{
 		this.damageProvider = damageProvider;
@@ -249,11 +150,6 @@ public class Anointment
 	public IDamageProvider getDamageProvider()
 	{
 		return damageProvider;
-	}
-
-	public interface IAttributeProvider
-	{
-		void handleAttributes(AnointmentHolder holder, Multimap<Attribute, AttributeModifier> modifiers, UUID uuid, Anointment anoint, int level);
 	}
 
 	public interface IDamageProvider
@@ -288,10 +184,6 @@ public class Anointment
 		{
 			JsonObject json = element.getAsJsonObject();
 			ResourceLocation id = ResourceLocation.parse(json.getAsJsonPrimitive("id").getAsString());
-			List<Level> levels = context.deserialize(json.getAsJsonArray("levels"), new TypeToken<List<Level>>()
-			{
-			}.getType());
-			boolean negative = json.has("negative") && json.getAsJsonPrimitive("negative").getAsBoolean();
 
 			Anointment upgrade = new Anointment(id);
 //			if (negative)

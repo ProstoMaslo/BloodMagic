@@ -188,13 +188,13 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		CompoundTag nbt = NBTHelper.read(filterStack);
 		if (tag == null)
 		{
-			nbt.putString(Constants.NBT.TAG + slot, "");
+			NBTHelper.putString(filterStack, Constants.NBT.TAG + slot, "");
 			return;
 		}
 
 		ResourceLocation rl = tag.location();
 
-		nbt.putString(Constants.NBT.TAG + slot, rl.toString());
+		NBTHelper.putString(filterStack, Constants.NBT.TAG + slot, rl.toString());
 	}
 
 	public TagKey<Item> getItemTag(ItemStack filterStack, int slot)

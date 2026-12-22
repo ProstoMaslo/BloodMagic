@@ -1,11 +1,12 @@
 package wayoftime.bloodmagic.util.helper;
 
+import java.util.IllegalFormatException;
+import net.minecraft.locale.Language;
+
 import java.util.ArrayList;
 import java.util.List;
-
 import org.apache.commons.lang3.text.WordUtils;
 
-import net.minecraft.client.resources.language.I18n;
 
 public class TextHelper
 {
@@ -16,7 +17,14 @@ public class TextHelper
 
 	public static String localize(String input, Object... format)
 	{
-		return I18n.get(input, format);
+		String text = Language.getInstance().getOrDefault(input);
+		try
+		{
+			return format.length == 0 ? text : String.format(text, format);
+		} catch (IllegalFormatException e)
+		{
+			return text;
+		}
 	}
 
 	public static String localizeEffect(String input, Object... format)
@@ -72,6 +80,6 @@ public class TextHelper
 
 	public static boolean canTranslate(String key)
 	{
-		return I18n.exists(key);
+		return Language.getInstance().has(key);
 	}
 }

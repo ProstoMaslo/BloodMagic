@@ -13,7 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.util.Utils;
-import wayoftime.bloodmagic.util.handler.event.ClientHandler;
+import wayoftime.bloodmagic.client.ClientHandler;
 
 public class ElementDemonAura extends HUDElement
 {

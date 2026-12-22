@@ -1,7 +1,6 @@
 package wayoftime.bloodmagic.event;
 
 import net.minecraft.world.item.Item;
-
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.ICancellableEvent;
@@ -35,8 +34,7 @@ public class SoulNetworkEvent extends Event
 		this.ticket = ticket;
 	}
 
-	@Cancelable
-	public static class Syphon extends SoulNetworkEvent
+	public static class Syphon extends SoulNetworkEvent implements ICancellableEvent
 	{
 		private boolean shouldDamage;
 
@@ -92,8 +90,7 @@ public class SoulNetworkEvent extends Event
 		}
 	}
 
-	@Cancelable
-	public static class Fill extends SoulNetworkEvent
+	public static class Fill extends SoulNetworkEvent implements ICancellableEvent
 	{
 
 		private int maximum;

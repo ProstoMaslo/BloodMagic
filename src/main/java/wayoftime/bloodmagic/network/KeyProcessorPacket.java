@@ -1,63 +1,33 @@
 package wayoftime.bloodmagic.network;
 
-import java.util.function.Supplier;
-
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import wayoftime.bloodmagic.client.key.IKeybindable;
-import wayoftime.bloodmagic.client.key.KeyBindings;
+import wayoftime.bloodmagic.BloodMagic;
+import wayoftime.bloodmagic.common.item.IKeybindable;
 
-public class KeyProcessorPacket
+/**
+ * The sender pressed the "open" key while holding an item that reacts to it.
+ */
+public record KeyProcessorPacket(boolean showInChat) implements CustomPacketPayload
 {
-	public int keyId;
-	public boolean showInChat;
+	public static final Type<KeyProcessorPacket> TYPE = new Type<>(BloodMagic.rl("key_processor"));
 
-	public KeyProcessorPacket(int keyId, boolean showInChat)
+	public static final StreamCodec<RegistryFriendlyByteBuf, KeyProcessorPacket> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, KeyProcessorPacket::showInChat, KeyProcessorPacket::new);
+
+	@Override
+	public Type<KeyProcessorPacket> type()
 	{
-		this.keyId = keyId;
-		this.showInChat = showInChat;
+		return TYPE;
 	}
 
-	public KeyProcessorPacket(KeyBindings key, boolean showInChat)
+	public void handle(ServerPlayer player)
 	{
-		this(key.ordinal(), showInChat);
-	}
-
-	public static void encode(KeyProcessorPacket pkt, FriendlyByteBuf buf)
-	{
-		buf.writeInt(pkt.keyId);
-		buf.writeBoolean(pkt.showInChat);
-	}
-
-	public static KeyProcessorPacket decode(FriendlyByteBuf buf)
-	{
-		KeyProcessorPacket pkt = new KeyProcessorPacket(buf.readInt(), buf.readBoolean());
-
-		return pkt;
-	}
-
-	public static void handle(KeyProcessorPacket message, Supplier<Context> context)
-	{
-		context.get().enqueueWork(() -> sendKeyToServer(message, context.get().getSender()));
-		context.get().setPacketHandled(true);
-	}
-
-	public static void sendKeyToServer(KeyProcessorPacket msg, Player playerEntity)
-	{
-		if (playerEntity != null)
-		{
-			ItemStack heldStack = playerEntity.getMainHandItem();
-			if (heldStack.getItem() instanceof IKeybindable)
-			{
-				if (msg.keyId < 0 || msg.keyId >= KeyBindings.values().length)
-				{
-					return;
-				}
-				KeyBindings key = KeyBindings.values()[msg.keyId];
-
-				((IKeybindable) heldStack.getItem()).onKeyPressed(heldStack, playerEntity, key, msg.showInChat);
-			}
-		}
+		ItemStack stack = player.getMainHandItem();
+		if (stack.getItem() instanceof IKeybindable keybindable)
+			keybindable.onKeyPressed(stack, player, showInChat);
 	}
 }

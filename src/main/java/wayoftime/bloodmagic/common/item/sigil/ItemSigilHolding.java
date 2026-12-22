@@ -22,7 +22,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.api.compat.IAltarReader;
-import wayoftime.bloodmagic.client.key.IKeybindable;
+import wayoftime.bloodmagic.common.item.IKeybindable;
 import wayoftime.bloodmagic.client.key.KeyBindings;
 import wayoftime.bloodmagic.common.container.item.ContainerHolding;
 import wayoftime.bloodmagic.common.item.IBindable;

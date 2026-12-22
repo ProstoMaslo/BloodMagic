@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -99,7 +100,7 @@ public class TileDungeonController extends TileBase
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		if (tag.contains(Constants.NBT.DUNGEON_CONTROLLER))
 		{
@@ -115,9 +116,9 @@ public class TileDungeonController extends TileBase
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 		if (dungeon != null)
 		{
 			CompoundTag synthesizerTag = new CompoundTag();

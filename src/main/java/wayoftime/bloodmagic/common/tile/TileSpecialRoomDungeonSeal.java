@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.core.HolderLookup;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -81,9 +81,9 @@ public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
 	}
 
 	@Override
-	public void deserialize(CompoundTag tag)
+	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.deserialize(tag);
+		super.deserialize(tag, registries);
 
 		CompoundTag masterTag = tag.getCompound(Constants.NBT.ROOM_LOCATION);
 		roomLocation = new BlockPos(masterTag.getInt(Constants.NBT.X_COORD), masterTag.getInt(Constants.NBT.Y_COORD), masterTag.getInt(Constants.NBT.Z_COORD));
@@ -96,9 +96,9 @@ public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
 	}
 
 	@Override
-	public CompoundTag serialize(CompoundTag tag)
+	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
-		super.serialize(tag);
+		super.serialize(tag, registries);
 
 		CompoundTag roomTag = new CompoundTag();
 		roomTag.putInt(Constants.NBT.X_COORD, roomLocation.getX());

@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.core.data.SoulNetwork;
+import net.minecraft.world.item.crafting.RecipeType;
+
+import javax.annotation.Nullable;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.minecraft.advancements.CriteriaTriggers;
@@ -27,21 +31,30 @@ import wayoftime.bloodmagic.util.helper.PlayerHelper;
 //TODO: Make some hook somewhere that attaches the pos to the ticket otherwise the tickets are basically useless lmao
 public class ItemLavaCrystal extends ItemBindableBase
 {
+	public static final int BURN_TIME = 200;
+	private static final int COST = 50;
+
 	public ItemLavaCrystal()
 	{
 		super();
 	}
 
+	/**
+	 * The crystal comes back after it is burned, and that is when it is paid for. Other
+	 * mods and clients ask for this too, just to look, so only a server charges.
+	 */
 	@Override
 	public ItemStack getCraftingRemainingItem(ItemStack stack)
 	{
 		Binding binding = getBinding(stack);
-		if (binding != null)
-			NetworkHelper.getSoulNetwork(binding.getOwnerId()).syphon(SoulTicket.item(stack, 50));
+		if (binding != null && EffectiveSide.get().isServer())
+		{
+			SoulNetwork network = NetworkHelper.getSoulNetwork(binding.getOwnerId());
+			if (network != null)
+				network.syphon(SoulTicket.item(stack, COST));
+		}
 
-		ItemStack returnStack = new ItemStack(this);
-		NBTHelper.setTag(returnStack, NBTHelper.read(stack));
-		return returnStack;
+		return stack.copyWithCount(1);
 	}
 
 	@Override
@@ -50,16 +63,16 @@ public class ItemLavaCrystal extends ItemBindableBase
 		return true;
 	}
 
-	public int getBurnTime(ItemStack stack)
+	public int getBurnTime(ItemStack stack, @Nullable RecipeType<?> recipeType)
 	{
 		Binding binding = getBinding(stack);
 		if (binding == null)
-			return -1;
+			return 0;
 
 		if (EffectiveSide.get().isServer())
 		{
-			if (NetworkHelper.canSyphonFromContainer(stack, 50))
-				return 200;
+			if (NetworkHelper.canSyphonFromContainer(stack, COST))
+				return BURN_TIME;
 			else
 			{
 				Player player = PlayerHelper.getPlayerFromUUID(binding.getOwnerId());
@@ -70,10 +83,10 @@ public class ItemLavaCrystal extends ItemBindableBase
 			}
 		} else
 		{
-			return 200;
+			return BURN_TIME;
 		}
 
-		return -1;
+		return 0;
 	}
 
 	// @Nullable

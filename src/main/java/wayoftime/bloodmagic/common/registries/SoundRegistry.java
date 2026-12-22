@@ -1,4 +1,4 @@
-package wayoftime.bloodmagic.client.sounds;
+package wayoftime.bloodmagic.common.registries;
 
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;

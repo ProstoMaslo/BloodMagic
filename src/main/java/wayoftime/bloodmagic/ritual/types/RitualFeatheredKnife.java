@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +23,6 @@ import wayoftime.bloodmagic.network.SetClientHealthPacket;
 import wayoftime.bloodmagic.potion.BloodMagicPotions;
 import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.util.helper.PlayerSacrificeHelper;
-
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -119,6 +121,9 @@ public class RitualFeatheredKnife extends Ritual
 
 			for (Player player : entities)
 			{
+				if (player.isSpectator() || player.isCreative() || !Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), player))
+					continue;
+
 				float healthThreshold = steadfastWill >= steadfastWillThreshold ? 0.7f : 0.3f;
 
 				if (vengefulWill >= vengefulWillThreshold && !player.getGameProfile().getId().equals(masterRitualStone.getOwner()))
@@ -177,11 +182,11 @@ public class RitualFeatheredKnife extends Ritual
 
 			if (destructiveDrain > 0)
 			{
-				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.STEADFAST, destructiveDrain, true);
+				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DESTRUCTIVE, destructiveDrain, true);
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 		if (totalEffects > 0 && consumeRawWill)
 		{
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DEFAULT, rawWillDrain, true);

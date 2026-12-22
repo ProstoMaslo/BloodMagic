@@ -153,7 +153,7 @@ public class RitualGrounding extends Ritual
 		if (vengefulDrained > 0)
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.VENGEFUL, vengefulDrained, true);
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 	}
 
 	@Override

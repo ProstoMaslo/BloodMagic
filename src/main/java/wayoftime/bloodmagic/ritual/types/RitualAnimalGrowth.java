@@ -60,7 +60,7 @@ public class RitualAnimalGrowth extends Ritual
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
 
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-		BlockEntity chest = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
+		BlockEntity chest = masterRitualStone.getContainer(chestRange.getContainedPositions(pos).get(0));
 		IItemHandler itemHandler = null;
 		if (chest != null)
 		{
@@ -143,7 +143,7 @@ public class RitualAnimalGrowth extends Ritual
 							for (int slot = 0; slot < itemHandler.getSlots(); slot++)
 							{
 								ItemStack foodStack = itemHandler.getStackInSlot(slot);
-								if (foodStack != null && animal.isFood(foodStack) && itemHandler.extractItem(slot, 1, true) != null)
+								if (foodStack != null && animal.isFood(foodStack) && !itemHandler.extractItem(slot, 1, true).isEmpty())
 								{
 									animal.setInLove(null);
 									itemHandler.extractItem(slot, 1, false);
@@ -187,7 +187,7 @@ public class RitualAnimalGrowth extends Ritual
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DESTRUCTIVE, destructiveDrain, true);
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(totalGrowths * getRefreshCost()));
+		masterRitualStone.pay(totalGrowths * getRefreshCost());
 	}
 
 	@Override

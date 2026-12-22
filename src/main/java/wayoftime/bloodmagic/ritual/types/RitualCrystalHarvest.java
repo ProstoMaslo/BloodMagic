@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 import java.util.function.Consumer;
 
 import net.minecraft.world.level.block.state.BlockState;
@@ -54,7 +55,7 @@ public class RitualCrystalHarvest extends Ritual
 			if (tile instanceof TileDemonCrystal)
 			{
 				TileDemonCrystal demonCrystal = (TileDemonCrystal) tile;
-				if (demonCrystal.dropSingleCrystal())
+				if (BlockProtectionHelper.canBreakBlock(world, nextPos, masterRitualStone.getOwner()) && demonCrystal.dropSingleCrystal())
 				{
 					BlockState state = world.getBlockState(nextPos);
 					world.sendBlockUpdated(nextPos, state, state, 3);
@@ -67,7 +68,7 @@ public class RitualCrystalHarvest extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 	}
 
 	@Override

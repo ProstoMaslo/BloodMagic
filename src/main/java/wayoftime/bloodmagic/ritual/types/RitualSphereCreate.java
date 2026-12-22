@@ -125,7 +125,7 @@ public class RitualSphereCreate extends Ritual
 						BlockPos swapPos = newPos.offset(0, yTeleportOffset, 0);
 //
 						if (Utils.swapLocations(world, newPos, world, swapPos, masterRitualStone.getOwner()))
-							masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+							masterRitualStone.pay(getRefreshCost());
 						k++;
 						this.currentPos = new BlockPos(i, j, k);
 //								System.out.println(this.currentPos);

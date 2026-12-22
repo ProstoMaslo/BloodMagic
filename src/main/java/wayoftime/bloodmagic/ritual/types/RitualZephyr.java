@@ -42,7 +42,7 @@ public class RitualZephyr extends Ritual
 		int currentEssence = masterRitualStone.getOwnerNetwork().getCurrentEssence();
 		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-		BlockEntity tileInventory = world.getBlockEntity(chestRange.getContainedPositions(masterPos).get(0));
+		BlockEntity tileInventory = masterRitualStone.getContainer(chestRange.getContainedPositions(masterPos).get(0));
 		if (!masterRitualStone.getWorldObj().isClientSide && tileInventory != null)
 		{
 			if (currentEssence < getRefreshCost())
@@ -67,7 +67,7 @@ public class RitualZephyr extends Ritual
 				int originalAmount = copyStack.getCount();
 				ItemStack newStack = Utils.insertStackIntoTile(copyStack, tileInventory, Direction.DOWN);
 
-				if (!newStack.isEmpty() && newStack.getCount() < originalAmount)
+				if (newStack.getCount() < originalAmount)
 				{
 					count++;
 					if (newStack.isEmpty())
@@ -82,7 +82,7 @@ public class RitualZephyr extends Ritual
 				}
 			}
 
-			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * Math.min(count, 100)));
+			masterRitualStone.pay(getRefreshCost() * Math.min(count, 100));
 		}
 	}
 

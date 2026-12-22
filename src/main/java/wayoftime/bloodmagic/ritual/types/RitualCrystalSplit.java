@@ -111,9 +111,14 @@ public class RitualCrystalSplit extends Ritual
 				return;
 			}
 
-			rawTile.setCrystalCount(rawTile.getCrystalCount() - 4);
-
 			UUID ownerUUID = masterRitualStone.getOwner();
+			for (BlockPos changed : new BlockPos[] { rawPos, vengefulPos, corrosivePos, steadfastPos, destructivePos })
+			{
+				if (!BlockProtectionHelper.canPlaceBlock(world, changed, ownerUUID))
+					return;
+			}
+
+			rawTile.setCrystalCount(rawTile.getCrystalCount() - 4);
 			growCrystal(world, vengefulPos, EnumDemonWillType.VENGEFUL, vengefulCrystals, ownerUUID);
 			growCrystal(world, corrosivePos, EnumDemonWillType.CORROSIVE, corrosiveCrystals, ownerUUID);
 			growCrystal(world, steadfastPos, EnumDemonWillType.STEADFAST, steadfastCrystals, ownerUUID);

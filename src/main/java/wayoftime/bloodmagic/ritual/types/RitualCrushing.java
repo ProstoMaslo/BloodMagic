@@ -81,7 +81,7 @@ public class RitualCrushing extends Ritual
 			return;
 		}
 
-		BlockEntity tile = world.getBlockEntity(chestList.get(0));
+		BlockEntity tile = masterRitualStone.getContainer(chestList.get(0));
 
 		if (tile != null && Utils.getNumberOfFreeSlots(tile, Direction.DOWN) < 1)
 		{
@@ -142,7 +142,7 @@ public class RitualCrushing extends Ritual
 					Utils.spawnStackAtBlock(world, pos, Direction.UP, rest);
 			}
 
-			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+			masterRitualStone.pay(getRefreshCost());
 			if (isSilkTouch)
 				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.STEADFAST, steadfastWillDrain, true);
 			else if (isFortune)

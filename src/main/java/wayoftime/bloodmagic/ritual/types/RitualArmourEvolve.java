@@ -1,8 +1,10 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
@@ -49,7 +51,8 @@ public class RitualArmourEvolve extends Ritual
 
 		for (Player player : playerList)
 		{
-			if (LivingUtil.hasFullSet(player))
+			// It changes what the player wears, so nobody can be lured into it.
+			if (LivingUtil.hasFullSet(player) && Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), player))
 			{
 				ILivingContainer chestpiece = (ILivingContainer) player.getItemBySlot(EquipmentSlot.CHEST).getItem();
 				LivingStats stats = LivingStats.fromPlayer(player);

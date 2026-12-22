@@ -98,7 +98,7 @@ public abstract class RitualDungeon extends Ritual
 
 				BlockPos dungeonSpawnLocation = NetworkHelper.getSpawnPositionOfDungeon();
 				DungeonSynthesizer dungeon = new DungeonSynthesizer();
-////				BlockPos[] positions = dungeon.generateInitialRoom(entrances, world.random, dungeonWorld, dungeonSpawnLocation);
+				BlockPos[] positions = dungeon.generateInitialRoom(entrances, world.random, dungeonWorld, dungeonSpawnLocation);
 
 				BlockPos pillarPos = masterPos.above(pillarHeight);
 				BlockPos safePlayerPosition = positions[0];

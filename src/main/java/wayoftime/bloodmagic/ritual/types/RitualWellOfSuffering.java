@@ -1,8 +1,10 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -106,7 +108,7 @@ public class RitualWellOfSuffering extends Ritual
 
 				if (entity.isAlive() && !(entity instanceof Player))
 				{
-					if (entity.hurt(entity.damageSources().source(BloodMagicDamageTypes.RITUAL), 1))
+					if (Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), entity) && entity.hurt(entity.damageSources().source(BloodMagicDamageTypes.RITUAL), 1))
 					{
 						if (entity.isBaby())
 							lifeEssenceRatio *= 0.5F;
@@ -124,7 +126,7 @@ public class RitualWellOfSuffering extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 	}
 
 	@Override

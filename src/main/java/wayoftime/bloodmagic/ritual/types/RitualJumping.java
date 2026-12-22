@@ -78,7 +78,7 @@ public class RitualJumping extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 	}
 
 	@Override

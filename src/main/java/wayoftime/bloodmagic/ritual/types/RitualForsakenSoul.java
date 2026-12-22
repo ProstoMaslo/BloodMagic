@@ -62,7 +62,7 @@ public class RitualForsakenSoul extends Ritual
 			return;
 		}
 
-		BlockEntity tileInventory = world.getBlockEntity(chestList.get(0));
+		BlockEntity tileInventory = masterRitualStone.getContainer(chestList.get(0));
 
 		if (tileInventory == null)
 			return;
@@ -122,7 +122,7 @@ public class RitualForsakenSoul extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * totalEffects));
+		masterRitualStone.pay(getRefreshCost() * totalEffects);
 	}
 
 	@Override

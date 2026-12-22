@@ -107,7 +107,7 @@ public class RitualMagnetic extends Ritual
 						if (isBlockOre(checkStack))
 						{
 							if (Utils.swapLocations(world, newPos, world, replacement, masterRitualStone.getOwner()))
-								masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+								masterRitualStone.pay(getRefreshCost());
 							k++;
 							this.lastPos = new BlockPos(i, j, k);
 							return;

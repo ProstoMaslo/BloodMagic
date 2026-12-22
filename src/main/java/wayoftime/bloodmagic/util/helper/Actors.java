@@ -1,5 +1,12 @@
 package wayoftime.bloodmagic.util.helper;
 
+import net.minecraft.world.level.Level;
+import net.minecraft.resources.ResourceKey;
+
+import net.minecraft.core.BlockPos;
+import java.util.HashMap;
+
+import java.util.Map;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,7 +18,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-
 import javax.annotation.Nullable;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
@@ -29,6 +35,10 @@ import java.util.UUID;
 public final class Actors
 {
 	public static final GameProfile NOBODY = new GameProfile(UUID.nameUUIDFromBytes("bloodmagic:nobody".getBytes(StandardCharsets.UTF_8)), "[BloodMagic]");
+
+	private static final int CONTAINER_TICKS = 200;
+	/** When each question was answered; negative for a no. Only the server thread asks. */
+	private static final Map<ContainerKey, Long> CONTAINERS = new HashMap<>();
 
 	private Actors()
 	{
@@ -74,6 +84,34 @@ public final class Actors
 		if (target instanceof Player victim && !actor.canHarmPlayer(victim))
 			return false;
 		return !NeoForge.EVENT_BUS.post(new AttackEntityEvent(actor, target)).isCanceled();
+	}
+
+	/**
+	 * Whether the owner may take from and put into the container. It counts as changing the block there, since protection
+	 * mods agree on what that means. The answer is kept for ten seconds: machines ask many times a second.
+	 */
+	public static boolean mayUseContainer(ServerLevel level, @Nullable UUID owner, BlockPos pos)
+	{
+		long now = level.getServer().getTickCount();
+		ContainerKey key = new ContainerKey(level.dimension(), pos.immutable(), owner);
+		Long known = CONTAINERS.get(key);
+		if (known != null && Math.abs(now - Math.abs(known)) < CONTAINER_TICKS)
+			return known > 0;
+
+		if (CONTAINERS.size() >= 4096)
+			CONTAINERS.clear();
+		boolean allowed = BlockProtectionHelper.canPlaceBlock(level, pos, owner);
+		CONTAINERS.put(key, allowed ? now + 1 : -now - 1);
+		return allowed;
+	}
+
+	public static void forgetAnswers()
+	{
+		CONTAINERS.clear();
+	}
+
+	private record ContainerKey(ResourceKey<Level> dimension, BlockPos pos, @Nullable UUID owner)
+	{
 	}
 
 	public static boolean isFake(Player player)

@@ -50,7 +50,7 @@ public class RitualEllipsoid extends Ritual
 
 		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-		BlockEntity tileInventory = world.getBlockEntity(chestRange.getContainedPositions(masterPos).get(0));
+		BlockEntity tileInventory = masterRitualStone.getContainer(chestRange.getContainedPositions(masterPos).get(0));
 
 		if (currentEssence < getRefreshCost())
 		{
@@ -145,7 +145,7 @@ public class RitualEllipsoid extends Ritual
 								itemHandler.extractItem(blockSlot, 1, false);
 								tileInventory.setChanged();
 								// TODO:
-								masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+								masterRitualStone.pay(getRefreshCost());
 								k++;
 								this.currentPos = new BlockPos(i, j, k);
 								return;

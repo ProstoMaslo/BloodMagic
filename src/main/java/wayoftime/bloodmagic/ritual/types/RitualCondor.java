@@ -46,14 +46,13 @@ public class RitualCondor extends Ritual
 			return;
 		} else
 		{
-			entityCount = 0;
 			for (Player player : playerEntitys)
 			{
 				player.addEffect(new MobEffectInstance(BloodMagicPotions.FLIGHT, 20, 0, true, false));
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * entityCount));
+		masterRitualStone.pay(getRefreshCost() * entityCount);
 	}
 
 	@Override

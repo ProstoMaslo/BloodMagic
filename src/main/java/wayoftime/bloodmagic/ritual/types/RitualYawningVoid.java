@@ -126,7 +126,7 @@ public class RitualYawningVoid extends Ritual
 		if (tryFilter)
 		{
 			AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-			BlockEntity tile = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
+			BlockEntity tile = masterRitualStone.getContainer(chestRange.getContainedPositions(pos).get(0));
 
 			if (tile != null)
 			{
@@ -200,7 +200,7 @@ public class RitualYawningVoid extends Ritual
 							{
 								if (BlockProtectionHelper.tryRemoveBlock(world, newPos, masterRitualStone.getOwner()))
 								{
-									masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+									masterRitualStone.pay(getRefreshCost());
 									k++;
 									this.lastPos = new BlockPos(i, j, k);
 									isDone = true;
@@ -213,7 +213,7 @@ public class RitualYawningVoid extends Ritual
 							} else if (replace)
 							{
 								if (Utils.swapLocations(world, newPos, world, replacement, masterRitualStone.getOwner()))
-									masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+									masterRitualStone.pay(getRefreshCost());
 								k++;
 								this.lastPos = new BlockPos(i, j, k);
 								isDone = true;

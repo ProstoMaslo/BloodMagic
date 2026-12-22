@@ -77,6 +77,7 @@ public class RitualWater extends Ritual
 		}
 
 		lpDrain += getRefreshCost() * totalEffects;
+		currentEssence -= lpDrain;
 
 		double rawWill = this.getWillRespectingConfig(world, pos, EnumDemonWillType.DEFAULT, willConfig);
 		double rawDrained = 0;
@@ -84,7 +85,7 @@ public class RitualWater extends Ritual
 		if (rawWill > 0)
 		{
 			AreaDescriptor chestRange = masterRitualStone.getBlockRange(WATER_TANK_RANGE);
-			BlockEntity tile = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
+			BlockEntity tile = masterRitualStone.getContainer(chestRange.getContainedPositions(pos).get(0));
 			double drain = getWillCostForRawWill(rawWill);
 			int lpCost = getLPCostForRawWill(rawWill);
 
@@ -114,7 +115,7 @@ public class RitualWater extends Ritual
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DEFAULT, rawDrained, true);
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(lpDrain));
+		masterRitualStone.pay(lpDrain);
 	}
 
 	@Override

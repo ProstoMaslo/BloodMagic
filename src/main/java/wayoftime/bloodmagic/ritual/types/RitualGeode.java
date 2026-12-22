@@ -202,7 +202,7 @@ public class RitualGeode extends Ritual {
             WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.VENGEFUL, vengefulWill - harmWill, true);
         }
 
-        masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+        masterRitualStone.pay(getRefreshCost());
     }
 
     @Override

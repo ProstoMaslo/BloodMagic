@@ -258,5 +258,6 @@ public class NetworkHelper
 
 	public static void resetDatahandler(ServerStoppedEvent event) {
 		dataHandler = null;
+		Actors.forgetAnswers();
 	}
 }

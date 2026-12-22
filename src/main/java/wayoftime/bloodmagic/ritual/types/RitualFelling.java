@@ -1,10 +1,11 @@
 package wayoftime.bloodmagic.ritual.types;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Consumer;
-
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -47,7 +48,7 @@ public class RitualFelling extends Ritual
 	public static final String FELLING_RANGE = "fellingRange";
 	public static final String CHEST_RANGE = "chest";
 
-	private ArrayList<BlockPos> treePartsCache;
+	private Set<BlockPos> treePartsCache;
 	private Iterator<BlockPos> blockPosIterator;
 
 	private boolean cached = false;
@@ -64,7 +65,7 @@ public class RitualFelling extends Ritual
 		setMaximumVolumeAndDistanceOfRange(FELLING_RANGE, 14000, 15, 30);
 		setMaximumVolumeAndDistanceOfRange(CHEST_RANGE, 1, 3, 3);
 
-		treePartsCache = new ArrayList<>();
+		treePartsCache = new LinkedHashSet<>();
 	}
 
 	@Override
@@ -75,7 +76,7 @@ public class RitualFelling extends Ritual
 
 		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-		BlockEntity tileInventory = world.getBlockEntity(chestRange.getContainedPositions(masterPos).get(0));
+		BlockEntity tileInventory = masterRitualStone.getContainer(chestRange.getContainedPositions(masterPos).get(0));
 
 		if (world.isClientSide)
 		{
@@ -97,8 +98,7 @@ public class RitualFelling extends Ritual
 		{
 			for (BlockPos blockPos : masterRitualStone.getBlockRange(FELLING_RANGE).getContainedPositions(masterRitualStone.getMasterBlockPos()))
 			{
-				if (!treePartsCache.contains(blockPos))
-					if (!world.isEmptyBlock(blockPos) && (world.getBlockState(blockPos).is(BlockTags.LOGS) || world.getBlockState(blockPos).is(BlockTags.LEAVES)))
+					if (!world.isEmptyBlock(blockPos) && isTree(world.getBlockState(blockPos)))
 					{
 						treePartsCache.add(blockPos);
 					}
@@ -111,6 +111,12 @@ public class RitualFelling extends Ritual
 		if (blockPosIterator.hasNext() && tileInventory != null)
 		{
 			currentPos = blockPosIterator.next();
+			// The list is made once, and what stands there may have changed since.
+			if (!world.isLoaded(currentPos) || !isTree(world.getBlockState(currentPos)))
+			{
+				blockPosIterator.remove();
+				return;
+			}
 
 			// Check protection before breaking
 			if (!BlockProtectionHelper.canBreakBlock(world, currentPos, masterRitualStone.getOwner()))
@@ -119,7 +125,7 @@ public class RitualFelling extends Ritual
 				return;
 			}
 
-			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+			masterRitualStone.pay(getRefreshCost());
 			IItemHandler inventory = Utils.getInventory(tileInventory, Direction.DOWN);
 			BlockState state = world.getBlockState(currentPos);
 			placeInInventory(state, world, currentPos, inventory);
@@ -183,5 +189,10 @@ public class RitualFelling extends Ritual
 			if (!remainder.isEmpty())
 				world.addFreshEntity(new ItemEntity(world, choppedPos.getX() + 0.4, choppedPos.getY() + 2, choppedPos.getZ() + 0.4, remainder));
 		}
+	}
+
+	private static boolean isTree(BlockState state)
+	{
+		return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
 	}
 }

@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -115,7 +118,7 @@ public class RitualLava extends Ritual
 		if (rawWill > 0)
 		{
 			AreaDescriptor chestRange = masterRitualStone.getBlockRange(LAVA_TANK_RANGE);
-			BlockEntity tile = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
+			BlockEntity tile = masterRitualStone.getContainer(chestRange.getContainedPositions(pos).get(0));
 			double drain = getWillCostForRawWill(rawWill);
 			int lpCost = getLPCostForRawWill(rawWill);
 
@@ -164,7 +167,7 @@ public class RitualLava extends Ritual
 					continue;
 				}
 
-				if (!entity.hasEffect(BloodMagicPotions.FIRE_FUSE))
+				if (!entity.hasEffect(BloodMagicPotions.FIRE_FUSE) && Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), entity))
 				{
 					entity.addEffect(new MobEffectInstance(BloodMagicPotions.FIRE_FUSE, 100, 0));
 
@@ -227,9 +230,9 @@ public class RitualLava extends Ritual
 					break;
 				}
 
-				if (!entity.isAlive() && entity.hurtTime <= 0 && Utils.isImmuneToFireDamage(entity))
+				if (entity.isAlive() && entity.hurtTime <= 0 && Utils.isImmuneToFireDamage(entity))
 				{
-					if (entity.hurt(entity.damageSources().source(BloodMagicDamageTypes.SACRIFICE), damage))
+					if (Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), entity) && entity.hurt(entity.damageSources().source(BloodMagicDamageTypes.SACRIFICE), damage))
 					{
 						corrosiveDrained += corrosiveWillDrain;
 						corrosiveWill -= corrosiveWillDrain;
@@ -248,7 +251,7 @@ public class RitualLava extends Ritual
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DEFAULT, rawDrained, true);
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(lpDrain));
+		masterRitualStone.pay(lpDrain);
 	}
 
 	@Override

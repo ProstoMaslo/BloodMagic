@@ -1,9 +1,11 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -100,7 +102,7 @@ public class RitualRegeneration extends Ritual
 					Collections.shuffle(damagedEntities);
 					for (LivingEntity damagedEntity : damagedEntities)
 					{
-						if (damagedEntity instanceof Player)
+						if (damagedEntity instanceof Player || !Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), damagedEntity))
 						{
 							continue;
 						}
@@ -164,7 +166,7 @@ public class RitualRegeneration extends Ritual
 			WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.CORROSIVE, corrosiveDrain, true);
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(totalCost));
+		masterRitualStone.pay(totalCost);
 	}
 
 	@Override

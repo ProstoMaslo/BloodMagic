@@ -235,7 +235,7 @@ public class RitualGreenGrove extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(totalGrowths * getRefreshCost()));
+		masterRitualStone.pay(totalGrowths * getRefreshCost());
 	}
 
 	public double getPlantGrowthChanceForWill(double will)

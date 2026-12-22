@@ -1,9 +1,14 @@
 package wayoftime.bloodmagic.ritual;
 
+import wayoftime.bloodmagic.util.helper.Actors;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import net.minecraft.server.level.ServerLevel;
+import javax.annotation.Nullable;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
@@ -65,6 +70,28 @@ public interface IMasterRitualStone
 	default SoulTicket ticket(int amount)
 	{
 		return SoulTicket.block(getWorldObj(), getMasterBlockPos(), amount);
+	}
+
+	/**
+	 * Takes the blood for what the ritual did. When the network holds less, it gives all it has: a network pays a ticket
+	 * in full or not at all, which would otherwise make the whole work free.
+	 */
+	default void pay(int amount)
+	{
+		SoulNetwork network = getOwnerNetwork();
+		int due = Math.min(amount, network.getCurrentEssence());
+		if (due > 0)
+			network.syphon(ticket(due));
+	}
+
+	/** The container a ritual takes from or fills, or null if there is none or the owner of the ritual may not touch it. */
+	@Nullable
+	default BlockEntity getContainer(BlockPos pos)
+	{
+		if (!(getWorldObj() instanceof ServerLevel level) || !level.isLoaded(pos))
+			return null;
+		BlockEntity container = level.getBlockEntity(pos);
+		return container != null && Actors.mayUseContainer(level, getOwner(), pos) ? container : null;
 	}
 
 	AreaDescriptor getBlockRange(String range);

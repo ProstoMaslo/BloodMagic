@@ -833,7 +833,7 @@ public class RitualCrafting extends Ritual
 				}
 			}
 
-			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+			masterRitualStone.pay(getRefreshCost());
 
 //			return insertionList;
 		}

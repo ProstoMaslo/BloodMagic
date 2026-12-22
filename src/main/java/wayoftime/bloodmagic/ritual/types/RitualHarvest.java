@@ -75,7 +75,7 @@ public class RitualHarvest extends Ritual
 			}
 		}
 
-		masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost() * harvested));
+		masterRitualStone.pay(getRefreshCost() * harvested);
 	}
 
 	@Override

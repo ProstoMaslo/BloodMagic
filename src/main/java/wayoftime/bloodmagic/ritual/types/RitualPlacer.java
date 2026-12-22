@@ -46,7 +46,7 @@ public class RitualPlacer extends Ritual
 		Level world = masterRitualStone.getWorldObj();
 		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
-		BlockEntity tileEntity = world.getBlockEntity(chestRange.getContainedPositions(masterPos).get(0));
+		BlockEntity tileEntity = masterRitualStone.getContainer(chestRange.getContainedPositions(masterPos).get(0));
 
 		int currentEssence = masterRitualStone.getOwnerNetwork().getCurrentEssence();
 
@@ -87,7 +87,7 @@ public class RitualPlacer extends Ritual
 
 					itemHandler.extractItem(invSlot, 1, false);
 					tileEntity.setChanged();
-					masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+					masterRitualStone.pay(getRefreshCost());
 					break posLoop; // Break instead of return in case we add things later
 				}
 			}

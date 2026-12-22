@@ -1,9 +1,9 @@
 package wayoftime.bloodmagic.compat.jei;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Objects;
 
 import com.google.common.collect.ImmutableSet;
-
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IJeiHelpers;
@@ -70,7 +70,7 @@ public class BloodMagicJEIPlugin implements IModPlugin
 		registration.addRecipes(BloodAltarRecipeCategory.RECIPE_TYPE, BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAltarRecipes(world));
 		registration.addRecipes(AlchemyArrayCraftingCategory.RECIPE_TYPE, BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyArrayRecipes(world));
 		registration.addRecipes(ARCRecipeCategory.RECIPE_TYPE, BloodMagicAPI.INSTANCE.getRecipeRegistrar().getARCRecipes(world));
-		registration.addRecipes(ARCFurnaceRecipeCategory.RECIPE_TYPE, world.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING));
+		registration.addRecipes(ARCFurnaceRecipeCategory.RECIPE_TYPE, world.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING).stream().map(RecipeHolder::value).toList());
 		registration.addRecipes(AlchemyTableRecipeCategory.RECIPE_TYPE, BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyTableRecipes(world));
 		registration.addRecipes(PotionRecipeCategory.RECIPE_TYPE , BloodMagicAPI.INSTANCE.getRecipeRegistrar().getPotionFlaskRecipes(world));
 	}

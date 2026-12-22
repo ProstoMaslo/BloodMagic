@@ -22,8 +22,8 @@ public class SigilHoldingModelGeometry implements IUnbakedGeometry<SigilHoldingM
 	}
 
 	@Override
-	public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides, ResourceLocation modelLocation) {
-		bakedBaseModel = unbakedBaseModel.bake(baker, spriteGetter, modelState, baseModelLoc);
+	public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+		bakedBaseModel = unbakedBaseModel.bake(baker, spriteGetter, modelState);
 
 		return new SigilHoldingBakedModel(baseModelLoc, bakedBaseModel);
 	}

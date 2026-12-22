@@ -52,25 +52,24 @@ public class MimicBakedModel implements IDynamicBakedModel
 
 	private void putVertex(QuadBakingVertexConsumer quadBaker, Vec3 normal, double x, double y, double z, float u, float v, TextureAtlasSprite sprite, float r, float g, float b)
 	{
-		quadBaker.vertex(x, y, z);
-		quadBaker.normal((float) normal.x, (float) normal.y, (float) normal.z);
-		quadBaker.color(r, g, b, 1);
-		quadBaker.uv(sprite.getU(u), sprite.getV(v));
+		quadBaker.addVertex((float) x, (float) y, (float) z);
+		quadBaker.setNormal((float) normal.x, (float) normal.y, (float) normal.z);
+		quadBaker.setColor(r, g, b, 1);
+		quadBaker.setUv(sprite.getU(u), sprite.getV(v));
 		quadBaker.setSprite(sprite);
 		quadBaker.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));
-		quadBaker.endVertex();
 	}
 
 	private BakedQuad createQuad(Vec3 vec1, Vec3 v2, Vec3 v3, Vec3 v4, TextureAtlasSprite sprite)
 	{
 		Vec3 normal = v3.subtract(v2).cross(vec1.subtract(v2)).normalize();
 
-        QuadBakingVertexConsumer.Buffered quadBaker = new QuadBakingVertexConsumer.Buffered();
+        QuadBakingVertexConsumer quadBaker = new QuadBakingVertexConsumer();
 		putVertex(quadBaker, normal, vec1.x, vec1.y, vec1.z, 0, 0, sprite, 1.0f, 1.0f, 1.0f);
-		putVertex(quadBaker, normal, v2.x, v2.y, v2.z, 0, 16, sprite, 1.0f, 1.0f, 1.0f);
-		putVertex(quadBaker, normal, v3.x, v3.y, v3.z, 16, 16, sprite, 1.0f, 1.0f, 1.0f);
-		putVertex(quadBaker, normal, v4.x, v4.y, v4.z, 16, 0, sprite, 1.0f, 1.0f, 1.0f);
-		return quadBaker.getQuad();
+		putVertex(quadBaker, normal, v2.x, v2.y, v2.z, 0, 1, sprite, 1.0f, 1.0f, 1.0f);
+		putVertex(quadBaker, normal, v3.x, v3.y, v3.z, 1, 1, sprite, 1.0f, 1.0f, 1.0f);
+		putVertex(quadBaker, normal, v4.x, v4.y, v4.z, 1, 0, sprite, 1.0f, 1.0f, 1.0f);
+		return quadBaker.bakeQuad();
 	}
 
 	private static Vec3 v(double x, double y, double z)

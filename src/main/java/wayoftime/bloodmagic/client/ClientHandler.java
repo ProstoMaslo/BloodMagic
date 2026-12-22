@@ -1,6 +1,5 @@
 package wayoftime.bloodmagic.client;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.neoforged.fml.common.EventBusSubscriber;
 
@@ -39,7 +38,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.IFluidTank;
 import net.neoforged.fml.common.Mod;
@@ -115,30 +113,6 @@ public class ClientHandler
 		return rl;
 	}
 
-	//FIXME remove if not needed
-//	@SubscribeEvent
-//	public static void onTextureStitch(TextureStitchEvent.Pre event)
-//	{
-//		final String BLOCKS = "block/";
-
-//		ritualStoneBlank = Minecraft.getInstance().getAtlasSpriteGetter(AtlasTexture.LOCATION_BLOCKS_TEXTURE).apply(BloodMagic.rl(block//" + "blankrune"));
-////		ritualStoneBlank = forName(event.getMap(), "ritualstone", BLOCKS);
-//		ritualStoneWater = forName(event.getMap(), "waterritualstone", BLOCKS);
-//		ritualStoneFire = forName(event.getMap(), "fireritualstone", BLOCKS);
-//		ritualStoneEarth = forName(event.getMap(), "earthritualstone", BLOCKS);
-//		ritualStoneAir = forName(event.getMap(), "airritualstone", BLOCKS);
-//		ritualStoneDawn = forName(event.getMap(), "lightritualstone", BLOCKS);
-//		ritualStoneDusk = forName(event.getMap(), "duskritualstone", BLOCKS);
-
-//		blankBloodRune = forName(event.getAtlas(), "blankrune", BLOCKS);
-//		stoneBrick = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/stonebrick"));
-//		glowstone = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/glowstone"));
-//		bloodStoneBrick = forName(event.getMap(), "BloodStoneBrick", BLOCKS);
-//		beacon = event.getAtlas().getSprite(ResourceLocation.parse("minecraft:block/beacon"));
-//		crystalCluster = forName(event.getMap(), "ShardCluster", BLOCKS);
-//	}
-
-	@SubscribeEvent
 	public static void render(RenderLevelStageEvent event)
 	{
 		if(event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
@@ -154,7 +128,7 @@ public class ClientHandler
 				{
 					MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 					PoseStack stack = event.getPoseStack();
-					renderRitualStones(stack, buffers, mrsHoloTile, event.getPartialTick());
+					renderRitualStones(stack, buffers, mrsHoloTile, event.getPartialTick().getGameTimeDeltaPartialTick(false));
 					RenderSystem.disableDepthTest();
 					buffers.endBatch();
 				} else
@@ -173,7 +147,7 @@ public class ClientHandler
 				{
 					MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 					PoseStack stack = event.getPoseStack();
-					renderRangeHologram(stack, buffers, mrsRangeTile, event.getPartialTick());
+					renderRangeHologram(stack, buffers, mrsRangeTile, event.getPartialTick().getGameTimeDeltaPartialTick(false));
 					RenderSystem.disableDepthTest();
 					buffers.endBatch();
 				} else
@@ -193,15 +167,10 @@ public class ClientHandler
 		{
 			MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
 			PoseStack stack = event.getPoseStack();
-			renderRitualStones(stack, buffers, player, event.getPartialTick());
+			renderRitualStones(stack, buffers, player, event.getPartialTick().getGameTimeDeltaPartialTick(false));
 			RenderSystem.disableDepthTest();
 			buffers.endBatch();
 		}
-	}
-
-	private static TextureAtlasSprite forName(TextureAtlas textureMap, String name, String dir)
-	{
-		return textureMap.getSprite(ResourceLocation.parse(BloodMagic.MODID + dir + "/" + name));
 	}
 
 	private static void renderRitualStones(PoseStack stack, MultiBufferSource renderer, LocalPlayer player, float partialTicks)
@@ -457,7 +426,7 @@ public class ClientHandler
 		{
 			RenderSystem.setShader(GameRenderer::getPositionTexShader);
 			RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-			MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
+			MultiBufferSource.BufferSource buffer = Minecraft.getInstance().renderBuffers().bufferSource();
 			if (fluid != null && !fluid.isEmpty())
 			{
 				int fluidHeight = (int) (h * (fluid.getAmount() / (float) capacity));
@@ -523,21 +492,16 @@ public class ClientHandler
 	public static void drawTexturedRect(VertexConsumer builder, GuiGraphics guiGraphics, float x, float y, float w, float h, float r, float g, float b, float alpha, float u0, float u1, float v0, float v1)
 	{
 		Matrix4f mat = guiGraphics.pose().last().pose();
-		builder.vertex(mat, x, y + h, 0).color(r, g, b, alpha).uv(u0, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xf000f0).normal(1, 1, 1).endVertex();
-		builder.vertex(mat, x + w, y + h, 0).color(r, g, b, alpha).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(1, 1, 1).endVertex();
-		builder.vertex(mat, x + w, y, 0).color(r, g, b, alpha).uv(u1, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(1, 1, 1).endVertex();
-		builder.vertex(mat, x, y, 0).color(r, g, b, alpha).uv(u0, v0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(1, 1, 1).endVertex();
+		builder.addVertex(mat, x, y + h, 0).setColor(r, g, b, alpha).setUv(u0, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xf000f0).setNormal(1, 1, 1);
+		builder.addVertex(mat, x + w, y + h, 0).setColor(r, g, b, alpha).setUv(u1, v1).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(1, 1, 1);
+		builder.addVertex(mat, x + w, y, 0).setColor(r, g, b, alpha).setUv(u1, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(1, 1, 1);
+		builder.addVertex(mat, x, y, 0).setColor(r, g, b, alpha).setUv(u0, v0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(1, 1, 1);
 	}
-
-//	public static void drawTexturedRect(VertexConsumer builder, PoseStack transform, int x, int y, int w, int h, float picSize, int u0, int u1, int v0, int v1)
-//	{
-//		drawTexturedRect(builder, transform, x, y, w, h, 1, 1, 1, 1, u0 / picSize, u1 / picSize, v0 / picSize, v1 / picSize);
-//	}
 
 	public static void addFluidTooltip(FluidStack fluid, List<Component> tooltip, int tankCapacity)
 	{
 		if (!fluid.isEmpty())
-			tooltip.add(applyFormat(fluid.getDisplayName(), fluid.getFluid().getFluidType().getRarity(fluid).color));
+			tooltip.add(fluid.getHoverName().copy().withStyle(fluid.getFluidType().getRarity(fluid).getStyleModifier()));
 		else
 			tooltip.add(Component.translatable("gui.bloodmagic.empty"));
 //		if (fluid.getFluid() instanceof IEFluid)
@@ -554,7 +518,7 @@ public class ClientHandler
 				tooltip.add(applyFormat(Component.literal("Density: " + fluid.getFluid().getFluidType().getDensity(fluid)), ChatFormatting.DARK_GRAY));
 				tooltip.add(applyFormat(Component.literal("Temperature: " + fluid.getFluid().getFluidType().getTemperature(fluid)), ChatFormatting.DARK_GRAY));
 				tooltip.add(applyFormat(Component.literal("Viscosity: " + fluid.getFluid().getFluidType().getViscosity(fluid)), ChatFormatting.DARK_GRAY));
-				tooltip.add(applyFormat(Component.literal("NBT Data: " + NBTHelper.read(fluid)), ChatFormatting.DARK_GRAY));
+				tooltip.add(applyFormat(Component.literal("Components: " + fluid.getComponentsPatch()), ChatFormatting.DARK_GRAY));
 			}
 		}
 

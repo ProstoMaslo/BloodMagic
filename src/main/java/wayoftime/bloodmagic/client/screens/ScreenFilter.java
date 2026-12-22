@@ -349,7 +349,7 @@ public class ScreenFilter extends ScreenBase<ContainerFilter>
             }
         } else { // this is... not ideal. I think. Enchantments do have fixed lists, so I guess still fine? golang this wouldnt work
             List<Map.Entry<Holder<Enchantment>, Integer>> enchantList = new ArrayList<>(enchants.entrySet());
-            Map.Entry<Holder<Enchantment>, Integer> selected = enchantList.get(state - 2);
+            Map.Entry<Holder<Enchantment>, Integer> selected = enchantList.get(Math.min(state - 2, enchantList.size() - 1));
             componentList.add(Enchantment.getFullname(selected.getKey(), selected.getValue()));
         }
 

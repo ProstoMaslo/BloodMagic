@@ -30,13 +30,9 @@ public abstract class ScreenBase<T extends AbstractContainerMenu> extends Abstra
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks)
 	{
-		this.renderBackground(guiGraphics);
 		super.render(guiGraphics, mouseX, mouseY, partialTicks);
 
 		this.renderTooltip(guiGraphics, mouseX, mouseY); // @mcp: renderTooltip = renderHoveredToolTip
-//		if (mouseX > (guiLeft + 7) && mouseX < (guiLeft + 7) + 18 && mouseY > (guiTop + 7)
-//				&& mouseY < (guiTop + 7) + 73)
-//			this.renderTooltip(stack, LanguageMap.getInstance().getVisualOrder(Arrays.asList(new TranslationTextComponent("screen.diregoo.energy", MagicHelpers.withSuffix(this.container.getEnergy()), MagicHelpers.withSuffix(this.container.getMaxPower())))), mouseX, mouseY);
 	}
 
 	@Override
@@ -48,19 +44,9 @@ public abstract class ScreenBase<T extends AbstractContainerMenu> extends Abstra
 	@Override
 	protected void renderBg(GuiGraphics guiGraphics, float partialTicks, int mouseX, int mouseY)
 	{
-//		RenderSystem.color4f(1, 1, 1, 1);
-//		getMinecraft().getTextureManager().bindTexture(getBackground());
-//		this.blit(stack, guiLeft, guiTop, 0, 0, xSize, ySize);
 
-//		int maxEnergy = this.container.getMaxPower(), height = 70;
-//		if (maxEnergy > 0)
-//		{
-//			int remaining = (this.container.getEnergy() * height) / maxEnergy;
-//			this.blit(stack, guiLeft + 8, guiTop + 78 - remaining, 176, 84 - remaining, 16, remaining + 1);
-//		}
 	}
 
-//
 	protected static Component getTrans(String key, Object... args)
 	{
 		return Component.translatable(BloodMagic.MODID + "." + key, args);

@@ -39,10 +39,10 @@ public class ChildBakedModel implements BakedModel
 		case THIRD_PERSON_RIGHT_HAND:
 		default:
 			// TODO: Change to cacheing system.
-			return net.minecraftforge.client.ForgeHooksClient.handleCameraTransforms(poseStack, heldModel, transformType, applyLeftHandTransform);
+			return heldModel.applyTransform(transformType, poseStack, applyLeftHandTransform);
 		case NONE:
 		case GUI:
-			return net.minecraftforge.client.ForgeHooksClient.handleCameraTransforms(poseStack, baseModel, transformType, applyLeftHandTransform);
+			return baseModel.applyTransform(transformType, poseStack, applyLeftHandTransform);
 		}
 	}
 

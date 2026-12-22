@@ -1,6 +1,5 @@
 package wayoftime.bloodmagic.client.render.block;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -164,85 +163,13 @@ public class RenderAltar implements BlockEntityRenderer<TileAltar>
 		{
 			int code = super.hashCode();
 			code = 31 * code + BuiltInRegistries.FLUID.getKey(fluidType.getFluid()).hashCode();
-			if (NBTHelper.hasTag(fluidType))
-			{
-				code = 31 * code + NBTHelper.read(fluidType).hashCode();
-			}
-			return code;
+			return 31 * code + fluidType.getComponentsPatch().hashCode();
 		}
 
 		@Override
 		public boolean equals(Object data)
 		{
-			return super.equals(data) && data instanceof FluidRenderData && fluidType.isFluidEqual(((FluidRenderData) data).fluidType);
+			return super.equals(data) && data instanceof FluidRenderData && FluidStack.isSameFluidSameComponents(fluidType, ((FluidRenderData) data).fluidType);
 		}
 	}
-//
-//	private void renderHologram(TileAltar altar, AltarTier tier, float partialTicks)
-//	{
-//		EntityPlayerSP player = Minecraft.getMinecraft().player;
-//		World world = player.world;
-//
-//		if (tier == AltarTier.ONE)
-//			return;
-//
-//		GlStateManager.pushMatrix();
-//		GlStateManager.enableBlend();
-//		GlStateManager.blendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-//		GlStateManager.color(1F, 1F, 1F, 0.6125F);
-//
-//		BlockPos vec3, vX;
-//		vec3 = altar.getPos();
-//		double posX = player.lastTickPosX + (player.posX - player.lastTickPosX) * partialTicks;
-//		double posY = player.lastTickPosY + (player.posY - player.lastTickPosY) * partialTicks;
-//		double posZ = player.lastTickPosZ + (player.posZ - player.lastTickPosZ) * partialTicks;
-//
-//		for (AltarComponent altarComponent : tier.getAltarComponents())
-//		{
-//			vX = vec3.add(altarComponent.getOffset());
-//			double minX = vX.getX() - posX;
-//			double minY = vX.getY() - posY;
-//			double minZ = vX.getZ() - posZ;
-//
-//			if (!world.getBlockState(vX).isOpaqueCube())
-//			{
-//				TextureAtlasSprite texture = null;
-//
-//				switch (altarComponent.getComponent())
-//				{
-//				case BLOODRUNE:
-//					texture = ClientHandler.blankBloodRune;
-//					break;
-//				case NOTAIR:
-//					texture = ClientHandler.stoneBrick;
-//					break;
-//				case GLOWSTONE:
-//					texture = ClientHandler.glowstone;
-//					break;
-//				case BLOODSTONE:
-//					texture = ClientHandler.bloodStoneBrick;
-//					break;
-//				case BEACON:
-//					texture = ClientHandler.beacon;
-//					break;
-//				case CRYSTAL:
-//					texture = ClientHandler.crystalCluster;
-//					break;
-//				}
-//
-//				RenderFakeBlocks.drawFakeBlock(texture, minX, minY, minZ);
-//			}
-//		}
-//
-//		GlStateManager.popMatrix();
-//	}
-
-//	private static void setGLColorFromInt(int color)
-//	{
-//		float red = (color >> 16 & 0xFF) / 255.0F;
-//		float green = (color >> 8 & 0xFF) / 255.0F;
-//		float blue = (color & 0xFF) / 255.0F;
-//
-//		GlStateManager.color(red, green, blue, 1.0F);
-//	}
 }

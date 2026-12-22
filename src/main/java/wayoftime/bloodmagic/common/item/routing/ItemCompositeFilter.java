@@ -157,62 +157,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
         return testFilter;
     }
 
-	@Override
-	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
-	{
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag != null)
-		{
-			if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-			{
-				int state = tag.getInt(Constants.NBT.BLACKWHITELIST);
-				return state;
-			}
-		}
-
-		List<ItemStack> nestedList = getNestedFilters(filterStack);
-		for (ItemStack nestedStack : nestedList)
-		{
-			int currentState = ((INestableItemFilterProvider) nestedStack.getItem()).getCurrentButtonState(filterStack, buttonKey, ghostItemSlot);
-			if (currentState != -1)
-			{
-				return currentState;
-			}
-		}
-
-		return -1;
-	}
-
-	@Override
-	public List<Component> getTextForHoverItem(ItemStack filterStack, String buttonKey, int ghostItemSlot)
-	{
-		List<Component> componentList = new ArrayList<Component>();
-
-		int currentState = getCurrentButtonState(filterStack, buttonKey, ghostItemSlot);
-		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-		{
-			switch (currentState)
-			{
-			case 1:
-				componentList.add(Component.translatable("filter.bloodmagic.blacklist"));
-				break;
-			default:
-				componentList.add(Component.translatable("filter.bloodmagic.whitelist"));
-			}
-			return componentList;
-		}
-
-		List<ItemStack> nestedList = getNestedFilters(filterStack);
-		for (ItemStack nestedStack : nestedList)
-		{
-			componentList.addAll(((INestableItemFilterProvider) nestedStack.getItem()).getTextForHoverItem(filterStack, buttonKey, ghostItemSlot));
-		}
-
-		return componentList;
-	}
-
-     */
-
 	public List<ItemStack> getNestedFilters(ItemStack mainFilterStack)
 	{
 		List<ItemStack> nestedFilters = new ArrayList<ItemStack>();

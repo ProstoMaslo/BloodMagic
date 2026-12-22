@@ -1,10 +1,10 @@
 package wayoftime.bloodmagic.client.render;
 
+import net.minecraft.world.phys.AABB;
 import java.util.List;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ConfigManager;
@@ -34,42 +33,6 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 
 	public void render(TileRoutingNode tileNode, float partialTicks, PoseStack matrixStack, MultiBufferSource renderer, int combinedLightIn, int combinedOverlayIn)
 	{
-//		matrixStack.push();
-//
-//		matrixStack.translate(0.5, 0.5, 0.5);
-//
-//		float rot = getRotation(craftTime);
-//		float secondaryRot = getSecondaryRotation(craftTime);
-//
-//		float size = 1.0F * getSizeModifier(craftTime);
-//		Direction rotation = tileArray.getRotation();
-//
-//		matrixStack.push();
-//		matrixStack.translate(0, getVerticalOffset(craftTime), 0);
-//		matrixStack.rotate(new Quaternion(Direction.UP.toVector3f(), -rotation.getHorizontalAngle(), true));
-//
-//		matrixStack.push();
-//
-//		matrixStack.rotate(new Quaternion(Direction.UP.toVector3f(), rot, true));
-//		matrixStack.rotate(new Quaternion(Direction.NORTH.toVector3f(), secondaryRot, true));
-//		matrixStack.rotate(new Quaternion(Direction.EAST.toVector3f(), secondaryRot * 0.45812f, true));
-//
-//		IVertexBuilder twoDBuffer = renderer.getBuffer(RenderType.getEntityTranslucent(arrayResource));
-//		Model2D arrayModel = new BloodMagicRenderer.Model2D();
-//		arrayModel.minX = -0.5;
-//		arrayModel.maxX = +0.5;
-//		arrayModel.minY = -0.5;
-//		arrayModel.maxY = +0.5;
-//		arrayModel.resource = arrayResource;
-//
-//		matrixStack.scale(size, size, size);
-//
-//		RenderResizableQuadrilateral.INSTANCE.renderSquare(arrayModel, matrixStack, twoDBuffer, 0xFFFFFFFF, 0x00F000F0, OverlayTexture.NO_OVERLAY);
-//
-//		matrixStack.pop();
-//		matrixStack.pop();
-//		matrixStack.pop();
-
 		if (mc.player.getMainHandItem().getItem() instanceof INodeRenderer || ConfigManager.CLIENT.alwaysRenderRoutingLines.get())
 		// ConfigHandler.client.alwaysRenderRoutingLines)
 		{
@@ -119,9 +82,7 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 
 				float height = (float) distance;
 
-//				ShaderHelper.useShader(ShaderHelper.psiBar, (int) i);
 				renderBeamSegment(matrixStack, renderer, partialTicks, i, j, height, colors);
-//				ShaderHelper.releaseShader();
 //
 				matrixStack.popPose();
 				matrixStack.popPose();
@@ -176,14 +137,14 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 	{
 		PoseStack.Pose matrixstack$entry = matrixStackIn.last();
 		Matrix4f matrix4f = matrixstack$entry.pose();
-		Matrix3f matrix3f = matrixstack$entry.normal();
+		PoseStack.Pose matrix3f = matrixstack$entry;
 		addQuad(matrix4f, matrix3f, bufferIn, red, green, blue, alpha, yMin, yMax, p_228840_8_, p_228840_9_, p_228840_10_, p_228840_11_, u1, u2, v1, v2);
 		addQuad(matrix4f, matrix3f, bufferIn, red, green, blue, alpha, yMin, yMax, p_228840_14_, p_228840_15_, p_228840_12_, p_228840_13_, u1, u2, v1, v2);
 		addQuad(matrix4f, matrix3f, bufferIn, red, green, blue, alpha, yMin, yMax, p_228840_10_, p_228840_11_, p_228840_14_, p_228840_15_, u1, u2, v1, v2);
 		addQuad(matrix4f, matrix3f, bufferIn, red, green, blue, alpha, yMin, yMax, p_228840_12_, p_228840_13_, p_228840_8_, p_228840_9_, u1, u2, v1, v2);
 	}
 
-	private static void addQuad(Matrix4f matrixPos, Matrix3f matrixNormal, VertexConsumer bufferIn, float red, float green, float blue, float alpha, float yMin, float yMax, float x1, float z1, float x2, float z2, float u1, float u2, float v1, float v2)
+	private static void addQuad(Matrix4f matrixPos, PoseStack.Pose matrixNormal, VertexConsumer bufferIn, float red, float green, float blue, float alpha, float yMin, float yMax, float x1, float z1, float x2, float z2, float u1, float u2, float v1, float v2)
 	{
 		addVertex(matrixPos, matrixNormal, bufferIn, red, green, blue, alpha, yMax, x1, z1, u2, v1);
 		addVertex(matrixPos, matrixNormal, bufferIn, red, green, blue, alpha, yMin, x1, z1, u2, v2);
@@ -191,9 +152,9 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 		addVertex(matrixPos, matrixNormal, bufferIn, red, green, blue, alpha, yMax, x2, z2, u1, v1);
 	}
 
-	private static void addVertex(Matrix4f matrixPos, Matrix3f matrixNormal, VertexConsumer bufferIn, float red, float green, float blue, float alpha, float y, float x, float z, float texU, float texV)
+	private static void addVertex(Matrix4f matrixPos, PoseStack.Pose matrixNormal, VertexConsumer bufferIn, float red, float green, float blue, float alpha, float y, float x, float z, float texU, float texV)
 	{
-		bufferIn.vertex(matrixPos, x, (float) y, z).color(red, green, blue, alpha).uv(texU, texV).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(matrixNormal, 0.0F, 1.0F, 0.0F).endVertex();
+		bufferIn.addVertex(matrixPos, x, (float) y, z).setColor(red, green, blue, alpha).setUv(texU, texV).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(matrixNormal, 0.0F, 1.0F, 0.0F);
 	}
 
 	@Override
@@ -202,8 +163,9 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 		return true;
 	}
 
-//	@Override
-//    public boolean shouldRenderOffScreen(TileEntity p_188185_1_) {
-//        return true;
-//    }
+	@Override
+	public AABB getRenderBoundingBox(TileRoutingNode node)
+	{
+		return new AABB(node.getBlockPos()).inflate(5);
+	}
 }

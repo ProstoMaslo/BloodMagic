@@ -13,7 +13,6 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.Vec3i;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import wayoftime.bloodmagic.client.render.BloodMagicRenderer.Model3D;
@@ -73,7 +72,7 @@ public class RenderResizableCuboid
 		matrix.translate(cube.minX, cube.minY, cube.minZ);
 		PoseStack.Pose lastMatrix = matrix.last();
 		Matrix4f matrix4f = lastMatrix.pose();
-		Matrix3f normal = lastMatrix.normal();
+		PoseStack.Pose normal = lastMatrix;
 		for (Direction face : Direction.values())
 		{
 			if (cube.shouldSideRender(face))
@@ -144,7 +143,7 @@ public class RenderResizableCuboid
 		matrix.popPose();
 	}
 
-	private void renderPoint(Matrix4f matrix4f, Matrix3f normal, VertexConsumer buffer, Direction face, Axis u, Axis v, float other, float[] uv, float[] xyz, boolean minU, boolean minV, float red, float green, float blue, float alpha, int light, int overlay)
+	private void renderPoint(Matrix4f matrix4f, PoseStack.Pose normal, VertexConsumer buffer, Direction face, Axis u, Axis v, float other, float[] uv, float[] xyz, boolean minU, boolean minV, float red, float green, float blue, float alpha, int light, int overlay)
 	{
 		int U_ARRAY = minU ? U_MIN : U_MAX;
 		int V_ARRAY = minV ? V_MIN : V_MAX;
@@ -157,6 +156,6 @@ public class RenderResizableCuboid
 		float adjustment = 2.5F;
 		Vector3f norm = new Vector3f(normalForFace.getX() + adjustment, normalForFace.getY() + adjustment, normalForFace.getZ() + adjustment);
 		norm.normalize();
-		buffer.vertex(matrix4f, vertex.x(), vertex.y(), vertex.z()).color(red, green, blue, alpha).uv(uv[U_ARRAY], uv[V_ARRAY]).overlayCoords(overlay).uv2(light).normal(normal, norm.x(), norm.y(), norm.z()).endVertex();
+		buffer.addVertex(matrix4f, vertex.x(), vertex.y(), vertex.z()).setColor(red, green, blue, alpha).setUv(uv[U_ARRAY], uv[V_ARRAY]).setOverlay(overlay).setLight(light).setNormal(normal, norm.x(), norm.y(), norm.z());
 	}
 }

@@ -127,4 +127,11 @@ public class TileDungeonController extends TileBase
 		}
 		return tag;
 	}
+
+	/** The plan of the dungeon is the server's business, and it grows with every room. */
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+	{
+		return new CompoundTag();
+	}
 }

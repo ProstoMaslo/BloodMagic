@@ -58,6 +58,7 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 						if (fillAmount > 0)
 						{
 							fillAmount = gemItem.fillWill(type, stack, fillAmount, true);
+							setChanged();
 							if (willMap.get(type) - fillAmount <= 0)
 							{
 								willMap.remove(type);
@@ -88,6 +89,7 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 						{
 							filled = gemItem.drainWill(type, stack, filled, true);
 							WorldDemonWillHandler.fillWillToMaximum(getLevel(), worldPosition, type, filled, maxWill, true);
+							setChanged();
 						}
 					}
 				} else if (stack.getItem() instanceof IDiscreteDemonWill) // TODO: Limit the speed of this process
@@ -103,6 +105,7 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 						if (filled > 0)
 						{
 							WorldDemonWillHandler.fillWillToMaximum(getLevel(), worldPosition, type, filled, maxWill, true);
+							setChanged();
 							if (stack.getCount() <= 0)
 							{
 								this.setItem(0, ItemStack.EMPTY);

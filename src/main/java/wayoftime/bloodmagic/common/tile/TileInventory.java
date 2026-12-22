@@ -104,6 +104,21 @@ public class TileInventory extends TileBase implements Container
 		return tagCompound;
 	}
 
+	/** Leaves what the used item leaves behind (a bottle, a bucket) without swallowing the rest of its stack. */
+	protected void replaceWithRemainder(int slot)
+	{
+		ItemStack stack = getItem(slot);
+		ItemStack remainder = stack.getItem().getCraftingRemainingItem(stack);
+		if (stack.getCount() <= 1)
+		{
+			setItem(slot, remainder);
+			return;
+		}
+		stack.shrink(1);
+		setChanged();
+		Containers.dropItemStack(getLevel(), getBlockPos().getX(), getBlockPos().getY() + 1, getBlockPos().getZ(), remainder);
+	}
+
 	public void dropItems()
 	{
 		Containers.dropContents(getLevel(), getBlockPos(), this);

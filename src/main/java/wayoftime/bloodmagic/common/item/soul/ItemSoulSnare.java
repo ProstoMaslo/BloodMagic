@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item.soul;
 
+import net.minecraft.world.item.ProjectileItem;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.core.Position;
+import net.minecraft.core.Direction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -19,7 +23,7 @@ import wayoftime.bloodmagic.entity.projectile.EntitySoulSnare;
 
 import java.util.List;
 
-public class ItemSoulSnare extends Item
+public class ItemSoulSnare extends Item implements ProjectileItem
 {
 	public static String[] names = { "base" };
 
@@ -31,6 +35,13 @@ public class ItemSoulSnare extends Item
 //		setCreativeTab(BloodMagic.TAB_BM);
 //		setHasSubtypes(true);
 //		setMaxStackSize(16);
+	}
+
+	/** For dispensers. */
+	@Override
+	public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction)
+	{
+		return new EntitySoulSnare(level, position.x(), position.y(), position.z());
 	}
 
 	@Override

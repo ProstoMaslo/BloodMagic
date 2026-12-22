@@ -173,7 +173,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 		ticksRequired = tag.getInt("ticksRequired");
 
 		byte[] array = tag.getByteArray("blockedSlots");
-		for (int i = 0; i < array.length; i++) blockedSlots[i] = array[i] != 0;
+		for (int i = 0; i < Math.min(array.length, blockedSlots.length); i++) blockedSlots[i] = array[i] != 0;
 
 		for (int i = 0; i <= outputSlot; i++)
 		{
@@ -615,7 +615,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
-					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					replaceWithRemainder(i);
 					continue;
 				} else if (inputStack.getMaxDamage() > 0)
 				{
@@ -660,7 +660,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
-					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					replaceWithRemainder(i);
 					continue;
 				}
 

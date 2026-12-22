@@ -129,6 +129,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 					if (filled > 0)
 					{
 						this.fillDemonWill(type, filled, true);
+						setChanged();
 						WorldDemonWillHandler.drainWill(getLevel(), worldPosition, type, filled, true);
 					}
 				}
@@ -204,7 +205,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 			return false;
 		if (currentOutputStack.isEmpty())
 			return true;
-		if (!ItemStack.isSameItem(currentOutputStack, recipe.getOutput()))
+		if (!ItemStack.isSameItemSameComponents(currentOutputStack, recipe.getOutput()))
 			return false;
 		int result = currentOutputStack.getCount() + recipe.getOutput().getCount();
 		return result <= getMaxStackSize() && result <= currentOutputStack.getMaxStackSize();
@@ -235,6 +236,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 			moveRemainingWillInConsumedInv();
 
 			consumeInventory();
+			setChanged();
 		}
 	}
 
@@ -377,7 +379,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 			{
 				if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
-					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					replaceWithRemainder(i);
 					continue;
 				}
 

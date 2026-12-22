@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
+import javax.annotation.Nullable;
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,6 +28,8 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 	// acceleration and crystal growing is up to the crystal itself afterwards.
 	public DemonWillHolder holder = new DemonWillHolder();
 	public double internalCounter = 0;
+	@Nullable
+	private UUID owner; // null for blocks from before owners were kept; those grow as they always did
 
 	public TileDemonCrystallizer(BlockEntityType<?> type, BlockPos pos, BlockState state)
 	{
@@ -67,6 +72,12 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 		}
 	}
 
+	public void setOwner(UUID owner)
+	{
+		this.owner = owner;
+		setChanged();
+	}
+
 	public boolean formCrystal(EnumDemonWillType type, BlockPos position)
 	{
 		Block block = BloodMagicBlocks.RAW_CRYSTAL_BLOCK.get();
@@ -87,7 +98,11 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 		default:
 			break;
 		}
-		getLevel().setBlockAndUpdate(position, block.defaultBlockState());
+		if (owner == null)
+			getLevel().setBlockAndUpdate(position, block.defaultBlockState());
+		else if (!BlockProtectionHelper.tryPlaceBlock(getLevel(), position, block.defaultBlockState(), owner))
+			return false;
+
 		BlockEntity tile = getLevel().getBlockEntity(position);
 		if (tile instanceof TileDemonCrystal)
 		{
@@ -108,6 +123,7 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 	{
 		holder.readFromNBT(tag, "Will");
 		internalCounter = tag.getDouble("internalCounter");
+		owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
 	}
 
 	@Override
@@ -115,6 +131,8 @@ public class TileDemonCrystallizer extends TileTicking implements IDemonWillCond
 	{
 		holder.writeToNBT(tag, "Will");
 		tag.putDouble("internalCounter", internalCounter);
+		if (owner != null)
+			tag.putUUID("owner", owner);
 		return tag;
 	}
 

@@ -1,232 +1,95 @@
 package wayoftime.bloodmagic.structures;
 
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.Writer;
-import java.net.URL;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.lang.reflect.Type;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.google.common.base.Charsets;
-import com.google.common.io.Resources;
 import com.google.common.reflect.TypeToken;
 
 import net.minecraft.resources.ResourceLocation;
-import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.gson.Serializers;
+import wayoftime.bloodmagic.util.BMLog;
 
+/**
+ * Reads the dungeon rooms and room pools from the mod's own jar. The server needs them, so they live under data/.
+ */
 public class DungeonRoomLoader
 {
-	public static List<String> lootPoolRoomSchematics = new ArrayList<>();
-
-	public static void saveNewDungeons()
+	private static final Type POOL = new TypeToken<List<String>>()
 	{
-//		Map<String, BlockPos> structureMap = new HashMap<>();
-//
-//		Map<String, Map<Direction, List<BlockPos>>> doorMap = new HashMap<>(); // Map of doors. The EnumFacing
-//																				// indicates what way
-//		// this door faces.
-//		List<AreaDescriptor.Rectangle> descriptorList = new ArrayList<>();
-//		descriptorList.add(new AreaDescriptor.Rectangle(new BlockPos(0, 0, 0), new BlockPos(17, 7, 18)));
-//
-//		structureMap.put("bloodmagic:mini_dungeon/library", new BlockPos(0, 0, 0));
-//
-//		Map<Direction, List<BlockPos>> defaultList = new HashMap<>();
-//		List<BlockPos> northList = new ArrayList<>();
-//		northList.add(new BlockPos(8, 1, 0));
-//
-//		defaultList.put(Direction.NORTH, northList);
-//
-//		doorMap.put("default", defaultList);
-//
-//		DungeonRoom testRoom = new DungeonRoom(structureMap, doorMap, descriptorList);
-//		testRoom.controllerOffset = new BlockPos(8, 4, 8);
-//		testRoom.spawnLocation = new BlockPos(8, 1, 6);
-//
-//		HashMap<Integer, List<BlockPos>> indexToDoorMap = new HashMap<>();
-//		List<BlockPos> doorList = new ArrayList<>();
-//		doorList.add(new BlockPos(8, 1, 0));
-//
-//		indexToDoorMap.put(1, doorList);
-//
-//		Map<Integer, List<String>> indexToRoomTypeMap = new HashMap<>();
-//		List<String> roomTypes = new ArrayList<>();
-//		roomTypes.add("bloodmagic:room_pools/tier1/mini_dungeon");
-//		indexToRoomTypeMap.put(1, roomTypes);
-//
-//		testRoom.indexToDoorMap = indexToDoorMap;
-//		testRoom.indexToRoomTypeMap = indexToRoomTypeMap;
-//
-//		DungeonRoomLoader.saveSingleDungeon(testRoom);
-	}
-
-	public static void saveDungeons()
-	{
-		for (DungeonRoom room : DungeonRoomRegistry.dungeonWeightMap.keySet())
-		{
-			saveSingleDungeon(room);
-		}
-	}
-
-	public static void saveSingleDungeon(DungeonRoom room)
-	{
-		String json = Serializers.GSON.toJson(room);
-
-		Writer writer;
-		try
-		{
-			File file = new File("config/BloodMagic/schematics");
-			file.mkdirs();
-
-			writer = new FileWriter("config/BloodMagic/schematics/" + new Random().nextInt() + ".json");
-			writer.write(json);
-			writer.close();
-		} catch (IOException e)
-		{
-			e.printStackTrace();
-		}
-	}
-
-	public static void writeTestPool(List<Pair<String, Integer>> roomPool)
-	{
-		List<String> reducedRoomPool = new ArrayList<>();
-		for (Pair<String, Integer> entry : roomPool)
-		{
-			reducedRoomPool.add(entry.getRight() + ";" + entry.getLeft());
-		}
-
-		String json = Serializers.GSON.toJson(roomPool);
-
-		Writer writer;
-		try
-		{
-			File file = new File("config/BloodMagic/schematics");
-			file.mkdirs();
-
-			writer = new FileWriter("config/BloodMagic/schematics/" + Math.abs(new Random().nextInt()) + ".json");
-			writer.write(json);
-			writer.close();
-		} catch (IOException e)
-		{
-			e.printStackTrace();
-		}
-	}
+	}.getType();
 
 	public static void loadRoomPools()
 	{
-		try
+		for (ResourceLocation id : DungeonRoomRegistry.unloadedDungeonRoomPools)
 		{
-//			System.out.println("LOADING DEMON DUNGEONS");
+			List<String> entries = read(id, POOL);
+			if (entries == null)
+				continue;
 
-//			URL schematicURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(ResourceLocation.parse("bloodmagic:room_pools")));
-//			List<String> schematics = Serializers.GSON.fromJson(Resources.toString(schematicURL, Charsets.UTF_8), new TypeToken<List<String>>()
-//			{
-//			}.getType());
-			for (ResourceLocation schematic : DungeonRoomRegistry.unloadedDungeonRoomPools)
+			List<Pair<ResourceLocation, Integer>> pool = new ArrayList<>();
+			for (String entry : entries)
 			{
-//				ResourceLocation schematic = ResourceLocation.parse(schematicKey);
-				URL roomPoolURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(schematic));
-				List<String> roomPoolList = Serializers.GSON.fromJson(Resources.toString(roomPoolURL, Charsets.UTF_8), new TypeToken<List<String>>()
-				{
-				}.getType());
-//				System.out.println("Number of entries: " + roomPoolList.size());
-
-				List<Pair<ResourceLocation, Integer>> roomPool = new ArrayList<>();
-				for (String roomEntryString : roomPoolList)
-				{
-					Pair<ResourceLocation, Integer> roomEntry = parseRoomEntryString(roomEntryString);
-					if (roomEntry != null)
-					{
-						roomPool.add(roomEntry);
-					}
-				}
-
-				DungeonRoomRegistry.registerDungeomRoomPool(schematic, roomPool);
+				Pair<ResourceLocation, Integer> room = parseRoomEntryString(entry);
+				if (room != null)
+					pool.add(room);
+				else
+					BMLog.DEFAULT.error("Bad entry \"{}\" in room pool {}", entry, id);
 			}
-
-//			System.out.println("# room pools: " + schematics.size());
-
-		} catch (Exception e)
-		{
-			e.printStackTrace();
+			DungeonRoomRegistry.registerDungeomRoomPool(id, pool);
 		}
-	}
-
-	public static Pair<ResourceLocation, Integer> parseRoomEntryString(String str)
-	{
-		String[] splitString = str.split(";");
-		if (splitString.length == 2)
-		{
-			try
-			{
-				Integer weight = Integer.parseInt(splitString[0]);
-				ResourceLocation resLoc = ResourceLocation.parse(splitString[1]);
-				return Pair.of(resLoc, weight);
-			} catch (NumberFormatException ex)
-			{
-				ex.printStackTrace();
-			}
-		}
-
-		return null;
 	}
 
 	public static void loadDungeons()
 	{
+		for (ResourceLocation id : DungeonRoomRegistry.unloadedDungeonRooms)
+		{
+			DungeonRoom room = read(id, DungeonRoom.class);
+			if (room != null)
+				DungeonRoomRegistry.registerDungeonRoom(id, room, Math.max(1, room.dungeonWeight));
+		}
+	}
 
+	/** "weight;room id", or null when it is anything else. */
+	public static Pair<ResourceLocation, Integer> parseRoomEntryString(String entry)
+	{
+		String[] parts = entry.split(";");
+		if (parts.length != 2)
+			return null;
+		ResourceLocation room = ResourceLocation.tryParse(parts[1]);
 		try
 		{
-//			System.out.println("LOADING DEMON DUNGEONS");
+			int weight = Integer.parseInt(parts[0]);
+			return room == null || weight <= 0 ? null : Pair.of(room, weight);
+		} catch (NumberFormatException e)
+		{
+			return null;
+		}
+	}
 
-			for (ResourceLocation schematic : DungeonRoomRegistry.unloadedDungeonRooms)
+	/** One broken file costs that room only, not every room after it. */
+	private static <T> T read(ResourceLocation id, Type type)
+	{
+		String path = "/data/" + id.getNamespace() + "/schematics/" + id.getPath() + ".json";
+		try (InputStream in = DungeonRoomLoader.class.getResourceAsStream(path))
+		{
+			if (in == null)
+				throw new IOException("no such file");
+			try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8))
 			{
-//				ResourceLocation schematic = ResourceLocation.parse(schematicKey);
-				URL dungeonURL = DungeonRoomLoader.class.getResource(resLocToResourcePath(schematic));
-				System.out.println("Loading schematic: " + schematic);
-				DungeonRoom dungeonRoom = Serializers.GSON.fromJson(Resources.toString(dungeonURL, Charsets.UTF_8), DungeonRoom.class);
-				System.out.println("Resulting dungeon: " + dungeonRoom);
-				DungeonRoomRegistry.registerDungeonRoom(schematic, dungeonRoom, Math.max(1, dungeonRoom.dungeonWeight));
+				return Serializers.GSON.fromJson(reader, type);
 			}
-
-			System.out.println("# schematics: " + DungeonRoomRegistry.unloadedDungeonRooms.size());
-
-		} catch (Exception e)
+		} catch (IOException | RuntimeException e)
 		{
-			e.printStackTrace();
+			BMLog.DEFAULT.error("Could not read dungeon file {}: {}", path, e.toString());
+			return null;
 		}
-
-		saveNewDungeons();
-	}
-
-	public static void test()
-	{
-		ResourceLocation id = BloodMagic.rl("testGson");
-		String s = id.getNamespace();
-		String s1 = id.getPath();
-		InputStream inputstream = null;
-
-		try
-		{
-			inputstream = DungeonRoomLoader.class.getResourceAsStream("/assets/" + s + "/schematics/" + s1 + ".nbt");
-//            this.readTemplateFromStream(s1, inputstream);
-			return;
-		} catch (Throwable var10)
-		{
-
-		} finally
-		{
-			IOUtils.closeQuietly(inputstream);
-		}
-	}
-
-	public static String resLocToResourcePath(ResourceLocation resourceLocation)
-	{
-		return "/assets/" + resourceLocation.getNamespace() + "/schematics/" + resourceLocation.getPath() + ".json";
 	}
 }

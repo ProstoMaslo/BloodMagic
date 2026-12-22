@@ -397,7 +397,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 		{
 			if (!consumeInput && inputStack.getItem().hasCraftingRemainingItem(inputStack))
 			{
-				setItem(INPUT_SLOT, inputStack.getItem().getCraftingRemainingItem(inputStack));
+				replaceWithRemainder(INPUT_SLOT);
 			} else
 			{
 				inputStack.shrink(inputCount);
@@ -424,7 +424,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 				}
 			} else if (toolStack.getItem().hasCraftingRemainingItem(toolStack))
 			{
-				setItem(ARC_TOOL_SLOT, toolStack.getItem().getCraftingRemainingItem(toolStack));
+				replaceWithRemainder(ARC_TOOL_SLOT);
 			} else
 			{
 				toolStack.shrink(1);

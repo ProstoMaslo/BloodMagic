@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 public class DungeonRoomRegistry
 {
 	public static Map<DungeonRoom, Integer> dungeonWeightMap = new HashMap<>();
-	public static Map<String, List<DungeonRoom>> dungeonStartingRoomMap = new HashMap<>();
 	private static int totalWeight = 0;
 
 	public static Map<ResourceLocation, DungeonRoom> dungeonRoomMap = new HashMap<>();
@@ -68,39 +67,22 @@ public class DungeonRoomRegistry
 		if (maxWeight != null)
 		{
 			wantedWeight = rand.nextInt(maxWeight);
-			if (DungeonSynthesizer.displayDetailedInformation)
-				System.out.println("Wanted weight: " + wantedWeight);
 		}
 		List<Pair<ResourceLocation, Integer>> roomPool = roomPoolTable.get(roomPoolName);
 		if (roomPool == null)
 		{
-			if (DungeonSynthesizer.displayDetailedInformation)
-			{
-				System.out.println("There's nothing here... No room pool!");
-				System.out.println("Number of registered room pools: " + roomPoolTable.size());
-			}
 			return null;
 		}
 
-		if (DungeonSynthesizer.displayDetailedInformation)
-			System.out.println("Pool size: " + roomPool.size());
 
 		for (Pair<ResourceLocation, Integer> entry : roomPool)
 		{
 			wantedWeight -= entry.getValue();
 
-			if (DungeonSynthesizer.displayDetailedInformation)
-				System.out.println("Room name: " + entry.getLeft());
 
 			if (wantedWeight < 0)
 			{
 				ResourceLocation dungeonName = entry.getKey();
-				if (DungeonSynthesizer.displayDetailedInformation)
-				{
-					System.out.println("Dungeon name: " + dungeonName);
-					System.out.println("All dungeons: " + dungeonRoomMap);
-					System.out.println("Size of dungeons: " + dungeonRoomMap.size());
-				}
 				return dungeonRoomMap.get(dungeonName);
 			}
 
@@ -115,42 +97,4 @@ public class DungeonRoomRegistry
 		return dungeonRoomMap.get(dungeonName);
 	}
 
-	public static void registerStarterDungeonRoom(DungeonRoom room, String key)
-	{
-		if (dungeonStartingRoomMap.containsKey(key))
-		{
-			dungeonStartingRoomMap.get(key).add(room);
-		} else
-		{
-			List<DungeonRoom> roomList = new ArrayList<>();
-			roomList.add(room);
-			dungeonStartingRoomMap.put(key, roomList);
-		}
-	}
-
-	public static DungeonRoom getRandomDungeonRoom(RandomSource rand)
-	{
-		int wantedWeight = rand.nextInt(totalWeight);
-		for (Entry<DungeonRoom, Integer> entry : dungeonWeightMap.entrySet())
-		{
-			wantedWeight -= entry.getValue();
-			if (wantedWeight < 0)
-			{
-				return entry.getKey();
-			}
-		}
-
-		return null;
-	}
-
-	public static DungeonRoom getRandomStarterDungeonRoom(Random rand, String key)
-	{
-		if (dungeonStartingRoomMap.containsKey(key))
-		{
-			List<DungeonRoom> roomList = dungeonStartingRoomMap.get(key);
-			return roomList.get(rand.nextInt(roomList.size()));
-		}
-
-		return null;
-	}
 }

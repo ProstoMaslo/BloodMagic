@@ -123,7 +123,7 @@ test {
 }
 
 // ---- Server and client halves: two jars cut from the full one ----
-// server: no client code, no JEI pages and no assets. data/ stays.
+// server: no client code, no JEI pages and no assets but the English names. data/ stays.
 // client: for playing on a server. Without the classes in proguard/server-only-classes.txt.
 // The full jar is the one for single player and LAN, which start a server of their own.
 def serverOnly = file('proguard/server-only-classes.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
@@ -147,7 +147,10 @@ jar {
         archiveClassifier = half
         archiveExtension = 'jar'
         if (half == 'server') {
-            exclude classRoot + 'client/**', classRoot + 'mixin/client/**', classRoot + 'compat/jei/**', 'assets/**', 'packs/**'
+            exclude classRoot + 'client/**', classRoot + 'mixin/client/**', classRoot + 'compat/jei/**', 'packs/**'
+            // The server only reads the English names, for its own console.
+            exclude { !it.directory && it.path.startsWith('assets/') && it.path != 'assets/bloodmagic/lang/en_us.json' }
+            includeEmptyDirs = false
         } else {
             serverOnly.each { exclude classRoot + (it.endsWith('.**') ? it[0..-4].replace('.', '/') + '/**' : it.replace('.', '/') + '*.class') }
         }

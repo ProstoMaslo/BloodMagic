@@ -243,7 +243,10 @@ public class TileDemonCrystal extends TileTicking
 
 		injectedWill = tag.getDouble(Constants.NBT.INJECTED_WILL);
 		speedModifier = tag.getDouble(Constants.NBT.SPEED_MODIFIER);
+		// Crystals from before catalysts have no rate, and growth divides by it.
 		appliedConversionRate = tag.getDouble(Constants.NBT.APPLIED_RATE);
+		if (!(appliedConversionRate > 0))
+			appliedConversionRate = sameWillConversionRate;
 	}
 
 	@Override

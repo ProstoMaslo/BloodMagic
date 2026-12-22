@@ -46,8 +46,6 @@ public class TileDungeonSeal extends TileBase
 
 	public int requestRoomFromController(Player player, ItemStack heldStack)
 	{
-		if (DungeonSynthesizer.displayDetailedInformation)
-			System.out.println("Potential rooms: " + potentialRoomTypes);
 		if (!level.isClientSide && !potentialRoomTypes.isEmpty())
 		{
 			BlockEntity tile = level.getBlockEntity(controllerPos);
@@ -105,13 +103,8 @@ public class TileDungeonSeal extends TileBase
 		CompoundTag doorTag = tag.getCompound(Constants.NBT.DUNGEON_DOOR);
 		doorPos = new BlockPos(doorTag.getInt(Constants.NBT.X_COORD), doorTag.getInt(Constants.NBT.Y_COORD), doorTag.getInt(Constants.NBT.Z_COORD));
 
-		int dir = tag.getInt(Constants.NBT.DIRECTION);
-		if (dir == 0)
-		{
-			doorDirection = Direction.NORTH;
-		}
-
-		doorDirection = Direction.values()[tag.getInt(Constants.NBT.DIRECTION)];
+		doorDirection = Direction.from3DDataValue(tag.getInt(Constants.NBT.DIRECTION));
+		potentialRoomTypes = new ArrayList<>(); // Read more than once: on load and on every update a client gets.
 
 		ListTag listnbt = tag.getList(Constants.NBT.DOOR_TYPES, 10);
 

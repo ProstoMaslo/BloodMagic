@@ -101,13 +101,9 @@ public class BlockAlchemyTable extends Block implements EntityBlock// implements
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (tile instanceof TileAlchemyTable)
 		{
-			if (((TileAlchemyTable) tile).isSlave())
-			{
-				((ServerPlayer) player).openMenu((MenuProvider) world.getBlockEntity(((TileAlchemyTable) tile).getConnectedPos()), ((TileAlchemyTable) tile).getConnectedPos());
-			} else
-			{
-				((ServerPlayer) player).openMenu((MenuProvider) tile, pos);
-			}
+			BlockPos main = ((TileAlchemyTable) tile).isSlave() ? ((TileAlchemyTable) tile).getConnectedPos() : pos;
+			if (world.isLoaded(main) && world.getBlockEntity(main) instanceof TileAlchemyTable table && !table.isSlave())
+				((ServerPlayer) player).openMenu(table, main);
 
 			return ItemInteractionResult.SUCCESS;
 		}

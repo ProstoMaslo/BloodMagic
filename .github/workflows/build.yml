@@ -32,6 +32,9 @@ jobs:
         run: bash proguard/verify/check-split.sh
       - name: Unit tests
         run: ./gradlew test --no-daemon --console=plain
+      - name: Unit test reports
+        if: failure()
+        run: head -c 60000 build/test-results/test/*.xml || true
       - uses: actions/upload-artifact@v4
         with:
           name: jars

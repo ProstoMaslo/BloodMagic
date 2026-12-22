@@ -18,6 +18,7 @@ import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.structures.DungeonRoom;
 import wayoftime.bloodmagic.structures.DungeonRoomRegistry;
 import wayoftime.bloodmagic.structures.DungeonSynthesizer;
+import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 
 public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
@@ -49,8 +50,6 @@ public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
 	@Override
 	public int requestRoomFromController(Player player, ItemStack heldStack)
 	{
-		if (DungeonSynthesizer.displayDetailedInformation)
-			System.out.println("Potential rooms: " + potentialRoomTypes);
 		if (!level.isClientSide && !potentialRoomTypes.isEmpty())
 		{
 			BlockEntity tile = level.getBlockEntity(controllerPos);
@@ -61,7 +60,7 @@ public class TileSpecialRoomDungeonSeal extends TileDungeonSeal
 				DungeonRoom room = DungeonRoomRegistry.getDungeonRoom(chosenRoom);
 				if (room == null)
 				{
-					System.out.println("The stored room is null!");
+					BMLog.DEFAULT.warn("Seal at {} asks for unknown room {}", worldPosition, chosenRoom);
 					return -1;
 				}
 

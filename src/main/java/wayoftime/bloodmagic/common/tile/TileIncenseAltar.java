@@ -104,7 +104,8 @@ public class TileIncenseAltar extends TileInventory
 
 		Map<EnumTranquilityType, Double> tranquilityMap = new HashMap<>();
 
-		for (int currentDistance = 2; currentDistance < currentDistance + maxLength; currentDistance++)
+		roadDistance = maxLength;
+		for (int currentDistance = 2; currentDistance < 2 + maxLength; currentDistance++)
 		{
 			boolean canFormRoad = false;
 

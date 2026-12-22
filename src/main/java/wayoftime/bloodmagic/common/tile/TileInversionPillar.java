@@ -112,7 +112,7 @@ public class TileInversionPillar extends TileBase
             boolean regen = false;
             if (level.getBlockEntity(controllerPos) instanceof TileDungeonController controller) {
                 if (controller.dungeon == null // not like it should ever be null. like once it saves it fills this if it is null. but BCL doesnt care I guess...
-                        || controller.dungeon.availableDoorMasterMap.isEmpty()) {
+                        || controller.dungeon.descriptorList.isEmpty()) {
                     BMLog.DEFAULT.warn("Trouble generating dungeon detected, attempting to fix");
                     regen = true;
                 }

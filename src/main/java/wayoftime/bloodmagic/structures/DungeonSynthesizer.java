@@ -36,13 +36,7 @@ import java.util.Map.Entry;
 
 public class DungeonSynthesizer
 {
-	public static boolean displayDetailedInformation = false;
 
-	public Map<String, Map<Direction, List<BlockPos>>> availableDoorMasterMap = new HashMap<>(); // Map of doors. The
-																									// Direction
-																									// indicates what
-																									// way this
-																									// door faces.
 
 	public List<AreaDescriptor> descriptorList = new ArrayList<>();
 
@@ -74,8 +68,7 @@ public class DungeonSynthesizer
 
 	public void writeToNBT(CompoundTag tag)
 	{
-		String json = Serializers.GSON.toJson(availableDoorMasterMap);
-		tag.putString(Constants.NBT.DOOR_MAP, json);
+		tag.putInt("activatedDoors", activatedDoors);
 
 		ListTag listnbt = new ListTag();
 		for (int i = 0; i < descriptorList.size(); ++i)
@@ -121,14 +114,7 @@ public class DungeonSynthesizer
 
 	public void readFromNBT(CompoundTag tag)
 	{
-		String testJson = tag.getString(Constants.NBT.DOOR_MAP);
-		if (!testJson.isEmpty())
-		{
-			availableDoorMasterMap = Serializers.GSON.fromJson(testJson, new TypeToken<Map<String, Map<Direction, List<BlockPos>>>>()
-			{
-			}.getType());
-		}
-
+		activatedDoors = tag.getInt("activatedDoors");
 		ListTag listnbt = tag.getList(Constants.NBT.AREA_DESCRIPTORS, 10);
 		for (int i = 0; i < listnbt.size(); i++)
 		{
@@ -174,48 +160,20 @@ public class DungeonSynthesizer
 		DungeonRoom initialRoom = DungeonRoomRegistry.getRandomDungeonRoom(initialType, rand);
 		BlockPos roomPlacementPosition = initialRoom.getInitialSpawnOffsetForControllerPos(settings, spawningPosition);
 
-//		System.out.println("Initial room offset: " + roomPlacementPosition);
-
+//
 //		DungeonRoom room = getRandomRoom(rand);
-//		roomMap.put(pos, Pair.of(room, settings.copy()));
-//		roomList.add(Pair.of(pos, Pair.of(room, settings.copy())));
 		descriptorList.addAll(initialRoom.getAreaDescriptors(settings, roomPlacementPosition));
 
-//		Map<Direction, List<BlockPos>> availableDoorMap = new HashMap<>();
-//		availableDoorMasterMap.put(initialDoorName, availableDoorMap);
-
-		for (Direction facing : Direction.values())
-		{
-			Map<String, List<BlockPos>> doorTypeMap = initialRoom.getAllDoorOffsetsForFacing(settings, facing, roomPlacementPosition);
-//			System.out.println("doorTypeMap size: " + doorTypeMap.entrySet().size());
-			for (Entry<String, List<BlockPos>> entry : doorTypeMap.entrySet())
-			{
-				if (!availableDoorMasterMap.containsKey(entry.getKey()))
-				{
-					availableDoorMasterMap.put(entry.getKey(), new HashMap<>());
-				}
-
-				Map<Direction, List<BlockPos>> doorDirectionMap = availableDoorMasterMap.get(entry.getKey());
-				if (!doorDirectionMap.containsKey(facing))
-				{
-					doorDirectionMap.put(facing, new ArrayList<BlockPos>());
-				}
-
-				doorDirectionMap.get(facing).addAll(entry.getValue());
-			}
-		}
 
 		initialRoom.placeStructureAtPosition(rand, settings, world, roomPlacementPosition);
 
-//		System.out.println("Available door master map: " + availableDoorMasterMap);
-
+//
 		addNewControllerBlock(world, spawningPosition);
 
 		// TODO: Generate door blocks based off of room's doors.
 //		Map<Pair<Direction, BlockPos>, List<String>> doorTypeMap = room.getPotentialConnectedRoomTypes(settings, pos);
 		List<DungeonDoor> doorTypeMap = initialRoom.getPotentialConnectedRoomTypes(settings, roomPlacementPosition);
-//		System.out.println("Size of doorTypeMap: " + doorTypeMap.size());
-		for (DungeonDoor dungeonDoor : doorTypeMap)
+//		for (DungeonDoor dungeonDoor : doorTypeMap)
 		{
 			this.addNewDoorBlock(null, dungeonDoor, world, spawningPosition, dungeonDoor.doorPos, dungeonDoor.doorDir, dungeonDoor.doorType, 0, 0, dungeonDoor.getRoomList(), dungeonDoor.getSpecialRoomList());
 		}
@@ -312,8 +270,7 @@ public class DungeonSynthesizer
 		AreaDescriptor desc = door.descriptor;
 		List<BlockPos> fillerList = desc.getContainedPositions(doorBlockOffsetPos);
 
-//		System.out.println("Area descriptor: " + door.descriptor.getAABB(BlockPos.ZERO) + "\nFiller list size: " + fillerList.size());
-
+//
 		boolean doPlaceDoor = !doesDescriptorIntersect(desc);
 		if (!doPlaceDoor)
 		{
@@ -355,10 +312,6 @@ public class DungeonSynthesizer
 
 					return true;
 				}
-			} else
-			{
-				if (displayDetailedInformation)
-					System.out.println("Uh oh.");
 			}
 		}
 
@@ -411,8 +364,6 @@ public class DungeonSynthesizer
 
 		placementsSinceLastSpecial.put(resource, 0);
 		tile.setChanged();
-		System.out.println("Removing: " + resource);
-		System.out.println("Size of map: " + placementsSinceLastSpecial.size());
 	}
 
 	// TODO: Check the door that is going to be placed here. If the door can be
@@ -436,7 +387,6 @@ public class DungeonSynthesizer
 		settings.setKnownShape(true);
 
 		DungeonRoom placedRoom = null;
-		Pair<Direction, BlockPos> activatedDoor = Pair.of(doorFacing, activatedDoorPos);
 		Pair<Direction, BlockPos> addedDoor = null;
 		BlockPos roomLocation = null;
 
@@ -478,7 +428,6 @@ public class DungeonSynthesizer
 					}
 				}
 
-//				roomMap.put(roomLocation, Pair.of(testingRoom, settings.copy()));
 				descriptorList.addAll(descriptors);
 				addedDoor = Pair.of(oppositeDoorFacing, testDoor.offset(roomLocation));
 
@@ -531,8 +480,7 @@ public class DungeonSynthesizer
 	 */
 	public int addNewRoomToExistingDungeon(Player player, ServerLevel world, BlockPos controllerPos, ResourceLocation roomType, RandomSource rand, BlockPos activatedDoorPos, Direction doorFacing, String activatedDoorType, List<ResourceLocation> potentialRooms, int activatedRoomDepth, int highestBranchRoomDepth)
 	{
-//		System.out.println("Current room's depth info: " + activatedRoomDepth + "/" + highestBranchRoomDepth);
-		for (int i = 0; i < 10; i++)
+//		for (int i = 0; i < 10; i++)
 		{
 			boolean testPlacement = attemptPlacementOfRandomRoom(player, world, controllerPos, roomType, rand, activatedDoorPos, doorFacing, activatedDoorType, activatedRoomDepth, highestBranchRoomDepth, potentialRooms, false);
 			if (testPlacement)
@@ -554,8 +502,6 @@ public class DungeonSynthesizer
 
 	public boolean forcePlacementOfRoom(Player player, ServerLevel world, BlockPos controllerPos, Direction doorFacing, BlockPos activatedDoorPos, String activatedDoorType, int previousRoomDepth, int previousMaxDepth, DungeonRoom room, Rotation rotation, BlockPos roomLocation)
 	{
-		if (displayDetailedInformation)
-			System.out.println("Forcing room! Room is: " + room);
 		if (room == null)
 		{
 			return false;
@@ -576,11 +522,9 @@ public class DungeonSynthesizer
 		settings.setRotation(rotation);
 
 		DungeonRoom placedRoom = room;
-		Pair<Direction, BlockPos> activatedDoor = Pair.of(doorFacing, activatedDoorPos);
 		Pair<Direction, BlockPos> addedDoor = null;
 
-//		System.out.println("Forced placed room name: " + roomName);
-
+//
 		Direction oppositeDoorFacing = doorFacing.getOpposite();
 		addedDoor = Pair.of(oppositeDoorFacing, activatedDoorPos.relative(doorFacing));
 
@@ -590,41 +534,6 @@ public class DungeonSynthesizer
 		settings.addProcessor(new StoneToOreProcessor(room.oreDensity));
 
 		placedRoom.placeStructureAtPosition(world.random, settings, world, roomLocation);
-		for (String doorType : placedRoom.doorMap.keySet())
-		{
-			if (!availableDoorMasterMap.containsKey(doorType))
-			{
-				availableDoorMasterMap.put(doorType, new HashMap<>());
-			}
-
-			Map<Direction, List<BlockPos>> availableDoorMap = availableDoorMasterMap.get(doorType);
-			for (Direction facing : Direction.values())
-			{
-				if (!availableDoorMap.containsKey(facing))
-				{
-					availableDoorMap.put(facing, new ArrayList<>());
-				}
-
-				List<BlockPos> doorList = availableDoorMap.get(facing);
-				doorList.addAll(placedRoom.getDoorOffsetsForFacing(settings, doorType, facing, roomLocation));
-			}
-
-			if (doorType.equals(activatedDoorType))
-			{
-				Direction activatedDoorFace = activatedDoor.getKey();
-				if (availableDoorMap.containsKey(activatedDoorFace))
-				{
-					availableDoorMap.get(activatedDoorFace).remove(activatedDoor.getRight());
-				}
-
-				Direction addedDoorFace = addedDoor.getKey();
-				if (availableDoorMap.containsKey(addedDoorFace))
-				{
-					availableDoorMap.get(addedDoorFace).remove(addedDoor.getRight());
-				}
-			}
-		}
-
 		List<DungeonDoor> doorTypeMap = placedRoom.getPotentialConnectedRoomTypes(settings, roomLocation);
 		Collections.shuffle(doorTypeMap);
 		boolean addedHigherPath = false;
@@ -639,8 +548,6 @@ public class DungeonSynthesizer
 			int newRoomDepth = previousRoomDepth + (addedHigherPath ? world.random.nextInt(2) * 2 - 1 : 1);
 			addedHigherPath = true;
 			{
-				if (displayDetailedInformation)
-					System.out.println("Room list: " + dungeonDoor.getRoomList());
 				this.addNewDoorBlock(player, dungeonDoor, world, controllerPos, dungeonDoor.doorPos, dungeonDoor.doorDir, dungeonDoor.doorType, newRoomDepth, previousMaxDepth, dungeonDoor.getRoomList(), dungeonDoor.getSpecialRoomList());
 			}
 		}
@@ -673,8 +580,9 @@ public class DungeonSynthesizer
 		Direction oppositeDoorFacing = doorFacing.getOpposite();
 		DungeonRoom testingRoom = getRandomRoom(roomType, rand);
 
-		if (displayDetailedInformation)
-			System.out.println("Room type: " + roomType);
+
+		if (testingRoom == null)
+			return null;
 
 		List<Rotation> rotationList = Rotation.getShuffled(rand);
 
@@ -714,7 +622,6 @@ public class DungeonSynthesizer
 				settings.clearProcessors();
 				settings.addProcessor(new StoneToOreProcessor(testingRoom.oreDensity));
 
-//				roomMap.put(roomLocation, Pair.of(testingRoom, settings.copy()));
 
 				addedDoor = Pair.of(oppositeDoorFacing, testDoor.offset(roomLocation));
 
@@ -736,7 +643,6 @@ public class DungeonSynthesizer
 
 	public boolean attemptPlacementOfRandomRoom(Player player, ServerLevel world, BlockPos controllerPos, ResourceLocation roomType, RandomSource rand, BlockPos activatedDoorPos, Direction doorFacing, String activatedDoorType, int previousRoomDepth, int previousMaxDepth, List<ResourceLocation> potentialRooms, boolean extendCorriDoors)
 	{
-		Pair<Direction, BlockPos> activatedDoor = Pair.of(doorFacing, activatedDoorPos);
 
 		DungeonRoomPlacement placement = this.getRandomPlacement(world, controllerPos, roomType, rand, activatedDoorPos, doorFacing, activatedDoorType, previousRoomDepth, previousMaxDepth, potentialRooms, extendCorriDoors);
 		if (placement == null)
@@ -752,42 +658,6 @@ public class DungeonSynthesizer
 
 		activatedDoors++;
 		checkSpecialRoomRequirements(previousRoomDepth);
-
-		for (String doorType : placement.getAllRoomTypes())
-		{
-			if (!availableDoorMasterMap.containsKey(doorType))
-			{
-				availableDoorMasterMap.put(doorType, new HashMap<>());
-			}
-
-			Map<Direction, List<BlockPos>> availableDoorMap = availableDoorMasterMap.get(doorType);
-			for (Direction facing : Direction.values())
-			{
-				if (!availableDoorMap.containsKey(facing))
-				{
-					availableDoorMap.put(facing, new ArrayList<>());
-				}
-
-				List<BlockPos> doorList = availableDoorMap.get(facing);
-//				doorList.addAll(placedRoom.getDoorOffsetsForFacing(settings, doorType, facing, roomLocation));
-				doorList.addAll(placement.getDoorOffsetsForFacing(doorType, facing));
-			}
-
-			if (doorType.equals(activatedDoorType))
-			{
-				Direction activatedDoorFace = activatedDoor.getKey();
-				if (availableDoorMap.containsKey(activatedDoorFace))
-				{
-					availableDoorMap.get(activatedDoorFace).remove(activatedDoor.getRight());
-				}
-
-				Direction addedDoorFace = addedDoor.getKey();
-				if (availableDoorMap.containsKey(addedDoorFace))
-				{
-					availableDoorMap.get(addedDoorFace).remove(addedDoor.getRight());
-				}
-			}
-		}
 
 //		List<DungeonDoor> doorTypeMap = placedRoom.getPotentialConnectedRoomTypes(settings, roomLocation);
 		List<DungeonDoor> doorTypeMap = placement.getPotentialConnectedRoomTypes();
@@ -809,8 +679,6 @@ public class DungeonSynthesizer
 			{
 				int newRoomDepth = previousRoomDepth + (addedHigherPath ? world.random.nextInt(2) * 2 - 1 : 1);
 
-				if (displayDetailedInformation)
-					System.out.println("Room list: " + dungeonDoor.getRoomList());
 
 				List<ResourceLocation> roomList = dungeonDoor.isDeadend(newRoomDepth, previousMaxDepth)
 						? dungeonDoor.getDeadendRoomList()
@@ -837,16 +705,12 @@ public class DungeonSynthesizer
 			placementsSinceLastSpecial.put(res, placementsSinceLastSpecial.get(res) + 1);
 		}
 
-//		if (displayDetailedInformation)
-//			System.out.println("Number of activated doors: " + activatedDoors);
-//		if (activatedDoors == 3)
+////		if (activatedDoors == 3)
 //		{
 ////			specialRoomBuffer.add(specialRoomPool);
 //		}
 		List<ResourceLocation> newSpecialPools = SpecialDungeonRoomPoolRegistry.getSpecialRooms(activatedDoors, currentRoomDepth, placementsSinceLastSpecial, specialRoomBuffer);
-//		if (displayDetailedInformation)
-//			System.out.println("Number of added pools: " + newSpecialPools.size());
-
+//
 		for (ResourceLocation newSpecialPool : newSpecialPools)
 		{
 			if (!specialRoomBuffer.contains(newSpecialPool))
@@ -861,8 +725,7 @@ public class DungeonSynthesizer
 
 	public static DungeonRoom getRandomRoom(ResourceLocation roomType, RandomSource rand)
 	{
-//		System.out.println("Dungeon size: " + DungeonRoomRegistry.dungeonWeightMap.size());
-		return DungeonRoomRegistry.getRandomDungeonRoom(roomType, rand);
+//		return DungeonRoomRegistry.getRandomDungeonRoom(roomType, rand);
 	}
 
 	public static DungeonRoom getDungeonRoom(ResourceLocation dungeonName)

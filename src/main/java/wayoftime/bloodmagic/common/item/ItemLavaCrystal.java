@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.helper.BindableHelper;
 import wayoftime.bloodmagic.core.data.SoulNetwork;
 import net.minecraft.world.item.crafting.RecipeType;
 
@@ -117,6 +118,8 @@ public class ItemLavaCrystal extends ItemBindableBase
 		pos = pos.relative(facing);
 		Player player = context.getPlayer();
 		InteractionHand hand = context.getHand();
+		if (player == null)
+			return InteractionResult.FAIL;
 		ItemStack itemstack = player.getItemInHand(hand);
 
 		Binding binding = getBinding(player.getItemInHand(hand));
@@ -124,7 +127,7 @@ public class ItemLavaCrystal extends ItemBindableBase
 		if (binding == null)
 			return InteractionResult.FAIL;
 
-		if (!player.mayUseItemAt(pos, facing, itemstack))
+		if (!BindableHelper.checkUse(player, itemstack) || !player.mayUseItemAt(pos, facing, itemstack))
 			return InteractionResult.FAIL;
 
 		if (context.getLevel().isEmptyBlock(pos) && context.getLevel().isClientSide)

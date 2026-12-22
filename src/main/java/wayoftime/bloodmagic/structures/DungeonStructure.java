@@ -33,8 +33,7 @@ public class DungeonStructure
 
 		if (template.isEmpty())
 		{
-			System.out.println("Invalid template for location: " + resource);
-			BMLog.DEBUG.warn("Invalid template for location: " + resource);
+			BMLog.DEFAULT.warn("Invalid template for location: " + resource);
 			return false;
 		}
 

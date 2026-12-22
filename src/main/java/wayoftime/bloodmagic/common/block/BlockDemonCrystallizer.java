@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -45,6 +49,14 @@ public class BlockDemonCrystallizer extends Block implements EntityBlock
 				((TileDemonCrystallizer) tile).tick();
 			}
 		};
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack)
+	{
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (placer instanceof Player && level.getBlockEntity(pos) instanceof TileDemonCrystallizer crystallizer)
+			crystallizer.setOwner(placer.getUUID());
 	}
 
 	@Override

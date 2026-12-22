@@ -139,7 +139,6 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 			}
 		}
 
-		master.addConnections(this.getCurrentBlockPos(), connectedList);
 	}
 
 	// Returns true if the node is connected to the contained IMasterRoutingNode,

@@ -106,7 +106,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 																		// receptive
 						{
 							node.connectMasterToRemainingNode(world, new LinkedList<>(), master);
-							master.addConnection(pos, containedPos);
 							master.addNodeToList(node);
 							node.addConnection(containedPos);
 							player.displayClientMessage(Component.translatable("chat.bloodmagic.routing.link.master"), true);
@@ -115,7 +114,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 						}
 					} else
 					{
-						master.addConnection(pos, containedPos);
 						node.addConnection(containedPos);
 						player.displayClientMessage(Component.translatable("chat.bloodmagic.routing.link.master"), true);
 						this.setBlockPos(stack, BlockPos.ZERO);
@@ -131,7 +129,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 						if (pastNode.getMasterPos().equals(BlockPos.ZERO)) // TODO: This is where the issue is
 						{
 							pastNode.connectMasterToRemainingNode(world, new LinkedList<>(), master);
-							master.addConnection(pos, containedPos);
 							pastNode.addConnection(pos);
 							master.addNodeToList(pastNode);
 							player.displayClientMessage(Component.translatable("chat.bloodmagic.routing.link.master"), true);
@@ -140,7 +137,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 						}
 					} else
 					{
-						master.addConnection(pos, containedPos);
 						pastNode.addConnection(pos);
 						player.displayClientMessage(Component.translatable("chat.bloodmagic.routing.link.master"), true);
 						this.setBlockPos(stack, BlockPos.ZERO);
@@ -157,7 +153,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 							if (testTile instanceof IMasterRoutingNode)
 							{
 								IMasterRoutingNode master = (IMasterRoutingNode) testTile;
-								master.addConnection(pos, containedPos);
 							}
 						}
 						pastNode.addConnection(pos);
@@ -172,7 +167,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 						if (tile instanceof IMasterRoutingNode)
 						{
 							IMasterRoutingNode master = (IMasterRoutingNode) tile;
-							master.addConnection(pos, containedPos);
 							master.addNodeToList(pastNode);
 							pastNode.connectMasterToRemainingNode(world, new LinkedList<>(), master);
 						}
@@ -188,7 +182,6 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 						if (tile instanceof IMasterRoutingNode)
 						{
 							IMasterRoutingNode master = (IMasterRoutingNode) tile;
-							master.addConnection(pos, containedPos);
 							master.addNodeToList(node);
 							node.connectMasterToRemainingNode(world, new LinkedList<>(), master);
 						}

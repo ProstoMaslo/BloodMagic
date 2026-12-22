@@ -35,7 +35,6 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	public static final int tickRate = 20;
 	private int currentInput;
 	// A list of connections
-	private TreeMap<BlockPos, List<BlockPos>> connectionMap = new TreeMap<>();
 	private List<BlockPos> generalNodeList = new LinkedList<>();
 	private List<BlockPos> outputNodeList = new LinkedList<>();
 	private List<BlockPos> inputNodeList = new LinkedList<>();
@@ -377,53 +376,6 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 		if (node instanceof IOutputItemRoutingNode && !outputNodeList.contains(newPos))
 		{
 			outputNodeList.add(newPos);
-		}
-	}
-
-	@Override
-	public void addConnections(BlockPos pos, List<BlockPos> connectionList)
-	{
-		for (BlockPos testPos : connectionList)
-		{
-			addConnection(pos, testPos);
-		}
-	}
-
-	@Override
-	public void addConnection(BlockPos pos1, BlockPos pos2)
-	{
-		link(pos1, pos2);
-		link(pos2, pos1);
-	}
-
-	private void link(BlockPos from, BlockPos to)
-	{
-		List<BlockPos> links = connectionMap.computeIfAbsent(from, pos -> new LinkedList<>());
-		if (!links.contains(to))
-			links.add(to);
-	}
-
-	@Override
-	public void removeConnection(BlockPos pos1, BlockPos pos2)
-	{
-		if (connectionMap.containsKey(pos1))
-		{
-			List<BlockPos> posList = connectionMap.get(pos1);
-			posList.remove(pos2);
-			if (posList.isEmpty())
-			{
-				connectionMap.remove(pos1);
-			}
-		}
-
-		if (connectionMap.containsKey(pos2))
-		{
-			List<BlockPos> posList = connectionMap.get(pos2);
-			posList.remove(pos1);
-			if (posList.isEmpty())
-			{
-				connectionMap.remove(pos2);
-			}
 		}
 	}
 

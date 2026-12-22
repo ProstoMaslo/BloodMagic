@@ -31,6 +31,6 @@ Id предметів, блоків, ритуалів і назви полів �
 
 ## Збірка й перевірка
 
-`.github/workflows/build.yml` на кожен push збирає три jar, перевіряє поділ, проганяє модульні тести й ігрові тести на самому серверному jar. Нічого не публікує.
+`.github/workflows/build.yml` на кожен push збирає три jar, перевіряє поділ, проганяє модульні тести, ігрові тести на самому серверному jar і прохід справжнім клієнтом. Нічого не публікує. Готові jar лежать у запуску під назвою `jars`.
 
-Локально: `./gradlew assemble test runGameTestServer`.
+Локально: `./gradlew assemble test runGameTestServer runClientTest`.

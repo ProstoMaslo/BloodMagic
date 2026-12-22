@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import javax.annotation.Nullable;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
@@ -15,6 +19,15 @@ import wayoftime.bloodmagic.common.tile.routing.TileRoutingNode;
 
 public class BlockItemRoutingNode extends BlockRoutingNode implements EntityBlock
 {
+	/** The node moves items with the rights of whoever placed it. */
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack)
+	{
+		super.setPlacedBy(level, pos, state, placer, stack);
+		if (placer instanceof Player && level.getBlockEntity(pos) instanceof TileRoutingNode node)
+			node.setOwner(placer.getUUID());
+	}
+
 	@Override
 	public void destroy(LevelAccessor world, BlockPos blockPos, BlockState blockState)
 	{

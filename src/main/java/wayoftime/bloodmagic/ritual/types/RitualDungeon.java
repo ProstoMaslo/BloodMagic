@@ -61,12 +61,8 @@ public abstract class RitualDungeon extends Ritual
 				return false;
 		}
 
-		BlockPos pillarPos = masterRitualStone.getMasterBlockPos().above(pillarHeight);
-		for (int y = -1; y <= 1; y++)
-		{
-			if (!BlockProtectionHelper.canReplaceBlock(masterRitualStone.getWorldObj(), pillarPos.above(y), BloodMagicBlocks.INVERSION_PILLAR.get().defaultBlockState(), owner))
-				return false;
-		}
+		if (!mayBuildPillar(masterRitualStone, owner))
+			return false;
 
 		CompoundTag exit = new CompoundTag();
 		exit.putInt("xCoord", player.getBlockX());
@@ -77,77 +73,54 @@ public abstract class RitualDungeon extends Ritual
 		return true;
 	}
 
+	/** Whether the owner may clear the master ritual stone away and build the pillar above it. */
+	private boolean mayBuildPillar(IMasterRitualStone masterRitualStone, UUID owner)
+	{
+		Level world = masterRitualStone.getWorldObj();
+		if (!BlockProtectionHelper.canBreakBlock(world, masterRitualStone.getMasterBlockPos(), owner))
+			return false;
+		BlockPos pillarPos = masterRitualStone.getMasterBlockPos().above(pillarHeight);
+		for (int y = -1; y <= 1; y++)
+		{
+			if (!BlockProtectionHelper.canReplaceBlock(world, pillarPos.above(y), BloodMagicBlocks.INVERSION_PILLAR.get().defaultBlockState(), owner))
+				return false;
+		}
+		return true;
+	}
+
 	@Override
 	public void performRitual(IMasterRitualStone masterRitualStone)
 	{
-		Level world = masterRitualStone.getWorldObj();
-		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
+		if (!(masterRitualStone.getWorldObj() instanceof ServerLevel world))
+			return;
 
-		if (!world.isClientSide && world instanceof ServerLevel)
+		ServerLevel dungeonWorld = DungeonDimensionHelper.getDungeonWorld(world);
+		// Asked again: the server can have stopped between the start and this.
+		if (dungeonWorld == null || !mayBuildPillar(masterRitualStone, masterRitualStone.getOwner()))
 		{
-//			DungeonDimensionHelper.test(world);
-			ServerLevel dungeonWorld = DungeonDimensionHelper.getDungeonWorld(world);
-			if (dungeonWorld != null)
-			{
-
-				for (RitualComponent component : getComponents())
-				{
-					BlockPos newPos = masterPos.offset(component.getOffset(masterRitualStone.getDirection()));
-					BlockProtectionHelper.tryReplaceBlock(world, newPos, Blocks.SMOOTH_STONE.defaultBlockState(), masterRitualStone.getOwner());
-				}
-
-				BlockPos dungeonSpawnLocation = NetworkHelper.getSpawnPositionOfDungeon();
-				DungeonSynthesizer dungeon = new DungeonSynthesizer();
-				BlockPos[] positions = dungeon.generateInitialRoom(entrances, world.random, dungeonWorld, dungeonSpawnLocation);
-
-				BlockPos pillarPos = masterPos.above(pillarHeight);
-				BlockPos safePlayerPosition = positions[0];
-
-				BlockPos dungeonPortalPos = positions[1];
-				BlockPos overworldPlayerPos = masterPos.relative(Direction.UP).relative(masterRitualStone.getDirection(), 2);
-
-				spawnPortalPillar(world, dungeonWorld, pillarPos, safePlayerPosition);
-				spawnPortalPillar(dungeonWorld, world, dungeonPortalPos, overworldPlayerPos);
-
-				LightningBolt lightningboltentity = EntityType.LIGHTNING_BOLT.create(world);
-//				LightningBoltEntity lightning = new LightningBoltEntity(world, pos.getX() + dispX, pos.getY(), pos.getZ() + dispZ);
-				lightningboltentity.setPos(masterPos.getX(), masterPos.getY() + 1, masterPos.getZ());
-				lightningboltentity.setVisualOnly(true);
-				world.addFreshEntity(lightningboltentity);
-
-				NetworkHelper.incrementDungeonCounter();
-
-//				world.setBlockState(pillarPos, BloodMagicBlocks.INVERSION_PILLAR.get().getDefaultState());
-//				TileEntity tile = world.getTileEntity(pillarPos);
-//				if (tile instanceof TileInversionPillar)
-//				{
-//					TileInversionPillar tileInversion = (TileInversionPillar) tile;
-//					tileInversion.setDestination(dungeonWorld, safePlayerPosition);
-//				}
-//
-//				dungeonWorld.setBlockState(dungeonPortalPos, BloodMagicBlocks.INVERSION_PILLAR.get().getDefaultState());
-//				tile = dungeonWorld.getTileEntity(dungeonPortalPos);
-//				if (tile instanceof TileInversionPillar)
-//				{
-//					TileInversionPillar tileInversion = (TileInversionPillar) tile;
-//					tileInversion.setDestination(world, overworldPlayerPos);
-//				}
-			}
-			world.setBlockAndUpdate(masterPos, Blocks.AIR.defaultBlockState());
-////			System.out.println("Test");
-////			DungeonTester.testDungeonElementWithOutput((ServerWorld) world, player.getPosition());
-//			DungeonSynthesizer dungeon = new DungeonSynthesizer();
-////////			BlockPos safePlayerPosition = dungeon.generateInitialRoom(entrances, world.rand, (ServerWorld) world, masterPos);
-//
-//			AxisAlignedBB bb = new AxisAlignedBB(masterPos).expand(5, 5, 5);
-//
-//			List<PlayerEntity> players = world.getEntitiesWithinAABB(PlayerEntity.class, bb);
-//
-//			for (PlayerEntity player : players)
-//			{
-//				player.setPositionAndUpdate(safePlayerPosition.getX(), safePlayerPosition.getY(), safePlayerPosition.getZ());
-//			}
+			masterRitualStone.stopRitual(BreakType.DEACTIVATE);
+			return;
 		}
+
+		BlockPos masterPos = masterRitualStone.getMasterBlockPos();
+		for (RitualComponent component : getComponents())
+			BlockProtectionHelper.tryReplaceBlock(world, masterPos.offset(component.getOffset(masterRitualStone.getDirection())), Blocks.SMOOTH_STONE.defaultBlockState(), masterRitualStone.getOwner());
+
+		BlockPos[] positions = new DungeonSynthesizer().generateInitialRoom(entrances, world.random, dungeonWorld, NetworkHelper.getSpawnPositionOfDungeon());
+		NetworkHelper.incrementDungeonCounter();
+
+		spawnPortalPillar(world, dungeonWorld, masterPos.above(pillarHeight), positions[0]);
+		spawnPortalPillar(dungeonWorld, world, positions[1], masterPos.above().relative(masterRitualStone.getDirection(), 2));
+
+		LightningBolt lightning = EntityType.LIGHTNING_BOLT.create(world);
+		if (lightning != null)
+		{
+			lightning.setPos(masterPos.getX(), masterPos.getY() + 1, masterPos.getZ());
+			lightning.setVisualOnly(true);
+			world.addFreshEntity(lightning);
+		}
+
+		world.setBlockAndUpdate(masterPos, Blocks.AIR.defaultBlockState());
 	}
 
 	public void spawnPortalPillar(Level spawnWorld, Level destinationWorld, BlockPos pillarPos, BlockPos safePlayerPos)

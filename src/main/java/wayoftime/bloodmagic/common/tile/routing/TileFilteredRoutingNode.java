@@ -1,5 +1,7 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import wayoftime.bloodmagic.util.helper.Actors;
+import net.minecraft.server.level.ServerLevel;
 import wayoftime.bloodmagic.util.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
@@ -75,7 +77,9 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 	@Override
 	public boolean isInventoryConnectedToSide(Direction side)
 	{
-		return true;
+		BlockPos container = worldPosition.relative(side);
+		// Nodes placed before owners were kept go on as they did.
+		return level instanceof ServerLevel serverLevel && level.isLoaded(container) && (getOwner() == null || Actors.mayUseContainer(serverLevel, getOwner(), container));
 	}
 
 	@Override

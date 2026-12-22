@@ -392,25 +392,15 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	@Override
 	public void addConnection(BlockPos pos1, BlockPos pos2)
 	{
-		if (connectionMap.containsKey(pos1) && !connectionMap.get(pos1).contains(pos2))
-		{
-			connectionMap.get(pos1).add(pos2);
-		} else
-		{
-			List<BlockPos> list = new LinkedList<>();
-			list.add(pos2);
-			connectionMap.put(pos1, list);
-		}
+		link(pos1, pos2);
+		link(pos2, pos1);
+	}
 
-		if (connectionMap.containsKey(pos2) && !connectionMap.get(pos2).contains(pos1))
-		{
-			connectionMap.get(pos2).add(pos1);
-		} else
-		{
-			List<BlockPos> list = new LinkedList<>();
-			list.add(pos1);
-			connectionMap.put(pos2, list);
-		}
+	private void link(BlockPos from, BlockPos to)
+	{
+		List<BlockPos> links = connectionMap.computeIfAbsent(from, pos -> new LinkedList<>());
+		if (!links.contains(to))
+			links.add(to);
 	}
 
 	@Override

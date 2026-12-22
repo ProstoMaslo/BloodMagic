@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import java.util.LinkedList;
 import java.util.List;
@@ -24,6 +25,8 @@ import wayoftime.bloodmagic.util.Constants;
 public class TileRoutingNode extends TileInventory implements IRoutingNode, IItemRoutingNode
 {
 	private int currentInput;
+	@Nullable
+	private UUID owner;
 	private BlockPos masterPos = BlockPos.ZERO;
 	private List<BlockPos> connectionList = new LinkedList<>();
 
@@ -50,6 +53,8 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	public CompoundTag serialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		super.serialize(tag, registries);
+		if (owner != null)
+			tag.putUUID("owner", owner);
 		CompoundTag masterTag = new CompoundTag();
 		masterTag.putInt(Constants.NBT.X_COORD, masterPos.getX());
 		masterTag.putInt(Constants.NBT.Y_COORD, masterPos.getY());
@@ -73,6 +78,7 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		super.deserialize(tag, registries);
+		owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
 		connectionList.clear();
 		CompoundTag masterTag = tag.getCompound(Constants.NBT.ROUTING_MASTER);
 		masterPos = new BlockPos(masterTag.getInt(Constants.NBT.X_COORD), masterTag.getInt(Constants.NBT.Y_COORD), masterTag.getInt(Constants.NBT.Z_COORD));
@@ -285,5 +291,17 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	public int getPriority(Direction side)
 	{
 		return 0;
+	}
+
+	@Nullable
+	public UUID getOwner()
+	{
+		return owner;
+	}
+
+	public void setOwner(UUID owner)
+	{
+		this.owner = owner;
+		setChanged();
 	}
 }

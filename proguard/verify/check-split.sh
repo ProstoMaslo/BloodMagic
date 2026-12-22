@@ -11,9 +11,9 @@ full = [j for j in glob.glob(sys.argv[1] + '/*.jar') if not any(j in v for v in 
 assert len(full) == 1 and all(len(v) == 1 for v in jars.values()), (full, jars)
 def classes(jar): return {n[:-6].replace('/', '.') for n in zipfile.ZipFile(jar).namelist() if n.endswith('.class')}
 names = zipfile.ZipFile(jars['server'][0]).namelist()
-strays = [n for n in names if n.startswith('assets/') and not n.endswith('lang/en_us.json')]
+strays = [n for n in names if n.startswith('assets/') and not n.endswith(('/', 'lang/en_us.json'))]
 assert not strays, strays[:5]
-assert sum(n.startswith('data/bloodmagic/schematics/') for n in names) > 50, 'the server needs the dungeon rooms'
+assert sum(n.startswith('data/bloodmagic/schematics/') and n.endswith('.json') for n in names) > 50, 'the server needs the dungeon rooms'
 everything, bad = classes(full[0]), 0
 allowed = {'server': set(), 'client': {(root + 'BloodMagic', root + 'command.CommandBloodMagic')}}
 for half, (jar,) in jars.items():

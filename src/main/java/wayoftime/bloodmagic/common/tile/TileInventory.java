@@ -113,6 +113,7 @@ public class TileInventory extends TileBase implements Container
 		{
 			setItem(slot, remainder);
 			}
+	}
 
 	public void dropItems()
 	{

@@ -54,3 +54,6 @@ jobs:
       - name: Game log
         if: always()
         run: cat run/gametest/logs/latest.log | grep -vE '/(DEBUG|TRACE)\]' | tail -n 1500
+      # A server that dies while loading ends with exit code 0.
+      - name: All tests passed
+        run: grep -E 'All [0-9]+ required tests passed' run/gametest/logs/latest.log

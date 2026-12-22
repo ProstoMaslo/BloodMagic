@@ -1,6 +1,5 @@
 package wayoftime.bloodmagic.gson;
 
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import java.lang.reflect.Type;
 
 import com.google.gson.Gson;
@@ -11,19 +10,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 
 public class Serializers
 {
-	// Data serializers
-	public static final EntityDataSerializer<EnumDemonWillType> WILL_TYPE_SERIALIZER = EntityDataSerializer.forValueType(NeoForgeStreamCodecs.enumCodec(EnumDemonWillType.class));
-
 	// Serializers
 	public static final SerializerBase<Direction> FACING_SERIALIZER = new SerializerBase<Direction>()
 	{
@@ -122,9 +115,4 @@ public class Serializers
 	};
 
 	public static final Gson GSON = new GsonBuilder().serializeNulls().setPrettyPrinting().disableHtmlEscaping().registerTypeAdapter(FACING_SERIALIZER.getType(), FACING_SERIALIZER).registerTypeAdapter(RESOURCELOCATION_SERIALIZER.getType(), RESOURCELOCATION_SERIALIZER).registerTypeAdapter(ITEMMETA_SERIALIZER.getType(), ITEMMETA_SERIALIZER).registerTypeAdapter(BLOCKPOS_SERIALIZER.getType(), BLOCKPOS_SERIALIZER).create();
-
-	static
-	{
-		EntityDataSerializers.registerSerializer(WILL_TYPE_SERIALIZER);
-	}
 }

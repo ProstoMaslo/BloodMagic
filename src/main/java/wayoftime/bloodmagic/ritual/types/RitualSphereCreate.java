@@ -124,18 +124,8 @@ public class RitualSphereCreate extends Ritual
 
 						BlockPos swapPos = newPos.offset(0, yTeleportOffset, 0);
 //
-						Utils.swapLocations(world, newPos, world, swapPos);
-
-						if (world.isEmptyBlock(newPos))
-						{
-							// TODO: If we have Will, fill in the space with something related to the type.
-						}
-//
-////								BlockState placeState = Block.getBlockFromItem(itemHandler.getStackInSlot(blockSlot).getItem()).getDefaultState();
-//								BlockState placeState = Blocks.STONE.getDefaultState();
-//								world.setBlockState(newPos, placeState);
-
-						masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+						if (Utils.swapLocations(world, newPos, world, swapPos, masterRitualStone.getOwner()))
+							masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
 						k++;
 						this.currentPos = new BlockPos(i, j, k);
 //								System.out.println(this.currentPos);

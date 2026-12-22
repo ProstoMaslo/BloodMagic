@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.Utils;
 import net.minecraft.core.HolderLookup;
 import com.sun.jna.platform.win32.WinDef;
 import net.minecraft.ChatFormatting;
@@ -39,7 +40,7 @@ import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Constants;
 import java.util.UUID;
 
-public class TileInversionPillar extends TileBase implements CommandSource
+public class TileInversionPillar extends TileBase 
 {
 	protected BlockPos teleportPos = BlockPos.ZERO;
 	protected ResourceKey<Level> destinationKey;
@@ -62,7 +63,7 @@ public class TileInversionPillar extends TileBase implements CommandSource
 	}
 
     public boolean hasDestination() {
-        return teleportPos != BlockPos.ZERO;
+        return !teleportPos.equals(BlockPos.ZERO);
     }
 
 	@Override
@@ -153,51 +154,10 @@ public class TileInversionPillar extends TileBase implements CommandSource
 		teleportPlayerToLocation((ServerLevel) level, player, destinationKey, teleportPos);
 	}
 
-	public CommandSourceStack getCommandSource(ServerLevel world)
+	private void teleportPlayerToLocation(ServerLevel level, ServerPlayer player, ResourceKey<Level> destination, BlockPos pos)
 	{
-		return new CommandSourceStack(this, new Vec3(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()), Vec2.ZERO, world, 2, "Inversion Pillar", Component.literal("Inversion Pillar"), world.getServer(), (Entity) null);
-	}
-
-	public void teleportPlayerToLocation(ServerLevel serverWorld, Player player, ResourceKey<Level> destination, BlockPos destinationPos)
-	{
-//		System.out.println("Key: " + destination.getLocation());
-//		String command = "execute in bloodmagic:dungeon run teleport Dev 0 100 0";
-		String command = getTextCommandForTeleport(destination, player, destinationPos.getX() + 0.5, destinationPos.getY(), destinationPos.getZ() + 0.5);
-		MinecraftServer mcServer = serverWorld.getServer();
-		mcServer.getCommands().performPrefixedCommand(getCommandSource(serverWorld), command);
-	}
-
-	public String getTextCommandForTeleport(ResourceKey<Level> destination, Player player, double posX, double posY, double posZ)
-	{
-		String playerName = player.getName().getString();
-//		System.out.println("Potential player name: " + playerName);
-		return "execute in " + destination.location().toString() + " run teleport " + playerName + " " + posX + " " + posY + " " + posZ;
-	}
-
-	@Override
-	public void sendSystemMessage(Component component) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public boolean acceptsSuccess()
-	{
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean acceptsFailure()
-	{
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean shouldInformAdmins()
-	{
-		// TODO Auto-generated method stub
-		return false;
+		ServerLevel target = destination == null ? null : level.getServer().getLevel(destination);
+		if (target != null)
+			Utils.teleport(player, target, Vec3.atBottomCenterOf(pos));
 	}
 }

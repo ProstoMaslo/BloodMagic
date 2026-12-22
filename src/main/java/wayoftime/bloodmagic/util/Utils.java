@@ -1,16 +1,22 @@
 package wayoftime.bloodmagic.util;
 
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+
+import net.minecraft.world.phys.Vec3;
+import java.util.Set;
+
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 import net.neoforged.neoforge.common.util.TriState;
-
 import net.neoforged.neoforge.common.SpecialPlantable;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -169,12 +175,12 @@ public class Utils
 		return world.addFreshEntity(entityItem);
 	}
 
-	public static boolean swapLocations(Level initialWorld, BlockPos initialPos, Level finalWorld, BlockPos finalPos)
+	public static boolean swapLocations(Level initialWorld, BlockPos initialPos, Level finalWorld, BlockPos finalPos, @Nullable UUID owner)
 	{
-		return swapLocations(initialWorld, initialPos, finalWorld, finalPos, true);
+		return swapLocations(initialWorld, initialPos, finalWorld, finalPos, owner, true);
 	}
 
-	public static boolean swapLocations(Level initialWorld, BlockPos initialPos, Level finalWorld, BlockPos finalPos, boolean playSound)
+	public static boolean swapLocations(Level initialWorld, BlockPos initialPos, Level finalWorld, BlockPos finalPos, @Nullable UUID owner, boolean playSound)
 	{
         BlockState initialState = initialWorld.getBlockState(initialPos);
         BlockState finalState = finalWorld.getBlockState(finalPos);
@@ -184,6 +190,10 @@ public class Utils
                 || finalState.is(BloodMagicTags.TELEPOSE_BLOCK_BLACKLIST)) {
             return false;
         }
+
+		// The owner has to be allowed to take each block away and to put the other one in its place.
+		if (!BlockProtectionHelper.canReplaceBlock(initialWorld, initialPos, finalState, owner) || !BlockProtectionHelper.canReplaceBlock(finalWorld, finalPos, initialState, owner))
+			return false;
 
         BlockEntity initialTile = initialWorld.getBlockEntity(initialPos);
 		BlockEntity finalTile = finalWorld.getBlockEntity(finalPos);
@@ -851,5 +861,14 @@ public class Utils
 	public static IFluidHandler getFluidHandler(@Nullable BlockEntity tile, @Nullable Direction side)
 	{
 		return tile == null || tile.getLevel() == null ? null : tile.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, side);
+	}
+
+	/** Moves an entity, to another dimension too, unless something cancels the teleport. */
+	public static boolean teleport(Entity entity, ServerLevel destination, Vec3 position)
+	{
+		EntityTeleportEvent event = new EntityTeleportEvent(entity, position.x, position.y, position.z);
+		if (NeoForge.EVENT_BUS.post(event).isCanceled())
+			return false;
+		return entity.teleportTo(destination, event.getTargetX(), event.getTargetY(), event.getTargetZ(), Set.of(), entity.getYRot(), entity.getXRot());
 	}
 }

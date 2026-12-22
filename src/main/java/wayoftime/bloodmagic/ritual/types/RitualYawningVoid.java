@@ -212,8 +212,8 @@ public class RitualYawningVoid extends Ritual
 								}
 							} else if (replace)
 							{
-								Utils.swapLocations(world, newPos, world, replacement);
-								masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+								if (Utils.swapLocations(world, newPos, world, replacement, masterRitualStone.getOwner()))
+									masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
 								k++;
 								this.lastPos = new BlockPos(i, j, k);
 								isDone = true;

@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.Actors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,7 +36,7 @@ import wayoftime.bloodmagic.util.helper.NetworkHelper;
 import java.util.List;
 import java.util.UUID;
 
-public class TileTeleposer extends TileInventory implements MenuProvider, CommandSource
+public class TileTeleposer extends TileInventory implements MenuProvider
 {
 	int previousInput = 0;
 
@@ -98,10 +99,15 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			return;
 		}
 
-		ResourceKey<Level> linkedKey = linkedWorld.dimension();
 
-		BlockEntity boundTile = linkedWorld.getBlockEntity(linkedPos);
-		if (boundTile instanceof TileTeleposer)
+		double transportCost = linkedWorld.equals(level) ? Math.min(0.5 * Math.sqrt(linkedPos.distSqr(worldPosition)), MAX_UNIT_COST) : MAX_UNIT_COST;
+		SoulNetwork network = getNetwork();
+		// Checked before the other end is looked at, which may load its chunk.
+		if (network.getCurrentEssence() < transportCost || !linkedWorld.isInWorldBounds(linkedPos))
+			return;
+
+		UUID owner = network.getPlayerId();
+		if (linkedWorld.getBlockEntity(linkedPos) instanceof TileTeleposer)
 		{
 			AABB entityRangeOffsetBB = focusItem.getEntityRangeOffset(linkedWorld, getBlockPos());
 			if (entityRangeOffsetBB == null)
@@ -109,11 +115,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 				return;
 			}
 
-			double transportCost = Math.min(0.5 * Math.sqrt(linkedPos.distSqr(worldPosition)), MAX_UNIT_COST);
-			if (!linkedWorld.equals(level))
-			{
-				transportCost = MAX_UNIT_COST;
-			}
 
 //			System.out.println("Area: " + entityRangeOffsetBB);
 
@@ -123,7 +124,7 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			AABB focusBB = entityRangeOffsetBB.move(linkedPos);
 
 			List<Entity> originalEntities = level.getEntitiesOfClass(Entity.class, originalBB);
-			List<Entity> focusEntities = level.getEntitiesOfClass(Entity.class, focusBB);
+			List<Entity> focusEntities = linkedWorld.getEntitiesOfClass(Entity.class, focusBB);
 
 			List<BlockPos> offsetList = focusItem.getBlockListOffset(level);
 
@@ -131,7 +132,6 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 			int maxUses = offsetList.size() + originalEntities.size() + focusEntities.size();
 
 			int maxDrain = Math.min((int) (transportCost * maxUses), MAX_TOTAL_COST);
-			SoulNetwork network = getNetwork();
 			if (network.getCurrentEssence() < maxDrain)
 			{
 
@@ -146,15 +146,8 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 
 				Vec3 newPosVec = entity.position().subtract(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()).add(linkedPos.getX(), linkedPos.getY(), linkedPos.getZ());
 
-				if (entity instanceof Player && !(linkedWorld.equals(level)))
-				{
-					teleportPlayerToLocation(serverWorld, (Player) entity, linkedKey, newPosVec.x, newPosVec.y, newPosVec.z);
-				} else
-				{
-					entity.teleportTo(newPosVec.x, newPosVec.y, newPosVec.z);
-				}
-
-				uses++;
+				if (mayMove(owner, serverWorld, entity) && Utils.teleport(entity, (ServerLevel) linkedWorld, newPosVec))
+					uses++;
 			}
 
 			for (Entity entity : focusEntities)
@@ -182,7 +175,7 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 				BlockPos originalPos = worldPosition.offset(offsetPos);
 				BlockPos focusPos = linkedPos.offset(offsetPos);
 
-				if (Utils.swapLocations(level, originalPos, linkedWorld, focusPos, false))
+				if (Utils.swapLocations(level, originalPos, linkedWorld, focusPos, owner, false))
 				{
 					uses++;
 				}
@@ -247,51 +240,9 @@ public class TileTeleposer extends TileInventory implements MenuProvider, Comman
 		return Component.literal("Teleposer");
 	}
 
-	public CommandSourceStack getCommandSource(ServerLevel world)
+	/** Players step onto a teleposer themselves; anything else counts as taken by the owner of the focus. */
+	private static boolean mayMove(UUID owner, ServerLevel level, Entity entity)
 	{
-		return new CommandSourceStack(this, new Vec3(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ()), Vec2.ZERO, world, 2, "Teleposer", Component.literal("Teleposer"), world.getServer(), (Entity) null);
-	}
-
-	public void teleportPlayerToLocation(ServerLevel serverWorld, Player player, ResourceKey<Level> destination, double x, double y, double z)
-	{
-//		System.out.println("Key: " + destination.getLocation());
-//		String command = "execute in bloodmagic:dungeon run teleport Dev 0 100 0";
-		String command = getTextCommandForTeleport(destination, player, x, y, z);
-		MinecraftServer mcServer = serverWorld.getServer();
-		mcServer.getCommands().performPrefixedCommand(getCommandSource(serverWorld), command);
-	}
-
-	public String getTextCommandForTeleport(ResourceKey<Level> destination, Player player, double posX, double posY, double posZ)
-	{
-		String playerName = player.getName().getString();
-//		System.out.println("Potential player name: " + playerName);
-		return "execute in " + destination.location().toString() + " run teleport " + playerName + " " + posX + " " + posY + " " + posZ;
-	}
-
-	@Override
-	public void sendSystemMessage(Component component) {
-		// TODO Auto-generated method stub
-
-	}
-
-	@Override
-	public boolean acceptsSuccess()
-	{
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean acceptsFailure()
-	{
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean shouldInformAdmins()
-	{
-		// TODO Auto-generated method stub
-		return false;
+		return entity instanceof Player || Actors.mayAffect(level, owner, entity);
 	}
 }

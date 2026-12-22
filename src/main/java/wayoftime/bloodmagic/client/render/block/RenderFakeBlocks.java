@@ -14,6 +14,7 @@ public class RenderFakeBlocks
 	public static void drawFakeBlock(TextureAtlasSprite texture, double minX, double minY, double minZ)
 	{
 		if (texture == null)
+			return;
 
 		double maxX = minX + 1;
 		double maxY = minY + 1;

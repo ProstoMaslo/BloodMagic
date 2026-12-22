@@ -71,6 +71,7 @@ public class RitualLava extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -85,6 +86,7 @@ public class RitualLava extends Ritual
 		int maxLavaVolume = getMaxVolumeForRange(LAVA_RANGE, willConfig, holder);
 		if (!lavaRange.isWithinRange(getMaxVerticalRadiusForRange(LAVA_RANGE, willConfig, holder), getMaxHorizontalRadiusForRange(LAVA_RANGE, willConfig, holder)) || (maxLavaVolume != 0 && lavaRange.getVolume() > maxLavaVolume))
 		{
+			return;
 		}
 
 		for (BlockPos newPos : lavaRange.getContainedPositions(pos))
@@ -95,6 +97,7 @@ public class RitualLava extends Ritual
 				int lpCost = getLPCostForRawWill(rawWill);
 				if (currentEssence < lpCost)
 				{
+					break;
 				}
 				if (BlockProtectionHelper.tryPlaceBlock(world, newPos, Blocks.LAVA.defaultBlockState(), masterRitualStone.getOwner()))
 				{
@@ -155,10 +158,12 @@ public class RitualLava extends Ritual
 			{
 				if (vengefulWill < vengefulWillDrain)
 				{
+					break;
 				}
 
 				if (entity instanceof Player)
 				{
+					continue;
 				}
 
 				if (!entity.hasEffect(BloodMagicPotions.FIRE_FUSE.get()))
@@ -190,6 +195,7 @@ public class RitualLava extends Ritual
 			{
 				if (steadfastWill < steadfastWillDrain)
 				{
+					break;
 				}
 				if (!entity.hasEffect(MobEffects.FIRE_RESISTANCE) || (entity.getEffect(MobEffects.FIRE_RESISTANCE).getDuration() < 2))
 				{
@@ -220,6 +226,7 @@ public class RitualLava extends Ritual
 			{
 				if (corrosiveWill < corrosiveWillDrain)
 				{
+					break;
 				}
 
 				if (!entity.isAlive() && entity.hurtTime <= 0 && Utils.isImmuneToFireDamage(entity))

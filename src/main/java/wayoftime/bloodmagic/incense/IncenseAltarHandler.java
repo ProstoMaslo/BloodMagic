@@ -67,6 +67,7 @@ public class IncenseAltarHandler
 
 				if (!hasAllComponentsThisTier)
 				{
+					break;
 				}
 			}
 		}
@@ -104,6 +105,7 @@ public class IncenseAltarHandler
 			} else if (i >= 1)
 			{
 				possibleBonus += (incenseBonuses[i] - possibleBonus) * (tranquility - tranquilityRequired[i - 1]) / (tranquilityRequired[i] - tranquilityRequired[i - 1]);
+				break;
 			}
 		}
 

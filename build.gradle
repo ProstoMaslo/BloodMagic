@@ -18,8 +18,6 @@ repositories {
     maven { url = 'https://maven.blamejared.com' }
     // Curios
     maven { url = 'https://maven.theillusivec4.top/' }
-    // Mystical Agriculture, Cucumber
-    maven { url = 'https://maven.blakesmods.com/' }
 }
 
 neoForge {
@@ -69,8 +67,6 @@ dependencies {
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 
-    compileOnly "com.blakebr0.mysticalagriculture:MysticalAgriculture:${mysticalag_version}"
-    compileOnly "com.blakebr0.cucumber:Cucumber:${cucumber_version}"
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'

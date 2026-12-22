@@ -132,20 +132,28 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 		{
 		case 0:
 			allowedDirectionsSlot0[dir.ordinal()] = enabled;
+			break;
 		case 1:
 			allowedDirectionsSlot1[dir.ordinal()] = enabled;
+			break;
 		case 2:
 			allowedDirectionsSlot2[dir.ordinal()] = enabled;
+			break;
 		case 3:
 			allowedDirectionsSlot3[dir.ordinal()] = enabled;
+			break;
 		case 4:
 			allowedDirectionsSlot4[dir.ordinal()] = enabled;
+			break;
 		case 5:
 			allowedDirectionsSlot5[dir.ordinal()] = enabled;
+			break;
 		case 6:
 			allowedDirectionsOrb[dir.ordinal()] = enabled;
+			break;
 		case 7:
 			allowedDirectionsOutput[dir.ordinal()] = enabled;
+			break;
 		}
 	}
 
@@ -324,6 +332,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 	{
 		if (isSlave())
 		{
+			return;
 		}
 
 		List<ItemStack> inputList = new ArrayList<>();
@@ -373,6 +382,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 								// There was not enough LP to craft or there was no orb
 								burnTime = 0;
 								notifyUpdate();
+								return;
 							}
 						}
 
@@ -395,6 +405,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					}
 				}
 			}
+			return;
 		}
 
 		if (!flaskStack.isEmpty())
@@ -426,6 +437,7 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 									// There was not enough LP to craft or there was no orb
 									burnTime = 0;
 									notifyUpdate();
+									return;
 								}
 							}
 
@@ -456,6 +468,8 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 						}
 					}
 				}
+
+				return;
 			}
 		}
 
@@ -615,9 +629,12 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					{
 						setItem(i, ((IAlchemyItem) inputStack.getItem()).onConsumeInput(inputStack));
 					}
+
+					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					continue;
 				} else if (inputStack.getMaxDamage() > 0)
 				{
 //					inputStack.setDamage(inputStack.getDamage() + 1);
@@ -628,11 +645,13 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 
 					if (!inputStack.isDamageableItem())
 					{
+						continue;
 					}
 					if (inputStack.hurt(1, level.random, null))
 					{
 						setItem(i, ItemStack.EMPTY);
 					}
+					continue;
 				}
 
 				inputStack.shrink(1);
@@ -657,9 +676,12 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					{
 						setItem(i, ((IAlchemyItem) inputStack.getItem()).onConsumeInput(inputStack));
 					}
+
+					continue;
 				} else if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					continue;
 				}
 
 				inputStack.shrink(1);

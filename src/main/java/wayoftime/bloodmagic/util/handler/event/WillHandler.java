@@ -134,6 +134,7 @@ public class WillHandler
 	public void onServerWorldTick(TickEvent.LevelTickEvent event)
 	{
 		if (event.level.isClientSide)
+			return;
 
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation(event.level);
 //        int dim = event.world.provider.getDimension();
@@ -191,6 +192,7 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
+			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 //		int dim = event.getWorld().provider.getDimension();
@@ -218,6 +220,7 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
+			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 
@@ -235,6 +238,7 @@ public class WillHandler
 	{
 		if (!(event.getLevel() instanceof Level))
 		{
+			return;
 		}
 		ResourceLocation rl = WorldDemonWillHandler.getDimensionResourceLocation((Level) event.getLevel());
 //		int dim = event.getWorld().provider.getDimension();

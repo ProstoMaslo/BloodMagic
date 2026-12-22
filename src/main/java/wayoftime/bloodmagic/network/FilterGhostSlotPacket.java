@@ -45,9 +45,11 @@ public class FilterGhostSlotPacket
 		context.get().enqueueWork(() -> { // not sure .enqueueWork is needed here, according to neo docs this should be executed on server thread anyways, but whatever
 			ServerPlayer sender = context.get().getSender();
 			if (sender == null) {
+                return;
             }
 
             if (!(sender.containerMenu instanceof ContainerFilter filterMenu)) {
+                return;
             }
             filterMenu.inventoryFilter.setStackInSlot(message.ghostSlot, message.stack);
 

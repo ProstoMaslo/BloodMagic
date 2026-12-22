@@ -167,6 +167,7 @@ public class PlayerDemonWillHandler
 			{
 				remaining -= ((IDemonWillGem) stack.getItem()).fillWill(type, stack, remaining, true);
 				if (remaining <= 0)
+					break;
 			}
 		}
 
@@ -195,6 +196,7 @@ public class PlayerDemonWillHandler
 				remaining -= ((IDemonWillGem) stack.getItem()).fillWill(type, stack, remaining, true);
 
 				if (remaining <= 0)
+					break;
 			}
 		}
 

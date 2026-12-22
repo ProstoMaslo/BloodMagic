@@ -52,6 +52,7 @@ public class RitualWellOfSuffering extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -76,6 +77,7 @@ public class RitualWellOfSuffering extends Ritual
 					altarOffsetPos = newPos.subtract(pos);
 
 					altarRange.resetCache();
+					break;
 				}
 			}
 		}
@@ -95,10 +97,12 @@ public class RitualWellOfSuffering extends Ritual
 				ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
 
 				if (BloodMagicAPI.INSTANCE.getBlacklist().getSacrifice().contains(id))
+					continue;
 
 				int lifeEssenceRatio = BloodMagicAPI.INSTANCE.getValueManager().getSacrificial().getOrDefault(id, SACRIFICE_AMOUNT);
 
 				if (lifeEssenceRatio <= 0)
+					continue;
 
 				if (entity.isAlive() && !(entity instanceof Player))
 				{
@@ -113,6 +117,7 @@ public class RitualWellOfSuffering extends Ritual
 
 						if (totalEffects >= maxEffects)
 						{
+							break;
 						}
 					}
 				}

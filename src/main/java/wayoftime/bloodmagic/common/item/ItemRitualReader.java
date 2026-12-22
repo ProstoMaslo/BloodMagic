@@ -55,6 +55,7 @@ public class ItemRitualReader extends Item
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		EnumRitualReaderState state = this.getState(stack);
 		tooltip.add(Component.translatable(tooltipBase + "currentState", TextHelper.localizeEffect(tooltipBase + state.toString().toLowerCase(Locale.ROOT))).withStyle(ChatFormatting.GRAY));
@@ -119,6 +120,8 @@ public class ItemRitualReader extends Item
 				{
 				case INFORMATION:
 					master.provideInformationOfRitualToPlayer(player);
+
+					break;
 				case SET_AREA:
 					if (player.isShiftKeyDown() && player.getItemInHand(InteractionHand.OFF_HAND).getItem() instanceof ItemBloodOrb)
 					{
@@ -128,6 +131,7 @@ public class ItemRitualReader extends Item
 							AreaDescriptor aabb = ritual.getBlockRange(range);
 							master.setBlockRange(range, aabb);
 						}
+						break;
 					}
 
 					String range = this.getCurrentBlockRange(stack);
@@ -140,6 +144,8 @@ public class ItemRitualReader extends Item
 					}
 
 					master.provideInformationOfRangeToPlayer(player, range);
+
+					break;
 				case SET_WILL_TYPES:
 					List<EnumDemonWillType> typeList = new ArrayList<>();
 					NonNullList<ItemStack> inv = player.getInventory().items;
@@ -148,6 +154,7 @@ public class ItemRitualReader extends Item
 						ItemStack testStack = inv.get(i);
 						if (testStack.isEmpty())
 						{
+							continue;
 						}
 
 						if (testStack.getItem() instanceof IDiscreteDemonWill)
@@ -162,6 +169,7 @@ public class ItemRitualReader extends Item
 
 					master.setActiveWillConfig(player, typeList);
 					master.provideInformationOfWillConfigToPlayer(player, typeList);
+					break;
 				}
 
 				return InteractionResult.FAIL;
@@ -203,12 +211,16 @@ public class ItemRitualReader extends Item
 								{
 								case SUCCESS:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.success"), true);
+									break;
 								case NOT_WITHIN_BOUNDARIES:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.tooFar", maxVerticalRange, maxHorizontalRange), false);
+									break;
 								case VOLUME_TOO_LARGE:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.tooBig", maxVolume), false);
+									break;
 								default:
 									player.displayClientMessage(Component.translatable("ritual.bloodmagic.blockRange.noRange"), false);
+									break;
 								}
 							}
 							this.setBlockPos(stack, BlockPos.ZERO);

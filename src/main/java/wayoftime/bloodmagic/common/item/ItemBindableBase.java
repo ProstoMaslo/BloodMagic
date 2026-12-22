@@ -27,6 +27,7 @@ public class ItemBindableBase extends Item implements IBindable
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		Binding binding = getBinding(stack);
 		if (binding != null)

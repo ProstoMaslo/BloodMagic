@@ -57,6 +57,7 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 					if (opt != null && opt.isPresent())
 					{
 						currentActiveSlot = dir.ordinal();
+						break;
 					}
 				}
 			}

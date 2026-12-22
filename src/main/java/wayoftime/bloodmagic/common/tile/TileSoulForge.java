@@ -111,6 +111,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 		{
 			showWillFlag = false; // clear flag if there is no Will Holder.
 			burnTime = 0;
+			return;
 		}
 
 		if (!getLevel().isClientSide)
@@ -377,6 +378,7 @@ public class TileSoulForge extends TileInventory implements MenuProvider, IDemon
 				if (inputStack.getItem().hasCraftingRemainingItem(inputStack))
 				{
 					setItem(i, inputStack.getItem().getCraftingRemainingItem(inputStack));
+					continue;
 				}
 
 				inputStack.shrink(1);

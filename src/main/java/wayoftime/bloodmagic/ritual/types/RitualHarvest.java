@@ -60,6 +60,7 @@ public class RitualHarvest extends Ritual
 		if (masterRitualStone.getOwnerNetwork().getCurrentEssence() < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		int harvested = 0;
@@ -124,6 +125,7 @@ public class RitualHarvest extends Ritual
 					for (ItemStack stack : drops)
 					{
 						if (stack.isEmpty())
+							continue;
 
 						// TODO I wrote this, but didn't actually think about whether it should be a
 						// thing. Remove the true if we want to keep it

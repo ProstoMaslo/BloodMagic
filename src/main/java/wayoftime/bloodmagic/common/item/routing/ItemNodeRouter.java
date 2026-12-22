@@ -36,6 +36,7 @@ public class ItemNodeRouter extends Item implements INodeRenderer
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 		CompoundTag tag = NBTHelper.read(stack);
 		BlockPos coords = getBlockPos(stack);
 

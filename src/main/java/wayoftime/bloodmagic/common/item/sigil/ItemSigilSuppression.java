@@ -26,6 +26,7 @@ public class ItemSigilSuppression extends ItemSigilToggleableBase
 	public void onSigilUpdate(ItemStack stack, Level world, Player player, int itemSlot, boolean isSelected)
 	{
 		if (PlayerHelper.isFakePlayer(player))
+			return;
 
 		int x = (int) player.getX();
 		int y = (int) player.getY();
@@ -41,6 +42,7 @@ public class ItemSigilSuppression extends ItemSigilToggleableBase
 				{
 					if (i * i + j * j + k * k >= (radius + 0.50f) * (radius + 0.50f))
 					{
+						continue;
 					}
 
 					BlockPos blockPos = new BlockPos(x + i, y + j, z + k);

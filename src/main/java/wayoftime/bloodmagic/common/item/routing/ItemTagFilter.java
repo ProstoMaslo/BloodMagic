@@ -61,6 +61,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 
 		if (NBTHelper.read(filterStack) == null)
 		{
+			return;
 		}
 
 		int whitelistState = this.getCurrentButtonState(filterStack, Constants.BUTTONID.BLACKWHITELIST, 0);
@@ -80,6 +81,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			ResourceLocation tag = getItemTagResource(filterStack, i);
@@ -164,6 +166,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		ItemStack ghostStack = inv.getStackInSlot(slot);
 		if (ghostStack.isEmpty())
 		{
+			return;
 		}
 
 		int index = getItemTagIndex(filterStack, slot);
@@ -186,6 +189,7 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		if (tag == null)
 		{
 			nbt.putString(Constants.NBT.TAG + slot, "");
+			return;
 		}
 
 		ResourceLocation rl = tag.location();

@@ -53,6 +53,7 @@ public class TileShapedExplosive extends TileExplosiveCharge
 	{
 		if (level.isClientSide)
 		{
+			return;
 		}
 //		System.out.println("Counter: " + internalCounter);
 
@@ -71,6 +72,7 @@ public class TileShapedExplosive extends TileExplosiveCharge
 
 		if (internalCounter < 30)
 		{
+			return;
 		}
 
 		if (level.random.nextDouble() < 0.3)
@@ -96,14 +98,17 @@ public class TileShapedExplosive extends TileExplosiveCharge
 			case DOWN:
 				sweepDir1 = Direction.NORTH;
 				sweepDir2 = Direction.EAST;
+				break;
 			case EAST:
 			case WEST:
 				sweepDir1 = Direction.NORTH;
 				sweepDir2 = Direction.UP;
+				break;
 			case NORTH:
 			case SOUTH:
 				sweepDir1 = Direction.EAST;
 				sweepDir2 = Direction.UP;
+				break;
 			}
 
 			ItemStack toolStack = this.getHarvestingTool();
@@ -131,6 +136,7 @@ public class TileShapedExplosive extends TileExplosiveCharge
 								// if owner is unknown (e.g., placed by dispenser) or offline
 								if (!BlockProtectionHelper.canBreakBlockStrict(level, blockpos, getOwnerUUID()))
 								{
+									continue;
 								}
 
 								BlockEntity tileentity = blockstate.getBlock() instanceof EntityBlock

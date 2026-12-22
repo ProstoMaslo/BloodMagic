@@ -21,6 +21,7 @@ public class PotionFireFuse extends PotionBloodMagic
 	{
 		if (entity.level().isClientSide)
 		{
+			return;
 		}
 
 		RandomSource random = entity.level().random;

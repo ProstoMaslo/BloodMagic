@@ -91,6 +91,7 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipeAlchemyTable recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
+				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -104,6 +105,7 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
+						break;
 					}
 				}
 
@@ -152,6 +154,7 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipePotionFlaskBase recipe : potionRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
+				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -165,6 +168,7 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
+						break;
 					}
 				}
 
@@ -200,6 +204,7 @@ public class BloodMagicRecipeRegistrar
 		mainLoop: for (RecipeTartaricForge recipe : tartaricForgeRecipes)
 		{
 			if (recipe.getInput().size() != input.size())
+				continue;
 
 			List<Ingredient> recipeInput = new ArrayList<>(recipe.getInput());
 
@@ -213,6 +218,7 @@ public class BloodMagicRecipeRegistrar
 					{
 						matched = true;
 						recipeInput.remove(j);
+						break;
 					}
 				}
 

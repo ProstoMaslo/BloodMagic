@@ -52,6 +52,7 @@ public class KeyProcessorPacket
 			{
 				if (msg.keyId < 0 || msg.keyId >= KeyBindings.values().length)
 				{
+					return;
 				}
 				KeyBindings key = KeyBindings.values()[msg.keyId];
 

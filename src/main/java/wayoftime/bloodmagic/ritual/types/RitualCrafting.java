@@ -88,6 +88,7 @@ public class RitualCrafting extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -102,6 +103,7 @@ public class RitualCrafting extends Ritual
 			mode = HELLFORGE_MODE;
 			if (steadfastWill < MAX_STEADFAST_DRAIN)
 			{
+				return;
 			}
 		} else if (willConfig.contains(EnumDemonWillType.CORROSIVE))
 		{
@@ -110,6 +112,7 @@ public class RitualCrafting extends Ritual
 			mode = ALCHEMY_TABLE_MODE;
 			if (corrosiveWill < MAX_CORROSIVE_DRAIN)
 			{
+				return;
 			}
 		}
 
@@ -159,6 +162,7 @@ public class RitualCrafting extends Ritual
 							alchemyTile = tile;
 						} else
 						{
+							return;
 						}
 					}
 
@@ -201,6 +205,7 @@ public class RitualCrafting extends Ritual
 				inputList.add(containedStack);
 				if (slotsFilled >= 4)
 				{
+					break;
 				}
 			}
 		}
@@ -251,6 +256,7 @@ public class RitualCrafting extends Ritual
 
 			if (containedStack.isEmpty())
 			{
+				continue;
 			}
 
 			if (hasKey)
@@ -291,6 +297,7 @@ public class RitualCrafting extends Ritual
 				if (count == 0)
 				{
 					doLimit = false;
+					break;
 				}
 
 				doLimit = true;
@@ -348,6 +355,7 @@ public class RitualCrafting extends Ritual
 			if (!forgeStack.isEmpty())
 			{
 				tableSlot++;
+				continue;
 			}
 
 			boolean hasSucceeded = false;
@@ -361,12 +369,14 @@ public class RitualCrafting extends Ritual
 					ItemStack extractedStack = inputInv.extractItem(invSlot, 1, false);
 					if (extractedStack.isEmpty())
 					{
+						continue;
 					}
 
 					alchemyTable.setItem(tableSlot, extractedStack);
 
 					operations++;
 					hasSucceeded = true;
+					break;
 				}
 
 			}
@@ -409,6 +419,7 @@ public class RitualCrafting extends Ritual
 				inputList.add(containedStack);
 				if (slotsFilled >= 4)
 				{
+					break;
 				}
 			}
 		}
@@ -459,6 +470,7 @@ public class RitualCrafting extends Ritual
 
 			if (containedStack.isEmpty())
 			{
+				continue;
 			}
 
 			if (hasKey)
@@ -499,6 +511,7 @@ public class RitualCrafting extends Ritual
 				if (count == 0)
 				{
 					doLimit = false;
+					break;
 				}
 
 				doLimit = true;
@@ -556,6 +569,7 @@ public class RitualCrafting extends Ritual
 			if (!forgeStack.isEmpty())
 			{
 				forgeSlot++;
+				continue;
 			}
 
 			boolean hasSucceeded = false;
@@ -569,12 +583,14 @@ public class RitualCrafting extends Ritual
 					ItemStack extractedStack = inputInv.extractItem(invSlot, 1, false);
 					if (extractedStack.isEmpty())
 					{
+						continue;
 					}
 
 					soulForge.setItem(forgeSlot, extractedStack);
 
 					operations++;
 					hasSucceeded = true;
+					break;
 				}
 
 			}
@@ -595,11 +611,13 @@ public class RitualCrafting extends Ritual
 		ItemStack filterStack = getRecipeFilterStack(masterRitualStone, level, pos);
 		if (filterStack.isEmpty())
 		{
+			return;
 		}
 
 		IItemHandler inputInv = this.getInputInventory(masterRitualStone, level, pos);
 		if (inputInv == null)
 		{
+			return;
 		}
 
 		InventoryFilter filterInv = ItemRouterFilter.getInv(filterStack);
@@ -615,6 +633,7 @@ public class RitualCrafting extends Ritual
 		if (craftingRecipes.isEmpty())
 		{
 //			System.out.println("Crafting recipe is not valid.");
+			return;
 		}
 
 		CraftingRecipe recipe = craftingRecipes.get(0);
@@ -638,11 +657,13 @@ public class RitualCrafting extends Ritual
 					{
 						recipe = testRecipe;
 						foundRecipe = true;
+						break;
 					}
 				}
 
 				if (!foundRecipe)
 				{
+					return;
 				}
 			}
 
@@ -653,6 +674,7 @@ public class RitualCrafting extends Ritual
 				if (count == 0)
 				{
 					doLimit = false;
+					break;
 				}
 
 				doLimit = true;
@@ -678,11 +700,13 @@ public class RitualCrafting extends Ritual
 			ItemStack filterKeyStack = filterInv.getStackInSlot(filterSlot);
 			if (filterKeyStack.isEmpty())
 			{
+				continue;
 			}
 
 			if (filterKeyIndex >= filterKeyList.size())
 			{
 				// Broken filter!
+				return;
 			}
 
 			boolean hasSucceeded = false;
@@ -694,6 +718,7 @@ public class RitualCrafting extends Ritual
 				int claimedAmount = selectedMap.getOrDefault(invSlot, 0);
 				if (invStack.getCount() < (claimedAmount + 1))
 				{
+					continue;
 				}
 
 				if (filterKey.doesStackMatch(invStack))
@@ -701,12 +726,14 @@ public class RitualCrafting extends Ritual
 					ItemStack extractedStack = inputInv.extractItem(invSlot, 1, true);
 					if (extractedStack.isEmpty())
 					{
+						continue;
 					}
 
 					selectedMap.put(invSlot, 1 + claimedAmount);
 					craftingContainer.setItem(filterSlot, extractedStack);
 
 					hasSucceeded = true;
+					break;
 				}
 			}
 
@@ -716,10 +743,12 @@ public class RitualCrafting extends Ritual
 			{
 				// Didn't manage to find an available input item!
 //				System.out.println("Didn't find the item");
+				return;
 			}
 		}
 
         if (!recipe.matches(craftingContainer, level)) {
+            return;
         }
 
 		AreaDescriptor outputDesc = masterRitualStone.getBlockRange(OUTPUT_CHEST_RANGE);
@@ -840,6 +869,7 @@ public class RitualCrafting extends Ritual
 							if (!frameStack.isEmpty() && frameStack.getItem() instanceof IItemFilterProvider)
 							{
 								filterStack = frameStack;
+								break;
 							}
 						}
 					}
@@ -901,6 +931,7 @@ public class RitualCrafting extends Ritual
 							if (!frameStack.isEmpty() && frameStack.getItem() instanceof IItemFilterProvider)
 							{
 								outputFilterStack = frameStack;
+								break;
 							}
 						}
 					}

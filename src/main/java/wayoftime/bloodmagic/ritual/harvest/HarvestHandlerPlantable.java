@@ -1,17 +1,11 @@
 package wayoftime.bloodmagic.ritual.harvest;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
 
-import com.blakebr0.mysticalagriculture.api.MysticalAgricultureAPI;
-import com.blakebr0.mysticalagriculture.api.crop.Crop;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -21,14 +15,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
-import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 
 /**
@@ -52,23 +44,7 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 		HarvestRegistry.registerStandardCrop(BloodMagicBlocks.WEAK_TAU.get(), 7);
 		HarvestRegistry.registerStandardCrop(BloodMagicBlocks.STRONG_TAU.get(), 7);
 
-		addThirdPartyCrop("actuallyadditions", "flax_block", 7);
-		addThirdPartyCrop("actuallyadditions", "canola_block", 7);
-		addThirdPartyCrop("actuallyadditions", "rice_block", 7);
-
-		addThirdPartyCrop("extrautils2", "redorchid", 6);
-		addThirdPartyCrop("extrautils2", "enderlily", 7);
-
-		addThirdPartyCrop("roots", "moonglow", 7);
-		addThirdPartyCrop("roots", "terra_moss", 7);
-		addThirdPartyCrop("roots", "pereskia", 7);
-		addThirdPartyCrop("roots", "wildroot", 7);
-		addThirdPartyCrop("roots", "aubergine", 7);
-		addThirdPartyCrop("roots", "spirit_herb", 7);
-
-		addPamCrops();
-
-		addMysticalCrops();
+		addModCrops("mysticalagriculture");
 	}
 
 	@Override
@@ -86,12 +62,14 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 		for (ItemStack stack : blockDrops)
 		{
 			if (stack.isEmpty())
+				continue;
 
 			// This hurts my soul.
 			if (stack.getItem() instanceof BlockItem && ((BlockItem) stack.getItem()).getBlock() == state.getBlock())
 			{
 				stack.shrink(1);
 				foundSeed = true;
+				break;
 			}
 		}
 
@@ -107,6 +85,7 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 			for (ItemStack stack : blockDrops)
 			{
 				if (stack.isEmpty())
+					continue;
 
 				drops.add(stack);
 			}
@@ -125,51 +104,19 @@ public class HarvestHandlerPlantable implements IHarvestHandler
 //		return HarvestRegistry.getStandardCrops().containsKey(state.getBlock()) && state.getBlock().getMetaFromState(state) == HarvestRegistry.getStandardCrops().get(state.getBlock());
 	}
 
-	private static void addThirdPartyCrop(String modid, String regName, int matureMeta)
+	/**
+	 * Registers every crop block of a mod, read from the block registry so that the
+	 * mod itself is not needed to compile or to run.
+	 */
+	private static void addModCrops(String modid)
 	{
 		if (!ModList.get().isLoaded(modid))
+			return;
 
-		Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(modid, regName));
-		if (block != null && block != Blocks.AIR)
-			HarvestRegistry.registerStandardCrop(block, matureMeta);
-	}
-
-	private static void addPamCrops()
-	{
-		if (!ModList.get().isLoaded("harvestcraft"))
-
-		try
+		for (Block block : BuiltInRegistries.BLOCK)
 		{
-			Class<?> pamRegistry = Class.forName("com.pam.harvestcraft.blocks.CropRegistry");
-			Field names = pamRegistry.getDeclaredField("cropNames");
-			Method getCrop = pamRegistry.getMethod("getCrop", String.class);
-			for (String name : (String[]) names.get(null))
-			{
-				CropBlock crop = (CropBlock) getCrop.invoke(null, name);
-				HarvestRegistry.registerStandardCrop(crop, crop.getMaxAge());
-			}
-		} catch (ClassNotFoundException e)
-		{
-			BMLog.DEFAULT.error("HarvestCraft integration cancelled; unable to find registry class");
-		} catch (NoSuchMethodException | NoSuchFieldException e)
-		{
-			BMLog.DEFAULT.error("HarvestCraft integration cancelled; unable to find crop name mapper");
-		} catch (IllegalAccessException | InvocationTargetException e)
-		{
-			BMLog.DEFAULT.error("HarvestCraft integration cancelled; crop name lookup broke");
-		}
-	}
-
-	private static void addMysticalCrops()
-	{
-		if (!ModList.get().isLoaded("mysticalagriculture"))
-		{
-		}
-
-		for (Crop crop : MysticalAgricultureAPI.getCropRegistry().getCrops())
-		{
-			CropBlock block = crop.getCropBlock();
-			HarvestRegistry.registerStandardCrop(block, block.getMaxAge());
+			if (block instanceof CropBlock crop && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(modid))
+				HarvestRegistry.registerStandardCrop(block, crop.getMaxAge());
 		}
 	}
 }

@@ -70,6 +70,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 
 		if (getLevel().isClientSide || getLevel().getGameTime() % Math.max(1, tickRate - getItem(SLOT_SPEED_UPGRADE).getCount()) != 0) // Temporary tick rate solver
 		{
+			return;
 		}
 
 //		System.out.println("Size of input list: " + inputNodeList.size());
@@ -89,6 +90,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 					{
 						if (!outputNode.isInventoryConnectedToSide(facing) || !outputNode.isOutput(facing))
 						{
+							continue;
 						}
 
 						IItemFilter filter = outputNode.getOutputFilterForSide(facing);
@@ -148,6 +150,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 					{
 						if (!inputNode.isInventoryConnectedToSide(facing) || !inputNode.isInput(facing))
 						{
+							continue;
 						}
 
 						IItemFilter filter = inputNode.getInputFilterForSide(facing);
@@ -213,6 +216,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 
 						if (maxTransfer <= 0)
 						{
+							return;
 						}
 					}
 				}
@@ -339,6 +343,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 		{
 			if (path.contains(testPos))
 			{
+				continue;
 			}
 
 			if (testPos.equals(this.getBlockPos()) && node.isConnectionEnabled(testPos))
@@ -444,6 +449,7 @@ public class TileMasterRoutingNode extends TileInventory implements IMasterRouti
 	@Override
 	public void connectMasterToRemainingNode(Level world, List<BlockPos> alreadyChecked, IMasterRoutingNode master)
 	{
+		return;
 	}
 
 	@Override

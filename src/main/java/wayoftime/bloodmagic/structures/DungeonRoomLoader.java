@@ -215,6 +215,7 @@ public class DungeonRoomLoader
 		{
 			inputstream = DungeonRoomLoader.class.getResourceAsStream("/assets/" + s + "/schematics/" + s1 + ".nbt");
 //            this.readTemplateFromStream(s1, inputstream);
+			return;
 		} catch (Throwable var10)
 		{
 

@@ -70,10 +70,12 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 				{
 					recipeInput.remove(j);
 					matched = true;
+					break;
 				}
 			}
 
 			if (!matched)
+				continue;
 		}
 
 		return recipeInput.isEmpty();
@@ -98,6 +100,7 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 				{
 					recipeOutput.remove(j);
 					duplicateCount++;
+					break;
 				}
 			}
 		}
@@ -153,6 +156,7 @@ public class RecipePotionTransform extends RecipePotionFlaskBase
 					}
 
 					flaskEffectCopyList.remove(j);
+					break;
 				}
 			}
 		}

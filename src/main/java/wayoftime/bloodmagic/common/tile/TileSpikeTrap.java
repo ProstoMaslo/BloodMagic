@@ -35,6 +35,7 @@ public class TileSpikeTrap extends TileTicking
 	public void onUpdate()
 	{
 		if (level == null)
+			return;
 		if (!level.isClientSide)
 		{
 			boolean flag = getBlockState().getValue(BlockSpikeTrap.ACTIVE);

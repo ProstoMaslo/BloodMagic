@@ -64,12 +64,14 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 	public void onUpdate()
 	{
 		if (getLevel().isClientSide)
+			return;
 
 		if (isPowered() && isActive())
 		{
 			active = false;
 			redstoned = true;
 			stopRitual(Ritual.BreakType.REDSTONE);
+			return;
 		}
 
 		if (!isActive() && !isPowered() && isRedstoned() && getCurrentRitual() != null)
@@ -240,6 +242,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 				RitualEvent.RitualRunEvent event = new RitualEvent.RitualRunEvent(this, getOwner(), ritual);
 
 				if (NeoForge.EVENT_BUS.post(event))
+					return;
 
 				if (!checkBlockRanges(getCurrentRitual().getModableRangeMap()))
 					addBlockRanges(getCurrentRitual().getModableRangeMap());
@@ -260,6 +263,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 			RitualEvent.RitualStopEvent event = new RitualEvent.RitualStopEvent(this, getOwner(), getCurrentRitual(), breakType);
 
 			if (NeoForge.EVENT_BUS.post(event))
+				return;
 
 			getCurrentRitual().stopRitual(this, breakType);
 			if (breakType != Ritual.BreakType.REDSTONE)

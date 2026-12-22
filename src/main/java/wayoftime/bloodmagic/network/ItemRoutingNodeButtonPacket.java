@@ -43,6 +43,7 @@ public class ItemRoutingNodeButtonPacket
 			Player player = context.get().getSender();
 			if (player == null || player.level().isClientSide)
 			{
+				return;
 			}
 			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
 			if (tile instanceof TileFilteredRoutingNode)

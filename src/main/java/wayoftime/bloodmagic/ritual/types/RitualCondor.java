@@ -43,6 +43,7 @@ public class RitualCondor extends Ritual
 		if (currentEssence < getRefreshCost() * entityCount)
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		} else
 		{
 			entityCount = 0;

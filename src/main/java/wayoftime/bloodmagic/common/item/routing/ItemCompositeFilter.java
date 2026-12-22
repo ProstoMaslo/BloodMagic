@@ -55,6 +55,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 
 		if (NBTHelper.read(filterStack) == null)
 		{
+			return;
 		}
 
 		List<ItemStack> nestedFilters = getNestedFilters(filterStack);
@@ -99,12 +100,14 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
         List<ItemStack> nestedList = getNestedFilters(filterStack);
         for (ItemStack containedStack : nestedList) {
             if (!NBTHelper.read(containedStack).contains(Constants.NBT.ITEM_INVENTORY)) {
+                continue;
             }
             InventoryFilter containedInv = getInv(containedStack);
             CompositeFilterKey key = new CompositeFilterKey(0);
             for (int j = 0; j < containedInv.getSlots(); j++) {
                 ItemStack ghostStack = containedInv.getStackInSlot(j);
                 if (ghostStack.isEmpty()) {
+                    continue;
                 }
 
                 int count = GhostItemHelper.getItemGhostAmount(ghostStack);
@@ -128,12 +131,14 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
         List<ItemStack> nestedList = getNestedFilters(filterStack);
         for (ItemStack containedStack : nestedList) {
             if (!NBTHelper.read(containedStack).contains(Constants.NBT.ITEM_INVENTORY)) {
+                continue;
             }
             InventoryFilter containedInv = getInv(containedStack);
             CompositeFilterKey key = new CompositeFilterKey(0);
             for (int j = 0; j < containedInv.getSlots(); j++) {
                 ItemStack ghostStack = containedInv.getStackInSlot(j);
                 if (ghostStack.isEmpty()) {
+                    continue;
                 }
 
                 int count = GhostItemHelper.getItemGhostAmount(ghostStack);
@@ -171,6 +176,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			{
 			case 0:
 				nextState = 1;
+				break;
 			default:
 				nextState = 0;
 			}
@@ -231,6 +237,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			{
 			case 1:
 				componentList.add(Component.translatable("filter.bloodmagic.blacklist"));
+				break;
 			default:
 				componentList.add(Component.translatable("filter.bloodmagic.whitelist"));
 			}
@@ -285,6 +292,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			Pair<Integer, Integer> pair = ((INestableItemFilterProvider) nestedStack.getItem()).getTexturePositionForState(filterStack, buttonKey, currentButtonState);
 			if (pair.getLeft() <= 0 && pair.getRight() <= 0)
 			{
+				continue;
 			}
 
 			return pair;
@@ -308,6 +316,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			ItemStack testStack = inv.getItem(i);
 			if (testStack.isEmpty())
 			{
+				continue;
 			}
 
 			if (testStack.getItem() instanceof INestableItemFilterProvider)
@@ -339,6 +348,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 			if (testStack.isEmpty())
 			{
 				hasEmpty = true;
+				continue;
 			}
 
             /* probably dont want that behaviour

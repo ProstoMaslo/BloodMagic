@@ -58,6 +58,7 @@ public class RitualGreenGrove extends Ritual
 		Level world = masterRitualStone.getWorldObj();
 		if (!(world instanceof ServerLevel))
 		{
+			return;
 		}
 
 		ServerLevel serverWorld = (ServerLevel) world;
@@ -67,6 +68,7 @@ public class RitualGreenGrove extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		int maxGrowths = currentEssence / getRefreshCost();
@@ -94,6 +96,7 @@ public class RitualGreenGrove extends Ritual
 		int maxGrowthVolume = getMaxVolumeForRange(GROW_RANGE, willConfig, holder);
 		if (!growingRange.isWithinRange(getMaxVerticalRadiusForRange(GROW_RANGE, willConfig, holder), getMaxHorizontalRadiusForRange(GROW_RANGE, willConfig, holder)) || (maxGrowthVolume != 0 && growingRange.getVolume() > maxGrowthVolume))
 		{
+			return;
 		}
 
 		for (BlockPos newPos : growingRange.getContainedPositions(pos))
@@ -137,6 +140,7 @@ public class RitualGreenGrove extends Ritual
 
 			if (totalGrowths >= maxGrowths || (consumeRawWill && rawWill < rawWillDrain) || (consumeVengefulWill && vengefulWill < vengefulWillDrain))
 			{
+				break;
 			}
 		}
 
@@ -163,6 +167,7 @@ public class RitualGreenGrove extends Ritual
 			{
 				if (steadfastWill < steadfastWillDrain)
 				{
+					break;
 				}
 
 				BlockState state = world.getBlockState(newPos);
@@ -210,14 +215,17 @@ public class RitualGreenGrove extends Ritual
 			{
 				if (corrosiveWill < corrosiveWillDrain)
 				{
+					break;
 				}
 
 				if (entityLiving instanceof Player)
 				{
+					continue;
 				}
 
 				if (entityLiving.hasEffect(BloodMagicPotions.PLANT_LEECH.get()) || !entityLiving.canBeAffected(new MobEffectInstance(BloodMagicPotions.PLANT_LEECH.get())))
 				{
+					continue;
 				}
 
 				entityLiving.addEffect(new MobEffectInstance(BloodMagicPotions.PLANT_LEECH.get(), 200, 0));

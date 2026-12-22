@@ -56,6 +56,7 @@ public class EntitySoulSnare extends ThrowableItemProjectile
 	{
 		Entity entity = result.getEntity();
 		if (entity == this.getOwner() || this.tickCount < 2 || getCommandSenderWorld().isClientSide)
+			return;
 
 		if (entity instanceof LivingEntity livingEntity)
 		{

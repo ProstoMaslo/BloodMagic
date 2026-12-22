@@ -53,14 +53,17 @@ public class RitualFullStomach extends Ritual
 		if (getRefreshCost() > currentEssence)
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		AreaDescriptor chestRange = masterRitualStone.getBlockRange(CHEST_RANGE);
 		BlockEntity tile = world.getBlockEntity(chestRange.getContainedPositions(pos).get(0));
 		if (tile == null)
+			return;
 
 		IItemHandler inventory = Utils.getInventory(tile, null);
 		if (inventory == null)
+			return;
 
 		int lastSlot = 0;
 		AreaDescriptor fillingRange = masterRitualStone.getBlockRange(FILL_RANGE);
@@ -83,11 +86,14 @@ public class RitualFullStomach extends Ritual
 					inventory.extractItem(i, 1, false);
 
 					masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+
+					break;
 				}
 			}
 
 			if (foodLevel <= 0)
 			{
+				return;
 			}
 		}
 

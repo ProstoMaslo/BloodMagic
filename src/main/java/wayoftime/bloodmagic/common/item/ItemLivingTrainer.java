@@ -71,6 +71,7 @@ public class ItemLivingTrainer extends Item implements ILivingContainer, MenuPro
 
 			if (stats == null)
 			{
+				return;
 			}
 
 //			tooltip.add(new TranslationTextComponent("tooltip.bloodmagic.livingtrainer.upgrade.points", stats.getUsedPoints()).mergeStyle(TextFormatting.GOLD));

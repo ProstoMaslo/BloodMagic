@@ -69,6 +69,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 	{
 		if (level.isClientSide)
 		{
+			return;
 		}
 //		System.out.println("Counter: " + internalCounter);
 
@@ -77,6 +78,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 		Block attachedBlock = attachedState.getBlock();
 		if (!isValidStartingBlock(attachedState))
 		{
+			return;
 		}
 //		if (!BlockTags.LOGS.contains(attachedState.getBlock()) && !BlockTags.LEAVES.contains(attachedState.getBlock()))
 //		{
@@ -106,6 +108,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 					BlockPos checkPos = currentPos.relative(dir);
 					if (veinPartsMap.containsKey(checkPos))
 					{
+						continue;
 					}
 
 					BlockState checkState = level.getBlockState(checkPos);
@@ -113,6 +116,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 					boolean isTree = false;
 					if (currentBlocks >= maxBlocks)
 					{
+						continue;
 					}
 					if (isValidBlock(attachedState, checkState))
 					{
@@ -136,6 +140,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 						BlockPos checkPos = currentPos.offset(vec);
 						if (veinPartsMap.containsKey(checkPos))
 						{
+							continue;
 						}
 
 						BlockState checkState = level.getBlockState(checkPos);
@@ -143,6 +148,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 						boolean isTree = false;
 						if (currentBlocks >= maxBlocks)
 						{
+							continue;
 						}
 						if (isValidBlock(attachedState, checkState))
 						{
@@ -164,6 +170,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 				if (currentBlocks >= maxBlocks)
 				{
 					finishedAnalysis = true;
+					break;
 				}
 			}
 		}
@@ -174,6 +181,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 
 		if (foundNew)
 		{
+			return;
 		}
 
 		internalCounter++;
@@ -191,6 +199,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 
 		if (internalCounter < 30)
 		{
+			return;
 		}
 
 		if (level.random.nextDouble() < 0.3)
@@ -225,6 +234,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 						// if owner is unknown (e.g., placed by dispenser) or offline
 						if (!BlockProtectionHelper.canBreakBlockStrict(level, blockPos, getOwnerUUID()))
 						{
+							continue;
 						}
 
 						BlockEntity tileentity = blockstate.getBlock() instanceof EntityBlock

@@ -116,6 +116,7 @@ public class ItemAlchemyFlask extends Item
 	{
 		if (effects.isEmpty())
 		{
+			return;
 		} else
 		{
 			CompoundTag compoundnbt = NBTHelper.read(stack);

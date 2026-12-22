@@ -41,6 +41,7 @@ public class ItemExperienceBook extends Item
 		tooltip.add(Component.translatable("tooltip.bloodmagic.experienceTome").withStyle(ChatFormatting.GRAY));
 
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		double storedExp = getStoredExperience(stack);
 

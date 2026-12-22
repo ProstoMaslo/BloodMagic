@@ -19,6 +19,7 @@ public class PotionPassivity extends PotionBloodMagic
 	{
 		if (!(entity instanceof PathfinderMob))
 		{
+			return;
 		}
 
 		PathfinderMob animal = (PathfinderMob) entity;

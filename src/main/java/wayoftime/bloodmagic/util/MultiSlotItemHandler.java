@@ -146,6 +146,7 @@ public class MultiSlotItemHandler implements IItemHandler
 		{
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			slots: for (int slot = 0; slot < copyList.length; slot++)
@@ -156,10 +157,13 @@ public class MultiSlotItemHandler implements IItemHandler
 				if (!stackInSlot.isEmpty())
 				{
 					if (stackInSlot.getCount() >= Math.min(stackInSlot.getMaxStackSize(), getSlotLimit(slot)))
+						continue;
 
 					if (!ItemStack.isSameItemSameComponents(stack, stackInSlot))
+						continue;
 
 					if (!isItemValid(slot, stack))
+						continue;
 
 					m = Math.min(stack.getMaxStackSize(), getSlotLimit(slot)) - stackInSlot.getCount();
 
@@ -191,6 +195,7 @@ public class MultiSlotItemHandler implements IItemHandler
 				} else
 				{
 					if (!isItemValid(slot, stack))
+						continue;
 
 					m = Math.min(stack.getMaxStackSize(), getSlotLimit(slot));
 					if (m < stack.getCount())
@@ -219,6 +224,7 @@ public class MultiSlotItemHandler implements IItemHandler
 			if (!stack.isEmpty())
 			{
 				hasStashedAll = false;
+				break;
 			}
 		}
 

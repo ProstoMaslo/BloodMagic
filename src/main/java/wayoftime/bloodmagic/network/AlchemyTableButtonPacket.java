@@ -50,6 +50,7 @@ public class AlchemyTableButtonPacket
 			Player player = context.get().getSender();
 			if (player == null)
 			{
+				return;
 			}
 			BlockEntity tile = player.getCommandSenderWorld().getBlockEntity(message.pos);
 			if (tile instanceof TileAlchemyTable)

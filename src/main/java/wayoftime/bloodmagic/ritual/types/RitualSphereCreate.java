@@ -60,6 +60,7 @@ public class RitualSphereCreate extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		AreaDescriptor sphereRange = masterRitualStone.getBlockRange(SPHEROID_RANGE);
@@ -106,6 +107,7 @@ public class RitualSphereCreate extends Ritual
 //						System.out.println("Reached max checks: " + this.currentPos);
 						this.currentPos = new BlockPos(i, j, k);
 //						System.out.println(this.currentPos);
+						return;
 					}
 
 //							if (checkIfEllipsoidShell(xR, yR, zR, i - sphereCenterX, j - sphereCenterY, k - sphereCenterZ))
@@ -117,6 +119,7 @@ public class RitualSphereCreate extends Ritual
 						{
 							// Don't swap the location, since this is empty
 							k++;
+							continue;
 						}
 
 						BlockPos swapPos = newPos.offset(0, yTeleportOffset, 0);
@@ -136,6 +139,7 @@ public class RitualSphereCreate extends Ritual
 						k++;
 						this.currentPos = new BlockPos(i, j, k);
 //								System.out.println(this.currentPos);
+						return;
 					}
 					k++;
 				}
@@ -145,6 +149,7 @@ public class RitualSphereCreate extends Ritual
 			j++;
 			i = -minX;
 			this.currentPos = new BlockPos(i, j, k);
+			return;
 		}
 
 		masterRitualStone.setActive(false);

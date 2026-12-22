@@ -54,6 +54,7 @@ public class TileDemonCrystal extends TileTicking
 	{
 		if (level.isClientSide)
 		{
+			return;
 		}
 
 		internalCounter++;

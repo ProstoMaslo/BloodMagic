@@ -142,6 +142,7 @@ public class ClientHandler
 	public static void render(RenderLevelStageEvent event)
 	{
 		if(event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES)
+			return;
 		LocalPlayer player = minecraft.player;
 		Level world = player.getCommandSenderWorld();
 
@@ -184,6 +185,7 @@ public class ClientHandler
 		}
 
 		if (minecraft.hitResult == null || minecraft.hitResult.getType() != HitResult.Type.BLOCK)
+			return;
 
 		BlockEntity tileEntity = world.getBlockEntity(((BlockHitResult) minecraft.hitResult).getBlockPos());
 
@@ -213,6 +215,7 @@ public class ClientHandler
 		Ritual ritual = BloodMagic.RITUAL_MANAGER.getRitual(ritualDiviner.getCurrentRitual(player.getInventory().getSelected()));
 
 		if (ritual == null)
+			return;
 
 		BlockPos vec3, vX;
 		vec3 = ((BlockHitResult) minecraft.hitResult).getBlockPos();
@@ -237,18 +240,25 @@ public class ClientHandler
 				{
 				case BLANK:
 					rl = ritualStoneBlank;
+					break;
 				case WATER:
 					rl = ritualStoneWater;
+					break;
 				case FIRE:
 					rl = ritualStoneFire;
+					break;
 				case EARTH:
 					rl = ritualStoneEarth;
+					break;
 				case AIR:
 					rl = ritualStoneAir;
+					break;
 				case DAWN:
 					rl = ritualStoneDawn;
+					break;
 				case DUSK:
 					rl = ritualStoneDusk;
+					break;
 				}
 
 				Model3D model = getBlockModel(rl);
@@ -271,6 +281,7 @@ public class ClientHandler
 
 		if (ritual == null)
 		{
+			return;
 		}
 
 		BlockPos vec3, vX;
@@ -297,18 +308,25 @@ public class ClientHandler
 				{
 				case BLANK:
 					rl = ritualStoneBlank;
+					break;
 				case WATER:
 					rl = ritualStoneWater;
+					break;
 				case FIRE:
 					rl = ritualStoneFire;
+					break;
 				case EARTH:
 					rl = ritualStoneEarth;
+					break;
 				case AIR:
 					rl = ritualStoneAir;
+					break;
 				case DAWN:
 					rl = ritualStoneDawn;
+					break;
 				case DUSK:
 					rl = ritualStoneDusk;
+					break;
 				}
 
 				Model3D model = getBlockModel(rl);
@@ -338,6 +356,7 @@ public class ClientHandler
 				AreaDescriptor descriptor = masterRitualStone.getBlockRange(range);
 				if (descriptor == null)
 				{
+					return;
 				}
 
 				stack.pushPose();

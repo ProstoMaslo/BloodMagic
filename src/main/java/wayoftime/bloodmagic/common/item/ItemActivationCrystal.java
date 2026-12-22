@@ -34,6 +34,7 @@ public class ItemActivationCrystal extends Item implements IBindable
 		tooltip.add(Component.translatable("tooltip.bloodmagic.activationcrystal." + type.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
 
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		Binding binding = getBinding(stack);
 		if (binding != null)

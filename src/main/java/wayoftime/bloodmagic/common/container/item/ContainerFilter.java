@@ -186,6 +186,7 @@ public class ContainerFilter extends AbstractContainerMenu
                             // I clicked on the slot with an empty hand. Selecting!
                             // Return here to not save the server-side inventory
 //									return ItemStack.EMPTY;
+                            return;
                         } else if (!heldStack.isEmpty() && slotStack.isEmpty())
                         {
                             ItemStack copyStack = heldStack.copy();

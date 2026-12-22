@@ -191,6 +191,7 @@ public class BloodAltar// implements IFluidHandler
 //		this.setMainFluid(new FluidStack(BloodMagicBlocks.LIFE_ESSENCE_FLUID.get(), 10000));
 
 		if ((fluid == null || fluid.getAmount() <= 0) && totalCharge <= 0)
+			return;
 
 		if (!isActive)
 			progress = 0;
@@ -211,11 +212,13 @@ public class BloodAltar// implements IFluidHandler
 					this.consumptionRate = recipe.getConsumeRate();
 					this.drainRate = recipe.getDrainRate();
 					this.canBeFilled = false;
+					return;
 				}
 			} else if (input.getItem() instanceof IBloodOrb)
 			{
 				this.isActive = true;
 				this.canBeFilled = true;
+				return;
 			}
 		}
 
@@ -245,6 +248,7 @@ public class BloodAltar// implements IFluidHandler
 		BlockPos pos = tileAltar.getBlockPos();
 
 		if (world.isClientSide)
+			return;
 
 		// Used instead of the world time for checks that do not happen every tick
 		internalCounter++;
@@ -308,21 +312,26 @@ public class BloodAltar// implements IFluidHandler
 					startCycle();
 				}
 			}
+
+			return;
 		}
 
 		if (!canBeFilled && recipe == null)
 		{
 			startCycle();
+			return;
 		}
 
 		ItemStack input = tileAltar.getItem(0);
 
 		if (input.isEmpty())
+			return;
 
 		Level world = tileAltar.getLevel();
 		BlockPos pos = tileAltar.getBlockPos();
 
 		if (world.isClientSide)
+			return;
 
 		if (!canBeFilled)
 		{
@@ -405,11 +414,13 @@ public class BloodAltar// implements IFluidHandler
 			ItemStack contained = tileAltar.getItem(0);
 
 			if (contained.isEmpty() || !(contained.getItem() instanceof IBloodOrb) || !(contained.getItem() instanceof IBindable))
+				return;
 
 			BloodOrb orb = ((IBloodOrb) contained.getItem()).getOrb(contained);
 			Binding binding = ((IBindable) contained.getItem()).getBinding(contained);
 
 			if (binding == null || orb == null)
+				return;
 
 			if (fluid != null && fluid.getAmount() >= 1)
 			{
@@ -457,6 +468,7 @@ public class BloodAltar// implements IFluidHandler
 			this.chargingRate = 0;
 			this.maxCharge = 0;
 			this.totalCharge = 0;
+			return;
 		} else if (!tier.equals(AltarTier.ONE))
 		{
 			this.isUpgraded = true;

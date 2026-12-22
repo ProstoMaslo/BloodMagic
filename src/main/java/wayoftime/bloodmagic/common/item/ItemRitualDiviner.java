@@ -284,6 +284,8 @@ public class ItemRitualDiviner extends Item
 		{
 			if (newStack.isEmpty())
 			{
+
+				continue;
 			}
 			Item item = newStack.getItem();
 			if (item instanceof BlockItem)
@@ -305,6 +307,7 @@ public class ItemRitualDiviner extends Item
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		Ritual ritual = BloodMagic.RITUAL_MANAGER.getRitual(this.getCurrentRitual(stack));
 		if (ritual != null)
@@ -396,6 +399,7 @@ public class ItemRitualDiviner extends Item
 
 			if (ray != null && ray.getType() == HitResult.Type.BLOCK)
 			{
+				return;
 //				return false;
 			}
 
@@ -422,12 +426,16 @@ public class ItemRitualDiviner extends Item
 		{
 		case NORTH:
 			newDirection = Direction.EAST;
+			break;
 		case EAST:
 			newDirection = Direction.SOUTH;
+			break;
 		case SOUTH:
 			newDirection = Direction.WEST;
+			break;
 		case WEST:
 			newDirection = Direction.NORTH;
+			break;
 		default:
 			newDirection = Direction.NORTH;
 		}
@@ -492,6 +500,7 @@ public class ItemRitualDiviner extends Item
 
 			if (!BloodMagic.RITUAL_MANAGER.enabled(id, false) || !canDivinerPerformRitual(stack, ritual))
 			{
+				continue;
 			}
 
 			if (!foundFirst)
@@ -504,6 +513,7 @@ public class ItemRitualDiviner extends Item
 			{
 				setCurrentRitual(stack, id);
 				notifyRitualChange(id, player);
+				return;
 			} else if (id.equals(key))
 			{
 				foundId = true;

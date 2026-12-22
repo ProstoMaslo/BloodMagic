@@ -16,6 +16,7 @@ public enum BloodRuneType implements StringRepresentable
 	AUGMENTED_CAPACITY,
 	ORB,
 	ACCELERATION,
+	CHARGING;
 
 	@Override
 	public String toString()

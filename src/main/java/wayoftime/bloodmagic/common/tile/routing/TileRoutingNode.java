@@ -121,11 +121,13 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 		{
 			if (alreadyChecked.contains(testPos))
 			{
+				continue;
 			}
 			alreadyChecked.add(testPos);
 			BlockEntity tile = world.getBlockEntity(testPos);
 			if (!(tile instanceof IRoutingNode))
 			{
+				continue;
 			}
 			IRoutingNode node = (IRoutingNode) tile;
 			if (node.getMasterPos().equals(BlockPos.ZERO)) // If getMasterPos() returns the origin, the node is not
@@ -157,11 +159,13 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 		{
 			if (alreadyChecked.contains(testPos))
 			{
+				continue;
 			}
 			alreadyChecked.add(testPos);
 			BlockEntity tile = level.getBlockEntity(testPos);
 			if (!(tile instanceof IRoutingNode))
 			{
+				continue;
 			}
 			IRoutingNode node = (IRoutingNode) tile;
 

@@ -52,6 +52,7 @@ public class RitualAnimalGrowth extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		int maxGrowths = currentEssence / getRefreshCost();
@@ -149,6 +150,7 @@ public class RitualAnimalGrowth extends Ritual
 									steadfastDrain += steadfastWillDrain;
 									steadfastWill -= steadfastWillDrain;
 									performedEffect = true;
+									break;
 								}
 							}
 						}
@@ -161,6 +163,7 @@ public class RitualAnimalGrowth extends Ritual
 
 			if (totalGrowths >= maxGrowths)
 			{
+				break;
 			}
 		}
 

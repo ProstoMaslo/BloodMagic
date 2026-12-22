@@ -142,10 +142,12 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
                 if (index == DATA_SLOT) {
                     tag.putInt(Constants.NBT.SELECTED_SLOT, content.get(index));
                     NBTHelper.setTag(stack, tag);
+                    return;
                 }
                 if (index == DATA_BWLIST) {
                     tag.putInt(Constants.NBT.BLACKWHITELIST, content.get(index));
                     NBTHelper.setTag(stack, tag);
+                    return;
                 }
 
                 String nbt = "";
@@ -171,6 +173,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 
                 if (nbt.equalsIgnoreCase("") || offset == -1) {
                     BMLog.DEFAULT.warn("Trying to save index {} but its unknown", index);
+                    return;
                 }
 
                 tag.putInt(nbt + offset, content.get(index));
@@ -233,6 +236,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);
@@ -260,6 +264,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);
@@ -313,6 +318,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			{
 			case 0:
 				nextState = 1;
+				break;
 			default:
 				nextState = 0;
 			}
@@ -353,6 +359,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			{
 			case 1:
 				componentList.add(Component.translatable("filter.bloodmagic.blacklist"));
+				break;
 			default:
 				componentList.add(Component.translatable("filter.bloodmagic.whitelist"));
 			}
@@ -407,6 +414,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			int amount = GhostItemHelper.getItemGhostAmount(stack);

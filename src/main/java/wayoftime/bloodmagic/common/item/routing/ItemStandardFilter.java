@@ -63,6 +63,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
 
 		if (NBTHelper.read(filterStack) == null)
 		{
+			return;
 		}
 
 		List<ItemStack> nestedFilters = getNestedFilters(filterStack);
@@ -99,6 +100,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
 			ItemStack stack = inv.getStackInSlot(i);
 			if (stack.isEmpty())
 			{
+				continue;
 			}
 
 			if (isWhitelist)
@@ -133,6 +135,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
             ItemStack testStack = inv.getStackInSlot(i);
             if (testStack.isEmpty())
             {
+                continue;
             }
 
             if (testStack.getItem() instanceof INestableItemFilterProvider)
@@ -164,6 +167,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
             if (testStack.isEmpty())
             {
                 hasEmpty = true;
+                continue;
             }
 
             if (testStack.getItem().equals(nestedFilterStack.getItem()))

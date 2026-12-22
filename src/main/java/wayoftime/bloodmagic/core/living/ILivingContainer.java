@@ -29,6 +29,7 @@ public interface ILivingContainer
 		{
 			if (NBTHelper.hasTag(stack))
 				NBTHelper.remove(stack, "livingStats");
+			return;
 		}
 
 		if (!NBTHelper.hasTag(stack))
@@ -67,6 +68,7 @@ public interface ILivingContainer
 
 			stats.getUpgrades().forEach((k, v) -> {
 				if (k.getLevel(v.intValue()) <= 0 && !displayIfLevelZero(stack))
+					return;
 
 				boolean sneaking = Screen.hasShiftDown();
 //				if (!InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), 340) || k.getNextRequirement(v) == 0)

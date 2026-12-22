@@ -136,6 +136,7 @@ public class TileInversionPillar extends TileBase implements CommandSource
                 }
 
                 ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.controller_fix").withStyle(ChatFormatting.DARK_GREEN));
+                return;
             }
         }
 
@@ -146,6 +147,7 @@ public class TileInversionPillar extends TileBase implements CommandSource
             this.destinationKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(exit.getString("dimension_key")));
             this.setChanged();
             ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", teleportPos, destinationKey).withStyle(ChatFormatting.DARK_PURPLE));
+			return;
 		}
 
 		teleportPlayerToLocation((ServerLevel) level, player, destinationKey, teleportPos);

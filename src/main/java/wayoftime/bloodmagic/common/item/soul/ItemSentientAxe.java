@@ -193,8 +193,11 @@ public class ItemSentientAxe extends AxeItem implements IDemonWillWeapon, IMulti
 		{
 		case CORROSIVE:
 			target.addEffect(new MobEffectInstance(MobEffects.WITHER, poisonTime[willBracket], poisonLevel[willBracket]));
+			break;
 		case DEFAULT:
+			break;
 		case DESTRUCTIVE:
+			break;
 		case STEADFAST:
 			if (!target.isAlive())
 			{
@@ -202,7 +205,9 @@ public class ItemSentientAxe extends AxeItem implements IDemonWillWeapon, IMulti
 				attacker.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, absorptionTime[willBracket], 127));
 				attacker.setAbsorptionAmount((float) Math.min(absorption + target.getMaxHealth() * 0.05f, maxAbsorptionHearts));
 			}
+			break;
 		case VENGEFUL:
+			break;
 		}
 	}
 
@@ -292,6 +297,7 @@ public class ItemSentientAxe extends AxeItem implements IDemonWillWeapon, IMulti
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		EnumDemonWillType type = getCurrentType(stack);
 		Player player = Minecraft.getInstance().player;
@@ -353,14 +359,19 @@ public class ItemSentientAxe extends AxeItem implements IDemonWillWeapon, IMulti
 		{
 		case CORROSIVE:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_CORROSIVE.get());
+			break;
 		case DESTRUCTIVE:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_DESTRUCTIVE.get());
+			break;
 		case STEADFAST:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_STEADFAST.get());
+			break;
 		case VENGEFUL:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_VENGEFUL.get());
+			break;
 		default:
 			soul = ((IDemonWill) BloodMagicItems.MONSTER_SOUL_RAW.get());
+			break;
 		}
 
 		for (int i = 0; i <= looting; i++)

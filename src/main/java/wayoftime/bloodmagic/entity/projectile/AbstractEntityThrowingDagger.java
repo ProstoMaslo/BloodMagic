@@ -250,6 +250,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 					if (aabb.move(blockpos).contains(vec31))
 					{
 						this.inGround = true;
+						break;
 					}
 				}
 			}
@@ -314,6 +315,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 				if (entityhitresult == null || this.getPierceLevel() <= 0)
 				{
+					break;
 				}
 
 				hitresult = null;
@@ -535,6 +537,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 			if (this.piercedEntities.size() >= this.getPierceLevel() + 1)
 			{
 				this.discard();
+				return;
 			}
 
 			this.piercedEntities.add(entity.getId());
@@ -571,6 +574,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 		{
 			if (flag)
 			{
+				return;
 			}
 
 			if (!entity.isAlive() && entity1 instanceof Player && entity instanceof LivingEntity)

@@ -172,6 +172,7 @@ public class LivingUtil
 						return Pair.of(stats, 0d);
 				} else
 				{
+					break;
 				}
 			}
 
@@ -224,6 +225,7 @@ public class LivingUtil
 			LivingUpgrade upgrade = entry.getKey();
 			if (upgrade.getArmorProvider() == null)
 			{
+				continue;
 			}
 
 			int level = upgrade.getLevel(entry.getValue().intValue());
@@ -248,11 +250,13 @@ public class LivingUtil
 			LivingUpgrade upgrade = entry.getKey();
 			if (upgrade.getArmorProvider() == null)
 			{
+				continue;
 			}
 
 			int level = upgrade.getLevel(entry.getValue().intValue());
 			if (upgrade.getDamageProvider() == null)
 			{
+				continue;
 			}
 			additionalDamage += upgrade.getDamageProvider().getAdditionalDamage(player, weapon, damage, stats, attackedEntity, upgrade, level);
 		}
@@ -310,6 +314,7 @@ public class LivingUtil
 	public static void applyAttributes(Multimap<Attribute, AttributeModifier> attributes, ItemStack stack, Player player, EquipmentSlot slot)
 	{
 		if (player == null || !hasFullSet(player))
+			return;
 
 		Multimap<Attribute, AttributeModifier> newAttributes = ((ArmorItem) stack.getItem()).getAttributeModifiers(slot, stack);
 //		newAttributes.values().forEach(e -> e.setSerialize(false));

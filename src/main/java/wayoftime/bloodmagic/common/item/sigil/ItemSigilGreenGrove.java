@@ -48,6 +48,7 @@ public class ItemSigilGreenGrove extends ItemSigilToggleableBase
 	public void onSigilUpdate(ItemStack stack, Level worldIn, Player player, int itemSlot, boolean isSelected)
 	{
 		if (PlayerHelper.isFakePlayer(player))
+			return;
 
 		int range = 3;
 		int verticalRange = 2;

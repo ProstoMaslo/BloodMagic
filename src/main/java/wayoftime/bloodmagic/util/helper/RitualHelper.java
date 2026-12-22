@@ -125,6 +125,7 @@ public class RitualHelper
 	public static void setRuneType(Level world, BlockPos pos, EnumRuneType type)
 	{
 		if (world == null)
+			return;
 		BlockState state = world.getBlockState(pos);
 		BlockEntity tile = world.getBlockEntity(pos);
 

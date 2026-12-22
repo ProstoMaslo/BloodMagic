@@ -59,6 +59,7 @@ public abstract class ElementDivinedInformation<T extends BlockEntity> extends E
 				{
 					hasDivination = hasDivination || internalInv.get(currentSlot).getItem() == BloodMagicItems.DIVINATION_SIGIL.get();
 					hasSeer = hasSeer || internalInv.get(currentSlot).getItem() == BloodMagicItems.SEER_SIGIL.get();
+					continue;
 				}
 			}
 
@@ -66,6 +67,7 @@ public abstract class ElementDivinedInformation<T extends BlockEntity> extends E
 			hasSeer = hasSeer || sigilStack.getItem() == BloodMagicItems.SEER_SIGIL.get();
 
 			if (hasSeer)
+				break;
 		}
 
 		if (tile instanceof TileIncenseAltar)

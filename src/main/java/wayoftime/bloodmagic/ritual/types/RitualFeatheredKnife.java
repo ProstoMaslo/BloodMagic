@@ -62,6 +62,7 @@ public class RitualFeatheredKnife extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -98,6 +99,7 @@ public class RitualFeatheredKnife extends Ritual
 					altarOffsetPos = newPos.subtract(pos);
 
 					altarRange.resetCache();
+					break;
 				}
 			}
 		}
@@ -167,6 +169,7 @@ public class RitualFeatheredKnife extends Ritual
 
 					if (totalEffects >= maxEffects)
 					{
+						break;
 					}
 
 				}

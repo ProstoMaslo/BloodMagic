@@ -124,26 +124,32 @@ public class Utils
 			case DOWN:
 			{
 				velY = -velocity;
+				break;
 			}
 			case UP:
 			{
 				velY = velocity;
+				break;
 			}
 			case NORTH:
 			{
 				velZ = -velocity;
+				break;
 			}
 			case SOUTH:
 			{
 				velZ = velocity;
+				break;
 			}
 			case WEST:
 			{
 				velX = -velocity;
+				break;
 			}
 			case EAST:
 			{
 				velX = velocity;
+				break;
 			}
 			}
 		}
@@ -355,6 +361,7 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
+				continue;
 			}
 
 			ItemStack[] combinedStacks = combineStacks(stack, inventory.getItem(i));
@@ -394,6 +401,7 @@ public class Utils
 			{
 				if (!canBeInserted[i])
 				{
+					continue;
 				}
 
 				ItemStack invStack = itemHandler.getStackInSlot(i);
@@ -414,6 +422,7 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
+				continue;
 			}
 
 			ItemStack invStack = itemHandler.getStackInSlot(i);
@@ -478,6 +487,7 @@ public class Utils
 			{
 				if (!canBeInserted[i])
 				{
+					continue;
 				}
 
 				ItemStack invStack = inventory.getItem(i);
@@ -498,6 +508,7 @@ public class Utils
 		{
 			if (!canBeInserted[i])
 			{
+				continue;
 			}
 
 			ItemStack invStack = inventory.getItem(i);

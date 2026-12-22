@@ -71,12 +71,14 @@ public class RitualCrushing extends Ritual
 		Level world = masterRitualStone.getWorldObj();
 		if (world.isClientSide)
 		{
+			return;
 		}
 		int currentEssence = masterRitualStone.getOwnerNetwork().getCurrentEssence();
 
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -86,12 +88,14 @@ public class RitualCrushing extends Ritual
 		{
 			// TODO: Need to figure out why, in the first place, we have a list with a size
 			// of 0.
+			return;
 		}
 
 		BlockEntity tile = world.getBlockEntity(chestList.get(0));
 
 		if (tile != null && Utils.getNumberOfFreeSlots(tile, Direction.DOWN) < 1)
 		{
+			return;
 		}
 
 		List<EnumDemonWillType> willConfig = masterRitualStone.getActiveWillConfig();
@@ -120,6 +124,7 @@ public class RitualCrushing extends Ritual
 		{
 			if (world.isEmptyBlock(newPos))
 			{
+				continue;
 			}
 
 			BlockState state = world.getBlockState(newPos);
@@ -127,6 +132,7 @@ public class RitualCrushing extends Ritual
 
 			if (block instanceof BlockMasterRitualStone || block instanceof IRitualStone || state.getDestroySpeed(world, newPos) == -1.0F || Utils.isBlockLiquid(state))
 			{
+				continue;
 			}
 
 			boolean isBlockClaimed = false;
@@ -196,6 +202,7 @@ public class RitualCrushing extends Ritual
 					} else
 					{
 						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
+						continue;
 					}
 					if (!copyStack.isEmpty())
 					{
@@ -209,6 +216,7 @@ public class RitualCrushing extends Ritual
 					steadfastWill -= steadfastWillDrain;
 				} else
 				{
+					continue;
 				}
 
 			} else if (!isBlockClaimed)
@@ -238,6 +246,7 @@ public class RitualCrushing extends Ritual
 					} else
 					{
 						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
+						continue;
 					}
 					if (!copyStack.isEmpty())
 					{
@@ -262,6 +271,8 @@ public class RitualCrushing extends Ritual
 					rawDrain += rawWillDrain;
 					rawWill -= rawWillDrain;
 				}
+
+				break;
 			}
 		}
 

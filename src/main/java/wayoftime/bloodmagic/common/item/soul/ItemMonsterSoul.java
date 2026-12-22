@@ -35,6 +35,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 		tooltip.add(Component.translatable("tooltip.bloodmagic.will", ChatUtil.DECIMAL_FORMAT.format(getWill(getType(stack), stack))).withStyle(ChatFormatting.GRAY));
 
 		super.appendHoverText(stack, world, tooltip, flag);
@@ -54,6 +55,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 			return 0;
 		}
 
+
 		CompoundTag tag = NBTHelper.read(soulStack);
 
 		return tag.getDouble(Constants.NBT.SOULS);
@@ -67,6 +69,7 @@ public class ItemMonsterSoul extends Item implements IDemonWill
 		{
 			return false;
 		}
+
 		CompoundTag tag = NBTHelper.read(soulStack);
 		tag.putDouble(Constants.NBT.SOULS, souls);
 

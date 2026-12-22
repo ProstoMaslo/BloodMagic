@@ -64,16 +64,22 @@ public class BlockRoutingNode extends Block
 			{
 			case DOWN:
 				prop = DOWN;
+				break;
 			case EAST:
 				prop = EAST;
+				break;
 			case NORTH:
 				prop = NORTH;
+				break;
 			case SOUTH:
 				prop = SOUTH;
+				break;
 			case UP:
 				prop = UP;
+				break;
 			case WEST:
 				prop = WEST;
+				break;
 			}
 			returnState = returnState.setValue(prop, canConnect(attachedState, attachedState.isFaceSturdy(iblockreader, attachedPos, dir.getOpposite()), dir));
 		}
@@ -101,16 +107,22 @@ public class BlockRoutingNode extends Block
 			{
 			case DOWN:
 				prop = DOWN;
+				break;
 			case EAST:
 				prop = EAST;
+				break;
 			case NORTH:
 				prop = NORTH;
+				break;
 			case SOUTH:
 				prop = SOUTH;
+				break;
 			case UP:
 				prop = UP;
+				break;
 			case WEST:
 				prop = WEST;
+				break;
 			}
 			returnState = returnState.setValue(prop, canConnect(attachedState, attachedState.isFaceSturdy(worldIn, attachedPos, dir.getOpposite()), dir));
 		}

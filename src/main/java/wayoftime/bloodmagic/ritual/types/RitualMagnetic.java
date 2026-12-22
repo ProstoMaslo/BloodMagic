@@ -51,6 +51,7 @@ public class RitualMagnetic extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -66,6 +67,7 @@ public class RitualMagnetic extends Ritual
 			{
 				replacement = offset;
 				replace = true;
+				break;
 			}
 		}
 
@@ -97,6 +99,7 @@ public class RitualMagnetic extends Ritual
 						if (checks >= maxBlockChecks)
 						{
 							this.lastPos = new BlockPos(i, j, k);
+							return;
 						}
 						checks++;
 						BlockPos newPos = pos.offset(i, j, k);
@@ -111,6 +114,7 @@ public class RitualMagnetic extends Ritual
 							masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
 							k++;
 							this.lastPos = new BlockPos(i, j, k);
+							return;
 						} else
 						{
 							k++;

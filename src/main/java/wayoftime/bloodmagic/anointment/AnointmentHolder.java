@@ -259,9 +259,11 @@ public class AnointmentHolder
 		ListTag statList = nbt.getList("anointments", 10);
 		statList.forEach(tag -> {
 			if (!(tag instanceof CompoundTag))
+				return;
 			Anointment anoint = AnointmentRegistrar.ANOINTMENT_MAP.getOrDefault(ResourceLocation.parse(((CompoundTag) tag).getString("key")), Anointment.DUMMY);
 //			LivingUpgrade upgrade = LivingArmorRegistrar.UPGRADE_MAP.getOrDefault(ResourceLocation.parse(((CompoundNBT) tag).getString("key")), LivingUpgrade.DUMMY);
 			if (anoint == Anointment.DUMMY)
+				return;
 //			double experience = ((CompoundNBT) tag).getDouble("exp");
 			AnointmentData data = new AnointmentData(((CompoundTag) tag).getInt("level"), ((CompoundTag) tag).getInt("damage"), ((CompoundTag) tag).getInt("max_damage"));
 			anointments.put(anoint, data);

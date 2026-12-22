@@ -32,6 +32,7 @@ public class TileDemonPylon extends TileTicking implements IDemonWillConduit
 	{
 		if (level.isClientSide)
 		{
+			return;
 		}
 
 		for (EnumDemonWillType type : EnumDemonWillType.values())

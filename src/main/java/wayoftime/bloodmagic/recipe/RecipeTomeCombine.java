@@ -33,6 +33,7 @@ public class RecipeTomeCombine extends CustomRecipe {
         for (int i = 0; i < inputs.size(); i++) {
             ItemStack inputStack = inputs.get(i);
             if (inputStack.isEmpty()) { // on empty move on
+                continue;
             }
             if (inputStack.getItem() instanceof ItemLivingTome tome) {
                 count++;

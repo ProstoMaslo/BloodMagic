@@ -77,16 +77,19 @@ public class BloodMagicCreativeTabs {
                 ItemStack stack = armor.getDefaultInstance();
                 armor.updateLivingStats(stack, new LivingStats());
                 consumer.accept(stack);
+                return;
             }
         } else if (item instanceof ItemLivingTomeScrap scrap) {
             ItemStack stack = scrap.getDefaultInstance();
             scrap.setTotalUpgradePoints(stack, 256);
             consumer.accept(stack);
+            return;
         } else if (item instanceof ItemMonsterSoul itemMonsterSoul) {
             ItemStack stack = itemMonsterSoul.getDefaultInstance();
             EnumDemonWillType type = itemMonsterSoul.getType(stack);
             itemMonsterSoul.setWill(type, stack, 5);
             consumer.accept(stack);
+            return;
         } else if (item instanceof ItemSoulGem soulGem) {
             for (EnumDemonWillType type : EnumDemonWillType.values()) {
                 ItemStack stack = new ItemStack(soulGem);
@@ -94,6 +97,7 @@ public class BloodMagicCreativeTabs {
                 soulGem.setWill(type, stack, soulGem.getMaxWill(type, stack));
                 consumer.accept(stack);
             }
+            return;
         }
         consumer.accept(item.getDefaultInstance());
     }

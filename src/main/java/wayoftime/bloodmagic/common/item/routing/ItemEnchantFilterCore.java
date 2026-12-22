@@ -56,6 +56,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 
 		if (NBTHelper.read(filterStack) == null)
 		{
+			return;
 		}
 
 		boolean sneaking = Screen.hasShiftDown();
@@ -81,12 +82,14 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 				ItemStack stack = inv.getStackInSlot(i);
 				if (stack.isEmpty())
 				{
+					continue;
 				}
 
 				List<Component> list = this.getTextForHoverItem(filterStack, Constants.BUTTONID.ENCHANT, i);
 				List<Component> fuzzyList = this.getTextForHoverItem(filterStack, Constants.BUTTONID.ENCHANT_LVL, i);
 				if (list.size() <= 0 || fuzzyList.size() <= 0)
 				{
+					continue;
 				}
 
 				Component fuzzyText = Component.translatable("tooltip.bloodmagic.filter.enchant_combination", fuzzyList.get(0), list.get(0));
@@ -175,6 +178,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		ItemStack ghostStack = inv.getStackInSlot(slot);
 		if (ghostStack.isEmpty())
 		{
+			return;
 		}
 
 		int index = getEnchantmentIndex(filterStack, slot);

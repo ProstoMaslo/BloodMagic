@@ -54,11 +54,13 @@ public class RecipeFilterMergeAlchemyTable extends RecipeAlchemyTable
 		{
 			if (i == index || inputs.get(i).isEmpty())
 			{
+				continue;
 			}
 
 			ItemStack inputStack = inputs.get(i);
 			if (!(inputStack.getItem() instanceof INestableItemFilterProvider))
 			{
+				continue;
 			}
 
 			if (((ICompositeItemFilterProvider) filterStack.getItem()).canReceiveNestedFilter(filterStack, inputStack))

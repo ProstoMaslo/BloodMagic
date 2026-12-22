@@ -38,6 +38,7 @@ public class RitualArmourEvolve extends Ritual
 
 		if (world.isClientSide)
 		{
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();

@@ -153,6 +153,7 @@ public class TileMimic extends TileInventory
 					potionSpawnRadius++;
 					ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.mimic.potionSpawnRadius.up", potionSpawnRadius));
 				}
+				break;
 			case NORTH: // When the block is clicked on the NORTH or SOUTH side, detectRadius is edited.
 			case SOUTH:
 				if (player.isShiftKeyDown())
@@ -164,6 +165,7 @@ public class TileMimic extends TileInventory
 					playerCheckRadius++;
 					ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.mimic.detectRadius.up", playerCheckRadius));
 				}
+				break;
 			case UP: // When the block is clicked on the UP or DOWN side, potionSpawnInterval is
 						// edited.
 			case DOWN:
@@ -176,7 +178,9 @@ public class TileMimic extends TileInventory
 					potionSpawnInterval++;
 					ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.mimic.potionInterval.up", potionSpawnInterval));
 				}
+				break;
 			default:
+				break;
 
 			}
 

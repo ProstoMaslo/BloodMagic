@@ -79,15 +79,18 @@ public class RitualFelling extends Ritual
 
 		if (world.isClientSide)
 		{
+			return;
 		}
 
 		if (tileInventory != null && Utils.getNumberOfFreeSlots(tileInventory, Direction.DOWN) < 1)
 		{
+			return;
 		}
 
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		if (!cached || treePartsCache.isEmpty())
@@ -113,6 +116,7 @@ public class RitualFelling extends Ritual
 			if (!BlockProtectionHelper.canBreakBlock(world, currentPos, masterRitualStone.getOwner()))
 			{
 				blockPosIterator.remove();
+				return;
 			}
 
 			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
@@ -166,6 +170,7 @@ public class RitualFelling extends Ritual
 	private void placeInInventory(BlockState choppedState, Level world, BlockPos choppedPos, @Nullable IItemHandler inventory)
 	{
 		if (inventory == null)
+			return;
 
 		LootParams.Builder lootBuilder = new LootParams.Builder((ServerLevel) world);
 		Vec3 blockCenter = new Vec3(choppedPos.getX() + 0.5, choppedPos.getY() + 0.5, choppedPos.getZ() + 0.5);

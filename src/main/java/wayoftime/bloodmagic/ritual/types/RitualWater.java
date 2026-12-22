@@ -48,6 +48,7 @@ public class RitualWater extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -71,6 +72,7 @@ public class RitualWater extends Ritual
 
 			if (totalEffects >= maxEffects)
 			{
+				break;
 			}
 		}
 

@@ -484,6 +484,8 @@ public class DungeonSynthesizer
 
 				placedRoom = room;
 				finalRotation = initialRotation;
+
+				break;
 			}
 		}
 
@@ -631,6 +633,7 @@ public class DungeonSynthesizer
 		{
 			if (addedDoor.getKey().equals(dungeonDoor.doorDir) && addedDoor.getRight().equals(dungeonDoor.doorPos))
 			{
+				continue;
 			}
 
 			int newRoomDepth = previousRoomDepth + (addedHigherPath ? world.random.nextInt(2) * 2 - 1 : 1);
@@ -796,6 +799,7 @@ public class DungeonSynthesizer
 		{
 			if (addedDoor.getKey().equals(dungeonDoor.doorDir) && addedDoor.getRight().equals(dungeonDoor.doorPos))
 			{
+				continue;
 			}
 
 			if (extendCorriDoors)

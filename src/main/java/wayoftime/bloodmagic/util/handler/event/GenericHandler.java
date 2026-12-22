@@ -151,10 +151,12 @@ public class GenericHandler
 	public void onInteract(PlayerInteractEvent.RightClickItem event)
 	{
 		if (event.getLevel().isClientSide)
+			return;
 
 		Player player = event.getEntity();
 
 		if (PlayerHelper.isFakePlayer(player))
+			return;
 
 		ItemStack held = event.getItemStack();
 		if (!held.isEmpty() && held.getItem() instanceof IBindable)
@@ -167,6 +169,7 @@ public class GenericHandler
 				{
 					ItemBindEvent toPost = new ItemBindEvent(player, held);
 					if (NeoForge.EVENT_BUS.post(toPost)) // Allow cancellation of binding
+						return;
 
 					BindableHelper.applyBinding(held, player); // Bind item to the player
 				}
@@ -186,6 +189,7 @@ public class GenericHandler
 
 			BloodOrb orb = bloodOrb.getOrb(held);
 			if (orb == null)
+				return;
 
 			if (orb.getTier() > network.getOrbTier())
 				network.setOrbTier(orb.getTier());
@@ -279,6 +283,7 @@ public class GenericHandler
 	{
 		if (!event.isCancelable())
 		{
+			return;
 		}
 
 		Player sourcePlayer = event.getEntity();
@@ -291,6 +296,7 @@ public class GenericHandler
 				if (level > 0)
 				{
 					event.setCanceled(true);
+					return;
 				}
 			}
 
@@ -472,6 +478,7 @@ public class GenericHandler
 				{
 					ItemExperienceBook.addExperience(stack, event.getOrb().value);
 					event.getOrb().value = 0;
+					break;
 				}
 			}
 		}
@@ -864,6 +871,7 @@ public class GenericHandler
 				}
 
                 if (heldStack.is(BloodMagicTags.CHARGES)) {
+                    return;
                 }
 				if (holder.consumeAnointmentDurabilityOnHarvest(heldStack, EquipmentSlot.MAINHAND, player) || hasAnointmentChanged) {
                     holder.toItemStack(heldStack);
@@ -880,6 +888,7 @@ public class GenericHandler
 			Vec3 motion = event.getEntity().getDeltaMovement();
 			motion = motion.multiply(1, 0, 1);
 			event.getEntity().setDeltaMovement(motion);
+			return;
 		}
 
 		if (event.getEntity() instanceof Player)
@@ -910,6 +919,7 @@ public class GenericHandler
 			AnointmentHolder holder = AnointmentHolder.fromItemStack(stack);
 			if (holder == null)
 			{
+				return;
 			}
 			int quickDrawLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_QUICK_DRAW.get());
 			if (quickDrawLevel > 0)
@@ -937,6 +947,7 @@ public class GenericHandler
 			float f = getCharge(i, stack);
 			if (f < 0)
 			{
+				return;
 			}
 		}
 		AnointmentHolder holder = AnointmentHolder.fromItemStack(stack);
@@ -1000,6 +1011,7 @@ public class GenericHandler
 						AnointmentHolder holder = AnointmentHolder.fromItemStack(heldStack);
 						if (holder == null)
 						{
+							continue;
 						}
 
 						int powerLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_BOW_POWER.get());
@@ -1049,6 +1061,8 @@ public class GenericHandler
 ////
 ////							arrowEntity.shoot(f, f1, f2, (float) velocity, 0);
 //						}
+
+						break;
 					}
 				}
 			}
@@ -1061,6 +1075,7 @@ public class GenericHandler
 		DamageSource source = event.getDamageSource();
 		if (source == null)
 		{
+			return;
 		}
 		Entity entity = source.getEntity();
 		if (entity instanceof Player)
@@ -1069,6 +1084,7 @@ public class GenericHandler
 			AnointmentHolder holder = AnointmentHolder.fromItemStack(heldStack);
 			if (holder == null)
 			{
+				return;
 			}
 
 			int plunderLevel = holder.getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get());

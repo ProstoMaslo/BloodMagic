@@ -40,6 +40,7 @@ public class ItemModFilter extends ItemRouterFilter implements INestableItemFilt
 
 		if (NBTHelper.read(filterStack) == null)
 		{
+			return;
 		}
 
 		boolean sneaking = Screen.hasShiftDown();
@@ -64,6 +65,7 @@ public class ItemModFilter extends ItemRouterFilter implements INestableItemFilt
 				ItemStack stack = inv.getStackInSlot(i);
 				if (stack.isEmpty())
 				{
+					continue;
 				}
 
 				Component modText = Component.translatable("tooltip.bloodmagic.filter.from_mod", BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());

@@ -34,6 +34,7 @@ public final class ShaderHelper
 	public static void init()
 	{
 		if (!useShaders())
+			return;
 
 		psiBar = createProgram("/assets/bloodmagic/shaders/beam", FRAG);
 	}
@@ -41,6 +42,7 @@ public final class ShaderHelper
 	public static void useShader(int shader, int ticks)
 	{
 		if (!useShaders())
+			return;
 
 		ARBShaderObjects.glUseProgramObjectARB(shader);
 

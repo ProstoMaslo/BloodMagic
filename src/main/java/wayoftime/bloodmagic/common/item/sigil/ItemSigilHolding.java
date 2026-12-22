@@ -82,6 +82,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 		tooltip.add(Component.translatable("tooltip.bloodmagic.sigil.holding.press", Component.translatable(KeyBindings.OPEN_HOLDING.getKey().saveString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY));
 
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		List<ItemStack> inv = getInternalInventory(stack);
 		int currentSlot = getCurrentItemOrdinal(stack);
@@ -196,9 +197,11 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 		for (ItemStack stack : getInternalInventory(itemStack))
 		{
 			if (stack.isEmpty() || !(stack.getItem() instanceof IBindable) || !(stack.getItem() instanceof ISigil))
+				continue;
 
 			Binding binding = ((IBindable) stack.getItem()).getBinding(stack);
 			if (binding == null)
+				continue;
 
 			stack.getItem().inventoryTick(stack, world, entity, itemSlot, isSelected);
 		}
@@ -337,6 +340,7 @@ public class ItemSigilHolding extends ItemSigilBase implements IKeybindable, IAl
 				int currentIndex = getCurrentItemOrdinal(itemStack);
 				ItemStack currentItemStack = getItemStackInSlot(itemStack, currentIndex);
 				if (currentItemStack.isEmpty())
+					return;
 				if (mode < 0)
 				{
 					index = next(currentIndex);

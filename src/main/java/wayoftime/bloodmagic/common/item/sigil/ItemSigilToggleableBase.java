@@ -34,6 +34,7 @@ public class ItemSigilToggleableBase extends ItemSigilToggleable// implements IM
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		tooltip.add(Component.translatable("tooltip.bloodmagic." + (getActivated(stack) ? "activated"
 				: "deactivated")).withStyle(ChatFormatting.GRAY));

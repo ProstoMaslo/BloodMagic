@@ -85,9 +85,11 @@ public class BlockTau extends CropBlock
 							if (isStrong)
 							{
 								doGrow = true;
+								break;
 							} else if (random.nextDouble() <= TRANSFORM_CHANCE)
 							{
 								doTransform = true;
+								break;
 							}
 						}
 					}
@@ -135,9 +137,11 @@ public class BlockTau extends CropBlock
 					if (isStrong)
 					{
 						doGrow = true;
+						break;
 					} else if (worldIn.random.nextDouble() <= TRANSFORM_CHANCE)
 					{
 						doTransform = true;
+						break;
 					}
 				}
 			}

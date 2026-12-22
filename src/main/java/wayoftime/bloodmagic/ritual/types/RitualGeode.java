@@ -89,6 +89,7 @@ public class RitualGeode extends Ritual {
         Level world = masterRitualStone.getWorldObj();
         if (world.isClientSide)
         {
+            return;
         }
         BlockPos pos = masterRitualStone.getMasterBlockPos();
         List<EnumDemonWillType> willConfig = masterRitualStone.getActiveWillConfig();
@@ -130,10 +131,12 @@ public class RitualGeode extends Ritual {
             if (state.is(BloodMagicTags.Blocks.GEODE_HARVESTABLE)) {
                 if (doFortune) {
                     if (fortuneWill < WILL_PER_FORTUNE) {
+                        continue;
                     }
                 }
                 if (doSilk) {
                     if (silkWill < WILL_PER_SILK) {
+                        continue;
                     }
                 }
 
@@ -175,6 +178,7 @@ public class RitualGeode extends Ritual {
                     harmWill -= WILL_PER_HARM;
                 }
                 if (harmTicks >= MAX_HARM) {
+                    break;
                 }
             }
         }

@@ -42,6 +42,7 @@ public class TileExplosiveCharge extends TileTicking
 				dropPositionArray.set(j, Pair.of(itemstack1, pair.getSecond()));
 				if (stack.isEmpty())
 				{
+					return;
 				}
 			}
 		}

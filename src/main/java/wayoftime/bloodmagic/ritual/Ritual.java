@@ -57,6 +57,7 @@ public abstract class Ritual
 		ListTag tags = tag.getList("areas", 10);
 		if (tags.isEmpty())
 		{
+			return;
 		}
 
 		for (int i = 0; i < tags.size(); i++)

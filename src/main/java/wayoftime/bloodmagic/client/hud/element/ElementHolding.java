@@ -38,6 +38,7 @@ public class ElementHolding extends HUDElement
 			sigilHolding = minecraft.player.getOffhandItem();
 		// Check offhand for Sigil of Holding
 		if (!(sigilHolding.getItem() == BloodMagicItems.HOLDING_SIGIL.get()))
+			return;
 
 		int currentSlot = ItemSigilHolding.getCurrentItemOrdinal(sigilHolding);
 		SELECTED_OVERLAY.draw(guiGraphics, drawX - 1 + (currentSlot * 20), drawY - 1);

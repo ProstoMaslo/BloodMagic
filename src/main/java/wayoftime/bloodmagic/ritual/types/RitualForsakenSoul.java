@@ -49,6 +49,7 @@ public class RitualForsakenSoul extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		int maxEffects = Math.min(100, currentEssence / getRefreshCost());
@@ -58,14 +59,17 @@ public class RitualForsakenSoul extends Ritual
 		List<BlockPos> chestList = chestRange.getContainedPositions(pos);
 		if (chestList.size() <= 0)
 		{
+			return;
 		}
 
 		BlockEntity tileInventory = world.getBlockEntity(chestList.get(0));
 
 		if (tileInventory == null)
+			return;
 
 		IItemHandler inventory = Utils.getInventory(tileInventory, null);
 		if (inventory == null)
+			return;
 
 		List<TileDemonCrystal> crystalList = new ArrayList<>();
 
@@ -100,6 +104,7 @@ public class RitualForsakenSoul extends Ritual
 
 						if (remainingCount <= 0 || totalEffects >= maxEffects)
 						{
+							break;
 						}
 					}
 				}
@@ -112,6 +117,7 @@ public class RitualForsakenSoul extends Ritual
 
 				if (totalEffects >= maxEffects)
 				{
+					break;
 				}
 			}
 		}

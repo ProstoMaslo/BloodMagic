@@ -38,6 +38,7 @@ public class RitualCrystalHarvest extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		int maxEffects = 1;
@@ -60,6 +61,7 @@ public class RitualCrystalHarvest extends Ritual
 					totalEffects++;
 					if (totalEffects >= maxEffects)
 					{
+						break;
 					}
 				}
 			}

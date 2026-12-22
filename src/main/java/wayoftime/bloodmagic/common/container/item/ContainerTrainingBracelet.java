@@ -103,11 +103,13 @@ public class ContainerTrainingBracelet extends AbstractContainerMenu
 									// I clicked on the slot with an empty hand. Selecting!
 									// Return here to not save the server-side inventory
 //									return ItemStack.EMPTY;
+									return;
 								} else if (!heldStack.isEmpty() && slotStack.isEmpty() && heldStack.getItem() instanceof ItemLivingTome)
 								{
 									if (!((SlotTomeItem) slot).canBeAccessed())
 									{
 										super.clicked(slotId, dragType, clickTypeIn, player);
+										return;
 									}
 
 									ItemStack copyStack = heldStack.copy();

@@ -111,6 +111,7 @@ public class ElementRegistry
 	public static void readConfig()
 	{
 		if (!CONFIG.exists())
+			return;
 
 		try (FileReader reader = new FileReader(CONFIG))
 		{
@@ -140,6 +141,7 @@ public class ElementRegistry
 			for (HUDElement element : HUD_ELEMENTS.values())
 			{
 				if (!element.shouldRender(Minecraft.getInstance()))
+					continue;
 
 				Vec2 position = ELEMENT_INFO.get(getKey(element)).getPosition();
 				int xPos = (int) (window.getGuiScaledWidth() * position.x);

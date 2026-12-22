@@ -201,6 +201,7 @@ public class BloodMagic {
         for (String value : ConfigManager.COMMON.sacrificialValues.get()) {
             String[] split = value.split(";");
             if (split.length != 2) // Not valid format
+                continue;
 
             api.getValueManager().setSacrificialValue(ResourceLocation.parse(split[0]), Integer.parseInt(split[1]));
         }

@@ -66,11 +66,13 @@ public class RitualLivingDowngrade extends Ritual
 			if (!player.isCrouching() && LivingUtil.hasFullSet(player))
 			{
 				selectedPlayer = player;
+				break;
 			}
 		}
 
 		if (selectedPlayer == null)
 		{
+			return;
 		}
 
 		LivingStats playerStats = LivingStats.fromPlayer(selectedPlayer, true);
@@ -87,6 +89,7 @@ public class RitualLivingDowngrade extends Ritual
 		if (tile == null)
 		{
 			selectedPlayer.displayClientMessage(Component.translatable("chat.bloodmagic.ritualLivingDowngrade.missingInventory", chestPos.getX(), chestPos.getY(), chestPos.getZ()), true);
+			return;
 		}
 
 		// Contains the desired levels for each upgrade.
@@ -163,6 +166,7 @@ public class RitualLivingDowngrade extends Ritual
 
 		if (downgradeMap.isEmpty())
 		{
+			return;
 		}
 
 		// TODO: Change when chest logic is implemented.
@@ -180,11 +184,13 @@ public class RitualLivingDowngrade extends Ritual
 			if (playerDowngradeLevel >= wantedLevel)
 			{
 				lastSkippedDowngrade = downgrade;
+				continue;
 			}
 
 			if (!LivingUtil.canTrain(selectedPlayer, downgrade, playerDowngradeLevel, wantedLevel))
 			{
 				selectedPlayer.displayClientMessage(Component.translatable("chat.bloodmagic.ritualLivingDowngrade.trainingBraceletBlock"), true);
+				return;
 			}
 
 			int playerInitialPoints = 0;
@@ -205,6 +211,7 @@ public class RitualLivingDowngrade extends Ritual
 		if (availablePoints < totalDifferentialPoints)
 		{
 			selectedPlayer.displayClientMessage(Component.translatable("chat.bloodmagic.ritualLivingDowngrade.notEnoughPoints"), true);
+			return;
 		}
 		if (priorityMap.isEmpty() || pointDifferentialMap.isEmpty())
 		{
@@ -218,6 +225,7 @@ public class RitualLivingDowngrade extends Ritual
 				}
 				selectedPlayer.displayClientMessage(Component.translatable("chat.bloodmagic.ritualLivingDowngrade.notEnoughKeyItems", itemName), true);
 			}
+			return;
 		}
 
 		List<Integer> slotOrderList = new ArrayList<>();
@@ -270,6 +278,7 @@ public class RitualLivingDowngrade extends Ritual
 
 						if (requiredPoints <= 0)
 						{
+							break;
 						}
 					}
 				}
@@ -290,6 +299,7 @@ public class RitualLivingDowngrade extends Ritual
 
 					if (requiredPoints <= 0)
 					{
+						break;
 					}
 				}
 			}
@@ -332,6 +342,7 @@ public class RitualLivingDowngrade extends Ritual
 			} else
 			{
 				Utils.spawnStackAtBlock(world, chestPos, Direction.UP, copyStack);
+				continue;
 			}
 			if (!copyStack.isEmpty())
 			{

@@ -37,6 +37,7 @@ public class TileDemonCrucible extends TileInventory implements IDemonWillCondui
 	{
 		if (getLevel().isClientSide)
 		{
+			return;
 		}
 
 		internalCounter++;

@@ -67,6 +67,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 	{
 		if (level.isClientSide)
 		{
+			return;
 		}
 //		System.out.println("Counter: " + internalCounter);
 
@@ -74,6 +75,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 		BlockState attachedState = level.getBlockState(worldPosition.relative(explosiveDirection));
 		if (!attachedState.is(BlockTags.LOGS) && !attachedState.is(BlockTags.LEAVES))
 		{
+			return;
 		}
 
 		if (treePartsMap == null)
@@ -98,6 +100,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 					BlockPos checkPos = currentPos.relative(dir);
 					if (treePartsMap.containsKey(checkPos))
 					{
+						continue;
 					}
 
 					BlockState checkState = level.getBlockState(checkPos);
@@ -105,6 +108,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 					boolean isTree = false;
 					if (currentLogs >= maxLogs)
 					{
+						continue;
 					}
 					if (checkState.is(BlockTags.LOGS))
 					{
@@ -128,6 +132,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 				if (currentLogs >= maxLogs)
 				{
 					finishedAnalysis = true;
+					break;
 				}
 			}
 		}
@@ -138,6 +143,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 
 		if (foundNew)
 		{
+			return;
 		}
 
 		internalCounter++;
@@ -155,6 +161,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 
 		if (internalCounter < 30)
 		{
+			return;
 		}
 
 		if (level.random.nextDouble() < 0.3)
@@ -189,6 +196,7 @@ public class TileDeforesterCharge extends TileExplosiveCharge
 						// if owner is unknown (e.g., placed by dispenser) or offline
 						if (!BlockProtectionHelper.canBreakBlockStrict(level, blockPos, getOwnerUUID()))
 						{
+							continue;
 						}
 
 						BlockEntity tileentity = blockstate.getBlock() instanceof EntityBlock

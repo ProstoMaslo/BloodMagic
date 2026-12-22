@@ -61,6 +61,7 @@ public class RitualYawningVoid extends Ritual
 		if (currentEssence < getRefreshCost())
 		{
 			masterRitualStone.getOwnerNetwork().causeNausea();
+			return;
 		}
 
 		BlockPos pos = masterRitualStone.getMasterBlockPos();
@@ -87,6 +88,7 @@ public class RitualYawningVoid extends Ritual
 		// Set to use Steadfast Will, but not enough Will available, so stopping!
 		if ((!consumeSteadfastWill && willConfig.contains(EnumDemonWillType.STEADFAST)) || (!consumeCorrosiveWill && willConfig.contains(EnumDemonWillType.CORROSIVE)))
 		{
+			return;
 		}
 
 		boolean replace = false;
@@ -101,6 +103,7 @@ public class RitualYawningVoid extends Ritual
 				{
 					replacement = offset;
 					replace = true;
+					break;
 				}
 			}
 		}
@@ -162,6 +165,7 @@ public class RitualYawningVoid extends Ritual
 						if (checks >= maxBlockChecks || isDone)
 						{
 							this.lastPos = new BlockPos(i, j, k);
+							return;
 						}
 						checks++;
 						BlockPos newPos = pos.offset(i, j, k);
@@ -178,6 +182,7 @@ public class RitualYawningVoid extends Ritual
 									ItemStack filterStack = inventory.getStackInSlot(n);
 									if (filterStack.isEmpty() || !(filterStack.getItem() instanceof IItemFilterProvider))
 									{
+										continue;
 									}
 
 									IItemFilterProvider filterItem = (IItemFilterProvider) filterStack.getItem();
@@ -186,6 +191,8 @@ public class RitualYawningVoid extends Ritual
 									{
 										destroy = true;
 									}
+
+									break;
 								}
 							}
 

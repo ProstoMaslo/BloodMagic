@@ -76,6 +76,7 @@ public class EntityShapedCharge extends ThrowableProjectile
 //		boolean flag = false;
 		if (level().isClientSide)
 		{
+			return;
 		}
 		if (raytraceresult.getType() == HitResult.Type.BLOCK)
 		{

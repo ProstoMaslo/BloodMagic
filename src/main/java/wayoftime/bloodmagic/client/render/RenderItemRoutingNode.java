@@ -89,6 +89,7 @@ public class RenderItemRoutingNode implements BlockEntityRenderer<TileRoutingNod
 				boolean doRender = wantedPos.equals(masterPos) || (xd > 0 || (xd == 0 && zd > 0 || (zd == 0 && yd > 0)));
 				if (!doRender)
 				{
+					continue;
 				}
 
 				double distance = Math.sqrt(xd * xd + yd * yd + zd * zd);

@@ -58,6 +58,7 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		if (!NBTHelper.hasTag(stack))
+			return;
 
 		EnumDemonWillType type = this.getCurrentType(stack);
 		tooltip.add(Component.translatable("tooltip.bloodmagic.soulGem." + name).withStyle(ChatFormatting.GRAY));
@@ -207,6 +208,8 @@ public class ItemSoulGem extends Item implements IDemonWillGem, IMultiWillTool
 			{
 				tag.remove(Constants.NBT.WILL_TYPE);
 			}
+
+			return;
 		}
 
 		tag.putString(Constants.NBT.WILL_TYPE, type.toString());

@@ -158,6 +158,7 @@ public class ItemLivingArmor extends ArmorItem implements ILivingContainer, Expa
 //			livingEntity.attackEntityFrom(source, amount)
 //		}
 			livingEntity.hurt(livingEntity.damageSources().magic(), 2.0F);
+			return;
 		}
 
 //        stack.damage((int) damage, livingEntity, entity -> {});

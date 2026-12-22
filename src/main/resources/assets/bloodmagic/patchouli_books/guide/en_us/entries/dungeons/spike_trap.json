@@ -3,7 +3,7 @@
   "icon": "bloodmagic:dungeon_spike_trap",
   "category": "bloodmagic:dungeons",
   "extra_recipe_mappings": {
-    "bloodmagic:spike_trap": 0
+    "bloodmagic:dungeon_spike_trap": 0
   },
   "pages": [
     {

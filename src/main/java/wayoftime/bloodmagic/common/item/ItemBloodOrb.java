@@ -88,7 +88,7 @@ public class ItemBloodOrb extends ItemBindableBase implements IBloodOrb
 
 		BloodOrb orb = getOrb(stack);
 		if (flag.isAdvanced() && orb != null)
-			tooltip.add(Component.translatable("tooltip.bloodmagic.orb.owner", BuiltInRegistries.ITEM.getKey(stack.getItem())).withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.bloodmagic.orb.owner", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()).withStyle(ChatFormatting.GRAY));
 
 		super.appendHoverText(stack, world, tooltip, flag);
 	}

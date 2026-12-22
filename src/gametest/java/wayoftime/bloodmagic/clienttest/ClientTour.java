@@ -189,8 +189,24 @@ public class ClientTour
 				PROBLEMS.add("no model for item " + BuiltInRegistries.ITEM.getKey(item).getPath());
 			checkName(item.getDescriptionId(new ItemStack(item)));
 			// Tooltips are client code that nothing else in the tests runs.
-			new ItemStack(item).getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, net.minecraft.world.item.TooltipFlag.ADVANCED);
+			for (ItemStack stack : List.of(new ItemStack(item), bound(minecraft, item)))
+			{
+				try
+				{
+					stack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, net.minecraft.world.item.TooltipFlag.ADVANCED);
+				} catch (RuntimeException e)
+				{
+					PROBLEMS.add("tooltip of " + BuiltInRegistries.ITEM.getKey(item).getPath() + ": " + e);
+				}
+			}
 		}
+	}
+
+	private static ItemStack bound(Minecraft minecraft, Item item)
+	{
+		ItemStack stack = new ItemStack(item);
+		wayoftime.bloodmagic.util.helper.BindableHelper.applyBinding(stack, minecraft.player);
+		return stack;
 	}
 
 	private static void checkName(String key)

@@ -131,9 +131,12 @@ public class TileInversionPillar extends TileBase
                     CompoundTag exit = player.getPersistentData().getCompound(Constants.NBT.DUNGEON_EXIT);
                     BlockPos exitPos = new BlockPos(exit.getInt("xCoord"), exit.getInt("yCoord"), exit.getInt("zCoord"));
                     ResourceKey<Level> exitDim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(exit.getString("dimension_key")));
-                    tilePillar.setDestination(level.getServer().getLevel(exitDim), exitPos);
+                    ServerLevel exitLevel = level.getServer().getLevel(exitDim);
+                    if (exitLevel == null)
+                        return;
+                    tilePillar.setDestination(exitLevel, exitPos);
                     tilePillar.setChanged();
-                    ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", tilePillar.teleportPos, tilePillar.destinationKey).withStyle(ChatFormatting.LIGHT_PURPLE));
+                    ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", tilePillar.teleportPos.toShortString(), tilePillar.destinationKey.location().toString()).withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
 
                 ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.controller_fix").withStyle(ChatFormatting.DARK_GREEN));
@@ -143,11 +146,13 @@ public class TileInversionPillar extends TileBase
 
 		if (teleportPos.equals(BlockPos.ZERO))
 		{
+			if (!player.getPersistentData().contains(Constants.NBT.DUNGEON_EXIT))
+				return; // Never came through one, so there is no way back to give.
             CompoundTag exit = player.getPersistentData().getCompound(Constants.NBT.DUNGEON_EXIT);
             this.teleportPos = new BlockPos(exit.getInt("xCoord"), exit.getInt("yCoord"), exit.getInt("zCoord"));
             this.destinationKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(exit.getString("dimension_key")));
             this.setChanged();
-            ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", teleportPos, destinationKey).withStyle(ChatFormatting.DARK_PURPLE));
+            ChatUtil.sendNoSpam(player, Component.translatable("chat.bloodmagic.dungeon.position_fix", teleportPos.toShortString(), destinationKey.location().toString()).withStyle(ChatFormatting.DARK_PURPLE));
 			return;
 		}
 

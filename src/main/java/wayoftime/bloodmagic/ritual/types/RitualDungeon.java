@@ -34,6 +34,9 @@ import wayoftime.bloodmagic.structures.DungeonSynthesizer;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
 
+/** Opens a dungeon in the dungeon dimension and a pillar to it above the master ritual stone. */
+public abstract class RitualDungeon extends Ritual
+{
 	private final ResourceLocation entrances;
 	private final int pillarHeight;
 

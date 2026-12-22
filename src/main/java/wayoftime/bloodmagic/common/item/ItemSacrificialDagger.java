@@ -26,7 +26,6 @@ import wayoftime.bloodmagic.util.helper.IncenseHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 import wayoftime.bloodmagic.util.helper.PlayerSacrificeHelper;
-
 import java.util.List;
 
 public class ItemSacrificialDagger extends Item
@@ -63,7 +62,7 @@ public class ItemSacrificialDagger extends Item
 	}
 
 	@Override
-	public int getUseDuration(ItemStack stack)
+	public int getUseDuration(ItemStack stack, LivingEntity entity)
 	{
 		return 72000;
 	}

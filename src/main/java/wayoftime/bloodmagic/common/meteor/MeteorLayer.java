@@ -1,15 +1,17 @@
 package wayoftime.bloodmagic.common.meteor;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 import net.minecraft.util.ExtraCodecs;
 import com.mojang.serialization.DataResult;
-
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nonnull;
-
 import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.tuple.Pair;
 import com.google.gson.JsonArray;
@@ -135,7 +137,7 @@ public class MeteorLayer
 		return this;
 	}
 
-	public void buildLayer(Level world, BlockPos centerPos, int emptyRadius)
+	public void buildLayer(Level world, BlockPos centerPos, int emptyRadius, @Nullable UUID owner)
 	{
 		recalculateMaxWeight(world.random, world);
 
@@ -162,10 +164,11 @@ public class MeteorLayer
 						}
 						if (shellBlock != null && checkIfSphereShell(radius, i, j, k))
 						{
-							world.setBlockAndUpdate(pos, shellBlock.getRandomBlock(world.random, world).defaultBlockState());
+							Block shell = shellBlock.getRandomBlock(world.random, world);
+							BlockProtectionHelper.tryPlaceBlock(world, pos, shell == null ? getRandomState(world.random, world) : shell.defaultBlockState(), owner);
 						} else
 						{
-							world.setBlockAndUpdate(pos, getRandomState(world.random, world));
+							BlockProtectionHelper.tryPlaceBlock(world, pos, getRandomState(world.random, world), owner);
 						}
 					}
 				}

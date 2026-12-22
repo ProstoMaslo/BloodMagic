@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.common.container.item;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.tags.TagKey;
@@ -15,7 +17,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -26,7 +27,6 @@ import wayoftime.bloodmagic.common.item.routing.ItemRouterFilter;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -148,7 +148,7 @@ public class ContainerFilter extends AbstractContainerMenu
                 if (enchStack.isEmpty()) {
                     yield false;
                 }
-                Map<Enchantment, Integer> enchMap = EnchantmentHelper.getEnchantments(enchStack);
+                Map<Holder<Enchantment>, Integer> enchMap = EnchantHelper.get(enchStack);
                 if (state >= enchMap.size() + 2 || enchMap.isEmpty()) {
                     state = 0;
                 }
@@ -225,7 +225,8 @@ public class ContainerFilter extends AbstractContainerMenu
     @Override
 	public boolean stillValid(Player entityPlayer)
 	{
-		return true;
+		// The menu writes into the item that opened it, so it closes as soon as that item leaves the hand.
+		return entityPlayer.level().isClientSide || entityPlayer.getMainHandItem() == inventoryFilter.getMasterStack();
 	}
 
     @Override

@@ -29,12 +29,12 @@ public class BloodMagicCreativeTabs {
             .title(Component.translatable("itemGroup.bloodmagic.creativeTab"))
             .icon(() -> BloodMagicBlocks.BLOOD_ALTAR.get().asItem().getDefaultInstance())
             .displayItems((params, output) -> {
-                for (DeferredHolder<Item, Item> entry : BloodMagicItems.ITEMS.getEntries()) {
+                for (DeferredHolder<Item, ? extends Item> entry : BloodMagicItems.ITEMS.getEntries()) {
                     if (entry.getId().getNamespace().equals(BloodMagic.MODID)) {
                         variantBuilder(entry.get(), output::accept);
                     }
                 }
-                for (DeferredHolder<Item, Item> entry : BloodMagicItems.BASICITEMS.getEntries()) {
+                for (DeferredHolder<Item, ? extends Item> entry : BloodMagicItems.BASICITEMS.getEntries()) {
                     if (entry.getId().getNamespace().equals(BloodMagic.MODID)) {
                         variantBuilder(entry.get(), output::accept);
                     }
@@ -64,7 +64,7 @@ public class BloodMagicCreativeTabs {
             .title(Component.translatable("itemGroup.bloodmagic.decorativeTab"))
             .icon(() -> BloodMagicItems.DUNGEON_EYE.get().getDefaultInstance())
             .displayItems((params, output) -> {
-                    for (DeferredHolder<Item, Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
+                    for (DeferredHolder<Item, ? extends Item> item : BloodMagicItems.DECORATIVE_DUNGEON.getEntries()) {
                         output.accept(new ItemStack(item.get()));
                     }
             })

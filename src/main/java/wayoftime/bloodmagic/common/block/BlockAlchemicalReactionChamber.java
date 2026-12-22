@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -17,7 +18,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,10 +30,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidActionResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.common.tile.TileAlchemicalReactionChamber;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -95,27 +93,26 @@ public class BlockAlchemicalReactionChamber extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (!(tile instanceof TileAlchemicalReactionChamber arc)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
 
         if (world.isClientSide) {
-            return InteractionResult.sidedSuccess(true);
+            return ItemInteractionResult.sidedSuccess(true);
         }
 
         ItemStack bucketStack = player.getItemInHand(hand);
         if (!bucketStack.isEmpty()) {
-            LazyOptional<IFluidHandlerItem> fluidWrapper = FluidUtil.getFluidHandler(bucketStack);
-            if (fluidWrapper.resolve().isPresent()) {
+            if (FluidUtil.getFluidHandler(bucketStack).isPresent()) {
                 // bucket -> input
                 FluidActionResult result = FluidUtil.tryEmptyContainerAndStow(bucketStack, arc.inputTank, null, arc.inputTank.getSpace(), player, true);
                 if (result.isSuccess()) {
                     world.sendBlockUpdated(pos, state, state, UPDATE_CLIENTS);
                     player.setItemInHand(hand, result.getResult());
-                    return InteractionResult.sidedSuccess(false);
+                    return ItemInteractionResult.sidedSuccess(false);
                 }
 
                 // output -> bucket
@@ -123,7 +120,7 @@ public class BlockAlchemicalReactionChamber extends Block implements EntityBlock
                 if (result.isSuccess()) {
                     world.sendBlockUpdated(pos, state, state, UPDATE_CLIENTS);
                     player.setItemInHand(hand, result.getResult());
-                    return InteractionResult.sidedSuccess(false);
+                    return ItemInteractionResult.sidedSuccess(false);
                 }
 
                 // input -> bucket
@@ -131,37 +128,20 @@ public class BlockAlchemicalReactionChamber extends Block implements EntityBlock
                 if (result.isSuccess()) {
                     world.sendBlockUpdated(pos, state, state, UPDATE_CLIENTS);
                     player.setItemInHand(hand, result.getResult());
-                    return InteractionResult.sidedSuccess(false);
+                    return ItemInteractionResult.sidedSuccess(false);
                 }
             }
         }
 
 		((ServerPlayer) player).openMenu(arc, pos);
 
-		return InteractionResult.sidedSuccess(false);
+		return ItemInteractionResult.sidedSuccess(false);
 	}
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context)
 	{
 		return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-	}
-
-	/**
-	 * Called by ItemBlocks after a block is set in the world, to allow post-place
-	 * logic
-	 */
-	@Override
-	public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack)
-	{
-		if (stack.hasCustomHoverName())
-		{
-			BlockEntity tileentity = worldIn.getBlockEntity(pos);
-			if (tileentity instanceof AbstractFurnaceBlockEntity)
-			{
-				((AbstractFurnaceBlockEntity) tileentity).setCustomName(stack.getHoverName());
-			}
-		}
 	}
 
 	/**

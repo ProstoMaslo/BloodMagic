@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
-
 import wayoftime.bloodmagic.network.PacketGuard;
 import wayoftime.bloodmagic.compat.CuriosCompat;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -155,6 +155,11 @@ public class GenericHandler
 		{ // Make sure it's bindable
 			IBindable bindable = (IBindable) held.getItem();
 			Binding binding = bindable.getBinding(held);
+			if (!(held.getItem() instanceof IBloodOrb) && !BindableHelper.checkUse(player, held))
+			{
+				event.setCanceled(true);
+				return;
+			}
 			if (binding == null)
 			{ // If the binding is null, let's create one
 				if (bindable.onBind(player, held))
@@ -1149,5 +1154,13 @@ public class GenericHandler
 		int level = AnointmentHolder.fromItemStack(event.getStack()).getAnointmentLevel(AnointmentRegistrar.ANOINTMENT_LOOTING.get());
 		if (level > 0)
 			event.getHolder(Enchantments.LOOTING).ifPresent(looting -> event.getEnchantments().set(looting, event.getEnchantments().getLevel(looting) + level));
+	}
+
+	@SubscribeEvent
+	public void onUseOnBlock(PlayerInteractEvent.RightClickBlock event)
+	{
+		ItemStack held = event.getItemStack();
+		if (held.getItem() instanceof IBindable && !(held.getItem() instanceof IBloodOrb) && !event.getLevel().isClientSide && !BindableHelper.checkUse(event.getEntity(), held))
+			event.setUseItem(TriState.FALSE);
 	}
 }

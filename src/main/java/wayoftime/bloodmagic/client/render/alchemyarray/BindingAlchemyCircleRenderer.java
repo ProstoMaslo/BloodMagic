@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.client.render.alchemyarray;
 
+import wayoftime.bloodmagic.common.alchemyarray.BindingCircle;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -15,13 +15,6 @@ import wayoftime.bloodmagic.client.render.RenderResizableQuadrilateral;
 
 public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 {
-	public static final int numberOfSweeps = 5;
-	public static final int startTime = 50;
-	public static final int sweepTime = 40;
-	public static final int inwardRotationTime = 50;
-	public static final float arcLength = (float) Math.sqrt(2 * (2 * 2) - 2 * 2 * 2 * Math.cos(2 * Math.PI * 2 / 5));
-	public static final float theta2 = (float) (18f * Math.PI / 180f);
-	public static final int endTime = 300;
 	public final ResourceLocation[] arraysResources;
 	public float offsetFromFace = -0.9f;
 
@@ -41,7 +34,7 @@ public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 		float offset = 2;
 		if (circle == -1 && craftTime >= offset)
 		{
-			return (craftTime - offset) * 360 * 2 / 5 / sweepTime;
+			return (craftTime - offset) * 360 * 2 / 5 / BindingCircle.sweepTime;
 		}
 		if (craftTime >= offset)
 		{
@@ -95,12 +88,12 @@ public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 
 	public float getInwardRotation(int circle, float craftTime)
 	{
-		float offset = startTime + numberOfSweeps * sweepTime;
+		float offset = BindingCircle.startTime + BindingCircle.numberOfSweeps * BindingCircle.sweepTime;
 		if (craftTime >= offset)
 		{
-			if (craftTime <= offset + inwardRotationTime)
+			if (craftTime <= offset + BindingCircle.inwardRotationTime)
 			{
-				return 90f / inwardRotationTime * (craftTime - offset);
+				return 90f / BindingCircle.inwardRotationTime * (craftTime - offset);
 			} else
 			{
 				return 90;
@@ -151,8 +144,8 @@ public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 			matrixStack.pushPose();
 
 			float newSize = 1;
-			float distance = BindingAlchemyCircleRenderer.getDistanceOfCircle(i, craftTime);
-			float angle = BindingAlchemyCircleRenderer.getAngleOfCircle(i, craftTime);
+			float distance = BindingCircle.getDistanceOfCircle(i, craftTime);
+			float angle = BindingCircle.getAngleOfCircle(i, craftTime);
 			float rotation = this.getRotation(i, craftTime);
 
 			matrixStack.translate(distance * Math.sin(angle), this.getVerticalOffset(i, craftTime), -distance * Math.cos(angle));
@@ -171,59 +164,5 @@ public class BindingAlchemyCircleRenderer extends AlchemyArrayRenderer
 
 		matrixStack.popPose();
 		matrixStack.popPose();
-	}
-
-	public static float getAngleOfCircle(int circle, float craftTime)
-	{
-		if (circle >= 0 && circle <= 4)
-		{
-			float originalAngle = (float) (circle * 2 * Math.PI / 5d);
-
-			double sweep = (craftTime - startTime) / sweepTime;
-			if (sweep >= 0 && sweep < numberOfSweeps)
-			{
-				float offset = ((int) sweep) * sweepTime + startTime;
-				originalAngle += 2 * Math.PI * 2 / 5 * (int) sweep + getAngle(craftTime - offset, (int) sweep);
-			} else if (sweep >= numberOfSweeps)
-			{
-				originalAngle += 2 * Math.PI * 2 / 5 * numberOfSweeps + (craftTime - 5 * sweepTime - startTime) * 2 * Math.PI * 2 / 5 / sweepTime;
-			}
-
-			return originalAngle;
-		}
-
-		return 0;
-	}
-
-	public static float getAngle(float craftTime, int sweep)
-	{
-		float rDP = craftTime / sweepTime * arcLength;
-		float rEnd = (float) Math.sqrt(rDP * rDP + 2 * 2 - 2 * rDP * 2 * Math.cos(theta2));
-		return (float) (Math.acos((2 * 2 + rEnd * rEnd - rDP * rDP) / (2 * rEnd * 2)));
-	}
-
-	/**
-	 * Returns the center-to-center distance of this circle.
-	 */
-	public static float getDistanceOfCircle(int circle, float craftTime)
-	{ // TODO Change this so it doesn't use angle, since it is a constant speed.
-		double sweep = (craftTime - startTime) / sweepTime;
-		if (sweep >= 0 && sweep < numberOfSweeps)
-		{
-			float offset = ((int) sweep) * sweepTime + startTime;
-			float angle = getAngle(craftTime - offset, (int) sweep);
-			float thetaPrime = (float) (Math.PI - theta2 - angle);
-			// if(thetaPrime > 0 && thetaPrime < Math.PI) {
-			return (float) (2 * Math.sin(theta2) / Math.sin(thetaPrime));
-			// }
-		} else if (sweep >= numberOfSweeps && craftTime < endTime)
-		{
-			return 2 - 2 * (craftTime - startTime - numberOfSweeps * sweepTime) / (endTime - startTime - numberOfSweeps * sweepTime);
-		} else if (craftTime >= endTime)
-		{
-			return 0;
-		}
-
-		return 2;
 	}
 }

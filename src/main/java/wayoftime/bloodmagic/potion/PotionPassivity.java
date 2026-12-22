@@ -15,22 +15,22 @@ public class PotionPassivity extends PotionBloodMagic
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity entity, int amplifier)
+	public boolean applyEffectTick(LivingEntity entity, int amplifier)
 	{
-		if (!(entity instanceof PathfinderMob))
+		if (!(entity instanceof PathfinderMob) || entity.level().isClientSide)
 		{
-			return;
+			return true;
 		}
 
 		PathfinderMob animal = (PathfinderMob) entity;
 
-		TargetGoal goal = new NearestAttackableDummyGoal<>(animal, Monster.class, false);
-
-		animal.targetSelector.addGoal(0, goal);
+		if (animal.targetSelector.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof NearestAttackableDummyGoal))
+			animal.targetSelector.addGoal(0, new NearestAttackableDummyGoal<>(animal, Monster.class, false));
+		return true;
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int duration, int amplifier)
+	public boolean shouldApplyEffectTickThisTick(int duration, int amplifier)
 	{
 		return true;
 	}

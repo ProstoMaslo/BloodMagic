@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile.base;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -30,14 +31,14 @@ public abstract class TileTicking extends TileBase
 	}
 
 	@Override
-	void deserializeBase(CompoundTag tagCompound)
+	void deserializeBase(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
 		this.ticksExisted = tagCompound.getInt("ticksExisted");
 		this.shouldTick = tagCompound.getBoolean("shouldTick");
 	}
 
 	@Override
-	CompoundTag serializeBase(CompoundTag tagCompound)
+	CompoundTag serializeBase(CompoundTag tagCompound, HolderLookup.Provider registries)
 	{
 		tagCompound.putInt("ticksExisted", getTicksExisted());
 		tagCompound.putBoolean("shouldTick", shouldTick());

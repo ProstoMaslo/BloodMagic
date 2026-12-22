@@ -1,16 +1,18 @@
 package wayoftime.bloodmagic.entity.projectile;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.nbt.NbtOps;
+
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.component.DataComponents;
+
+import net.minecraft.world.item.alchemy.PotionContents;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
-import java.util.Collection;
 import java.util.List;
-import java.util.Set;
-
 import javax.annotation.Nullable;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -18,10 +20,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -43,9 +42,6 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -84,9 +80,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 	private EnumDemonWillType willType = EnumDemonWillType.DEFAULT;
 
 	private static final EntityDataAccessor<Integer> ID_EFFECT_COLOR = SynchedEntityData.defineId(AbstractEntityThrowingDagger.class, EntityDataSerializers.INT);
-	private Potion potion = Potions.EMPTY;
-	private final Set<MobEffectInstance> effects = Sets.newHashSet();
-	private boolean fixedColor;
+	private PotionContents contents = PotionContents.EMPTY;
 
 	public AbstractEntityThrowingDagger(EntityType<? extends AbstractEntityThrowingDagger> type, Level world)
 	{
@@ -121,97 +115,36 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 		return BloodMagicItems.THROWING_DAGGER.get();
 	}
 
+	public void setEffectsFromItem(ItemStack stack)
+	{
+		setContents(stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY));
+	}
+
+	private void setContents(PotionContents contents)
+	{
+		this.contents = contents;
+		this.entityData.set(ID_EFFECT_COLOR, contents.hasEffects() ? contents.getColor() : -1);
+	}
+
+	public void addEffect(MobEffectInstance effect)
+	{
+		setContents(contents.withEffectAdded(effect));
+	}
+
 	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
+	protected void defineSynchedData(SynchedEntityData.Builder builder)
 	{
-		return NetworkHooks.getEntitySpawningPacket(this);
+		super.defineSynchedData(builder);
+		builder.define(ID_EFFECT_COLOR, -1);
 	}
 
-	public void setEffectsFromItem(ItemStack p_36879_)
+	private void makeParticle(int count)
 	{
-//		if (p_36879_.is(Items.TIPPED_ARROW))
-		{
-			this.potion = PotionUtils.getPotion(p_36879_);
-			Collection<MobEffectInstance> collection = PotionUtils.getCustomEffects(p_36879_);
-			if (!collection.isEmpty())
-			{
-				for (MobEffectInstance mobeffectinstance : collection)
-				{
-					this.effects.add(new MobEffectInstance(mobeffectinstance));
-				}
-			}
-
-			int i = getCustomColor(p_36879_);
-			if (i == -1)
-			{
-				this.updateColor();
-			} else
-			{
-				this.setFixedColor(i);
-			}
-		}
-//		else if (p_36879_.is(Items.ARROW))
-//		{
-//			this.potion = Potions.EMPTY;
-//			this.effects.clear();
-//			this.entityData.set(ID_EFFECT_COLOR, -1);
-//		}
-
-	}
-
-	private void setFixedColor(int p_36883_)
-	{
-		this.fixedColor = true;
-		this.entityData.set(ID_EFFECT_COLOR, p_36883_);
-	}
-
-	public static int getCustomColor(ItemStack p_36885_)
-	{
-		CompoundTag compoundtag = NBTHelper.read(p_36885_);
-		return compoundtag != null && compoundtag.contains("CustomPotionColor", 99)
-				? compoundtag.getInt("CustomPotionColor")
-				: -1;
-	}
-
-	private void updateColor()
-	{
-		this.fixedColor = false;
-		if (this.potion == Potions.EMPTY && this.effects.isEmpty())
-		{
-			this.entityData.set(ID_EFFECT_COLOR, -1);
-		} else
-		{
-			this.entityData.set(ID_EFFECT_COLOR, PotionUtils.getColor(PotionUtils.getAllEffects(this.potion, this.effects)));
-		}
-
-	}
-
-	public void addEffect(MobEffectInstance p_36871_)
-	{
-		this.effects.add(p_36871_);
-		this.getEntityData().set(ID_EFFECT_COLOR, PotionUtils.getColor(PotionUtils.getAllEffects(this.potion, this.effects)));
-	}
-
-	protected void defineSynchedData()
-	{
-		super.defineSynchedData();
-		this.entityData.define(ID_EFFECT_COLOR, -1);
-	}
-
-	private void makeParticle(int p_36877_)
-	{
-		int i = this.getColor();
-		if (i != -1 && p_36877_ > 0)
-		{
-			double d0 = (double) (i >> 16 & 255) / 255.0D;
-			double d1 = (double) (i >> 8 & 255) / 255.0D;
-			double d2 = (double) (i >> 0 & 255) / 255.0D;
-
-			for (int j = 0; j < p_36877_; ++j)
-			{
-				this.level().addParticle(ParticleTypes.ENTITY_EFFECT, this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), d0, d1, d2);
-			}
-		}
+		int color = this.getColor();
+		if (color == -1)
+			return;
+		for (int j = 0; j < count; ++j)
+			this.level().addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | color), this.getRandomX(0.5D), this.getRandomY(), this.getRandomZ(0.5D), 0, 0, 0);
 	}
 
 	public int getColor()
@@ -384,12 +317,10 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 			{
 				this.makeParticle(2);
 			}
-		} else if (this.inGround && this.timeInGround != 0 && !this.effects.isEmpty() && this.timeInGround >= 600)
+		} else if (this.inGround && this.timeInGround != 0 && contents.hasEffects() && this.timeInGround >= 600)
 		{
 			this.level().broadcastEntityEvent(this, (byte) 0);
-			this.potion = Potions.EMPTY;
-			this.effects.clear();
-			this.entityData.set(ID_EFFECT_COLOR, -1);
+			setContents(PotionContents.EMPTY);
 		}
 	}
 
@@ -425,27 +356,8 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 //		this.containedStack.write(compound);
 		compound.putString("willType", this.willType.name);
 
-		if (this.potion != Potions.EMPTY)
-		{
-			compound.putString("Potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
-		}
-
-		if (this.fixedColor)
-		{
-			compound.putInt("Color", this.getColor());
-		}
-
-		if (!this.effects.isEmpty())
-		{
-			ListTag listtag = new ListTag();
-
-			for (MobEffectInstance mobeffectinstance : this.effects)
-			{
-				listtag.add(mobeffectinstance.save(new CompoundTag()));
-			}
-
-			compound.put("CustomPotionEffects", listtag);
-		}
+		if (!contents.equals(PotionContents.EMPTY))
+			PotionContents.CODEC.encodeStart(registryAccess().createSerializationContext(NbtOps.INSTANCE), contents).ifSuccess(tag -> compound.put("PotionContents", tag));
 	}
 
 	/**
@@ -487,23 +399,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 //
 //	      this.setShotFromCrossbow(compound.getBoolean("ShotFromCrossbow"));
 
-		if (compound.contains("Potion", 8))
-		{
-			this.potion = PotionUtils.getPotion(compound);
-		}
-
-		for (MobEffectInstance mobeffectinstance : PotionUtils.getCustomEffects(compound))
-		{
-			this.addEffect(mobeffectinstance);
-		}
-
-		if (compound.contains("Color", 99))
-		{
-			this.setFixedColor(compound.getInt("Color"));
-		} else
-		{
-			this.updateColor();
-		}
+		setContents(PotionContents.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get("PotionContents")).result().orElse(PotionContents.EMPTY));
 	}
 
 	public void setDamage(double damage)
@@ -567,7 +463,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 		int k = entity.getRemainingFireTicks();
 		if (this.isOnFire() && !flag)
 		{
-			entity.setSecondsOnFire(5);
+			entity.igniteForSeconds(5);
 		}
 
 		if (entity.hurt(damagesource, (float) i))
@@ -603,8 +499,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 				if (!this.level().isClientSide && entity1 instanceof LivingEntity)
 				{
-					EnchantmentHelper.doPostHurtEffects(livingentity, entity1);
-					EnchantmentHelper.doPostDamageEffects((LivingEntity) entity1, livingentity);
+					EnchantmentHelper.doPostAttackEffects((ServerLevel) this.level(), livingentity, damagesource);
 				}
 
 				this.daggerHit(livingentity);
@@ -651,7 +546,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 	{
 		if (!this.level().isClientSide && (this.inGround || this.getNoClip()) && this.arrowShake <= 0)
 		{
-			boolean flag = this.pickupStatus == AbstractArrow.Pickup.ALLOWED || this.pickupStatus == AbstractArrow.Pickup.CREATIVE_ONLY && entityIn.getAbilities().instabuild || this.getNoClip() && this.getOwner().getUUID() == entityIn.getUUID();
+			boolean flag = this.pickupStatus == AbstractArrow.Pickup.ALLOWED || this.pickupStatus == AbstractArrow.Pickup.CREATIVE_ONLY && entityIn.getAbilities().instabuild || this.getNoClip() && this.getOwner() == entityIn;
 			if (this.pickupStatus == AbstractArrow.Pickup.ALLOWED && !entityIn.getInventory().add(this.getArrowStack()))
 			{
 				flag = false;
@@ -719,20 +614,10 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 
 	protected void daggerHit(LivingEntity living)
 	{
-		Entity entity = this.getEffectSource();
-
-		for (MobEffectInstance mobeffectinstance : this.potion.getEffects())
-		{
-			living.addEffect(new MobEffectInstance(mobeffectinstance.getEffect(), Math.max(mobeffectinstance.getDuration() / 8, 1), mobeffectinstance.getAmplifier(), mobeffectinstance.isAmbient(), mobeffectinstance.isVisible()), entity);
-		}
-
-		if (!this.effects.isEmpty())
-		{
-			for (MobEffectInstance mobeffectinstance1 : this.effects)
-			{
-				living.addEffect(mobeffectinstance1, entity);
-			}
-		}
+		Entity source = this.getEffectSource();
+		contents.potion().ifPresent(potion -> potion.value().getEffects().forEach(effect -> living.addEffect(new MobEffectInstance(effect.getEffect(), Math.max(effect.getDuration() / 8, 1), effect.getAmplifier(), effect.isAmbient(), effect.isVisible()), source)));
+		// Each target gets its own copy: a shared instance would run down on all of them at once.
+		contents.customEffects().forEach(effect -> living.addEffect(new MobEffectInstance(effect), source));
 	}
 
 	/**
@@ -834,7 +719,7 @@ public class AbstractEntityThrowingDagger extends ThrowableItemProjectile
 	@OnlyIn(Dist.CLIENT)
 	private ParticleOptions makeParticle()
 	{
-		ItemStack itemstack = this.getItemRaw();
+		ItemStack itemstack = this.getItem();
 		return (ParticleOptions) (itemstack.isEmpty() ? ParticleTypes.LAVA
 				: new ItemParticleOption(ParticleTypes.ITEM, itemstack));
 	}

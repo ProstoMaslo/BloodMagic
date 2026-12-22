@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -72,12 +73,12 @@ public class BlockAlchemyArray extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		TileAlchemyArray array = (TileAlchemyArray) world.getBlockEntity(pos);
 
 		if (array == null || player.isShiftKeyDown())
-			return InteractionResult.FAIL;
+			return ItemInteractionResult.FAIL;
 
 		ItemStack playerItem = player.getItemInHand(hand);
 
@@ -94,12 +95,12 @@ public class BlockAlchemyArray extends Block implements EntityBlock
 				world.sendBlockUpdated(pos, state, state, 3);
 			} else
 			{
-				return InteractionResult.SUCCESS;
+				return ItemInteractionResult.SUCCESS;
 			}
 		}
 
 		world.sendBlockUpdated(pos, state, state, 3);
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 
 	@Override

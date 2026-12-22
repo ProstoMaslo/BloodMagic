@@ -1,6 +1,5 @@
 package wayoftime.bloodmagic.ritual.types;
 
-import com.agricraft.agricraft.common.block.entity.CropBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -110,13 +109,9 @@ public class RitualGreenGrove extends Ritual
 				{
 					if (world.random.nextDouble() < growthChance)
 					{
-                        if (world.getBlockEntity(newPos) instanceof CropBlockEntity crop) {
-                            crop.removeWeeds();
-                        }
-						state.getBlock().randomTick(state, serverWorld, newPos, serverWorld.random);
-                        if (world.getBlockEntity(newPos) instanceof CropBlockEntity crop) {
-                            crop.removeWeeds();
-                        }
+						if (!BlockProtectionHelper.canPlaceBlock(world, newPos, masterRitualStone.getOwner()))
+							continue;
+						state.randomTick(serverWorld, newPos, serverWorld.random);
 						BlockState newState = world.getBlockState(newPos);
 						if (!newState.equals(state))
 						{
@@ -160,7 +155,7 @@ public class RitualGreenGrove extends Ritual
 		if (steadfastWill > steadfastWillDrain)
 		{
 			AABB aabb = hydrateRange.getAABB(pos);
-			steadfastDrain += steadfastWillDrain * Utils.plantSeedsInArea(world, aabb, 2, 1);
+			steadfastDrain += steadfastWillDrain * Utils.plantSeedsInArea(world, aabb, 2, 1, masterRitualStone.getOwner());
 			steadfastWill -= steadfastDrain;
 
 			for (BlockPos newPos : hydrateRange.getContainedPositions(pos))
@@ -174,7 +169,7 @@ public class RitualGreenGrove extends Ritual
 				Block block = state.getBlock();
 
 				boolean hydratedBlock = false;
-				if (block == Blocks.DIRT || block == Blocks.GRASS)
+				if (block == Blocks.DIRT || block == Blocks.GRASS_BLOCK)
 				{
 					if (BlockProtectionHelper.tryPlaceBlock(world, newPos, farmlandState, masterRitualStone.getOwner()))
 					{

@@ -85,7 +85,7 @@ public class RitualInfoProcessor implements IComponentProcessor
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		String id = variables.get("ritual").asString();
+		String id = variables.get("ritual", level.registryAccess()).asString();
 		ritual = BloodMagic.RITUAL_MANAGER.getRitual(id);
 		if (ritual == null)
 		{
@@ -95,7 +95,7 @@ public class RitualInfoProcessor implements IComponentProcessor
 
 		if (variables.has("page_type"))
 		{
-			pageType = variables.get("page_type").asString();
+			pageType = variables.get("page_type", level.registryAccess()).asString();
 		} else
 		{
 			pageType = "info"; // if page_type is missing, assume it's an info page.
@@ -146,12 +146,12 @@ public class RitualInfoProcessor implements IComponentProcessor
 		infoBlurb += rangeInfo;
 		if (variables.has("text_overrides"))
 		{
-			List<IVariable> varOverridePairs = variables.get("text_overrides").asList();
+			List<IVariable> varOverridePairs = variables.get("text_overrides", level.registryAccess()).asList(level.registryAccess());
 			List<List<String>> overrideTable = new ArrayList<List<String>>();
 			for (IVariable varPair : varOverridePairs)
 			{
 				List<String> pair = new ArrayList<String>();
-				varPair.asStream().forEach(p -> pair.add(p.asString()));
+				varPair.asStream(level.registryAccess()).forEach(p -> pair.add(p.asString()));
 				overrideTable.add(pair);
 			}
 			for (List<String> pair : overrideTable)
@@ -164,17 +164,17 @@ public class RitualInfoProcessor implements IComponentProcessor
 
 		if (variables.has("heading_override")) // Apply heading Override if applicable.
 		{
-			heading = variables.get("heading_override").asString();
+			heading = variables.get("heading_override", level.registryAccess()).asString();
 		}
 
 		if (variables.has("item_override"))// Apply Item Override if applicable.
 		{
-			item = variables.get("item_override").as(ItemStack.class);
+			item = variables.get("item_override", level.registryAccess()).as(ItemStack.class);
 		}
 
 		if (variables.has("text"))
 		{
-			extraText = variables.get("text").asString();
+			extraText = variables.get("text", level.registryAccess()).asString();
 		}
 	}
 
@@ -204,7 +204,7 @@ public class RitualInfoProcessor implements IComponentProcessor
 			return IVariable.wrap(heading);
 
 		case "item":
-			return IVariable.from(item);
+			return IVariable.from(item, level.registryAccess());
 		}
 		return null;
 	}

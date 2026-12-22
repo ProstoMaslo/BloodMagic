@@ -14,7 +14,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import wayoftime.bloodmagic.common.routing.IItemRoutingNode;
 import wayoftime.bloodmagic.common.routing.IMasterRoutingNode;
 import wayoftime.bloodmagic.common.routing.IRoutingNode;
@@ -27,7 +26,6 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	private int currentInput;
 	private BlockPos masterPos = BlockPos.ZERO;
 	private List<BlockPos> connectionList = new LinkedList<>();
-	private AABB boundingBox;
 
 	public TileRoutingNode(BlockEntityType<?> type, int size, String name, BlockPos pos, BlockState state)
 	{
@@ -287,22 +285,5 @@ public class TileRoutingNode extends TileInventory implements IRoutingNode, IIte
 	public int getPriority(Direction side)
 	{
 		return 0;
-	}
-
-//	@Override
-//	@OnlyIn(Dist.CLIENT)
-//	public double getViewDistance()
-//	{
-//		return 10000;
-//	}
-
-	@Override
-	public AABB getRenderBoundingBox()
-	{
-		if (boundingBox == null)
-		{
-			boundingBox = super.getRenderBoundingBox().inflate(5);
-		}
-		return boundingBox;
 	}
 }

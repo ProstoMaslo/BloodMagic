@@ -1,14 +1,12 @@
 package wayoftime.bloodmagic.potion;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.effect.MobEffectCategory;
 
 public class PotionSuspended extends PotionBloodMagic
 {
-	public static List<LivingEntity> noGravityList = new ArrayList<>();
+	private static final String MARK = "bloodmagic:suspended";
 
 	public PotionSuspended()
 	{
@@ -16,21 +14,28 @@ public class PotionSuspended extends PotionBloodMagic
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity entity, int amplifier)
+	public boolean applyEffectTick(LivingEntity entity, int amplifier)
 	{
-		if (!noGravityList.contains(entity))
+		if (!entity.level().isClientSide && !entity.isNoGravity())
 		{
-			noGravityList.add(entity);
 			entity.setNoGravity(true);
-		} else if (entity.getEffect(this).getDuration() <= 1)
+			entity.getPersistentData().putBoolean(MARK, true);
+		}
+		return true;
+	}
+
+	/** Gives back the gravity this effect took, however the effect ended. Entities that never had any keep it that way. */
+	public static void restoreGravity(LivingEntity entity)
+	{
+		if (entity.getPersistentData().getBoolean(MARK))
 		{
-			noGravityList.remove(entity);
+			entity.getPersistentData().remove(MARK);
 			entity.setNoGravity(false);
 		}
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int duration, int amplifier)
+	public boolean shouldApplyEffectTickThisTick(int duration, int amplifier)
 	{
 		return true;
 	}

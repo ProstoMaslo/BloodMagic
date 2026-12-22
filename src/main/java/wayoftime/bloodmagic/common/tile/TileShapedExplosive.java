@@ -135,7 +135,7 @@ public class TileShapedExplosive extends TileExplosiveCharge
 							{
 								// Check protection before breaking - use strict mode to prevent breaking
 								// if owner is unknown (e.g., placed by dispenser) or offline
-								if (!BlockProtectionHelper.canBreakBlockStrict(level, blockpos, getOwnerUUID()))
+								if (!BlockProtectionHelper.canBreakBlock(level, blockpos, getOwnerUUID()))
 								{
 									continue;
 								}

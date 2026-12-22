@@ -109,21 +109,21 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 		NBTHelper.putString(stack, Constants.NBT.WORLD, worldKey);
 	}
 
-	public ResourceKey<Level> getStoredKey(ItemStack stack, Level world)
+	public ResourceKey<Level> getStoredKey(ItemStack stack)
 	{
-		if (!NBTHelper.hasTag(stack))
+		ResourceLocation world = ResourceLocation.tryParse(NBTHelper.read(stack).getString(Constants.NBT.WORLD));
+		if (world == null || world.getPath().isEmpty())
 		{
 			return null;
 		}
 
-		String worldKey = NBTHelper.read(stack).getString(Constants.NBT.WORLD);
-		ResourceKey<Level> registryKey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(worldKey));
+		ResourceKey<Level> registryKey = ResourceKey.create(Registries.DIMENSION, world);
 		return registryKey;
 	}
 
 	public Level getStoredWorld(ItemStack stack, Level world)
 	{
-		ResourceKey<Level> registryKey = getStoredKey(stack, world);
+		ResourceKey<Level> registryKey = getStoredKey(stack);
 		if (registryKey == null || world.getServer() == null)
 		{
 			return null;
@@ -137,7 +137,7 @@ public class ItemTeleposerFocus extends ItemBindableBase implements ITeleposerFo
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
-		ResourceKey<Level> storedKey = getStoredKey(stack, world);
+		ResourceKey<Level> storedKey = getStoredKey(stack);
 //		World storedWorld = getStoredWorld(stack, world);
 		if (storedKey != null)
 		{

@@ -2,7 +2,6 @@ package wayoftime.bloodmagic.common.tile;
 
 import net.minecraft.core.HolderLookup;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
-
 import com.google.common.base.Strings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -77,7 +76,7 @@ public class TileMasterRitualStone extends TileTicking implements IMasterRitualS
 		if (!isActive() && !isPowered() && isRedstoned() && getCurrentRitual() != null)
 		{
 			active = true;
-			ItemStack crystalStack = NBTHelper.checkNBT(ItemActivationCrystal.CrystalType.getStack(getCurrentRitual().getCrystalLevel()));
+			ItemStack crystalStack = ItemActivationCrystal.CrystalType.getStack(getCurrentRitual().getCrystalLevel());
 			BindableHelper.applyBinding(crystalStack, new Binding(owner, PlayerHelper.getUsernameFromUUID(owner)));
 			activateRitual(crystalStack, null, getCurrentRitual());
 			redstoned = false;

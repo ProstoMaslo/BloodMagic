@@ -232,7 +232,7 @@ public class TileVeinMineCharge extends TileExplosiveCharge
 					{
 						// Check protection before breaking - use strict mode to prevent breaking
 						// if owner is unknown (e.g., placed by dispenser) or offline
-						if (!BlockProtectionHelper.canBreakBlockStrict(level, blockPos, getOwnerUUID()))
+						if (!BlockProtectionHelper.canBreakBlock(level, blockPos, getOwnerUUID()))
 						{
 							continue;
 						}

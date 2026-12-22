@@ -1,9 +1,7 @@
 package wayoftime.bloodmagic.common.item.potion;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import net.minecraft.sounds.SoundEvents;
@@ -15,8 +13,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import wayoftime.bloodmagic.entity.projectile.EntityPotionFlask;
 import wayoftime.bloodmagic.recipe.EffectHolder;
@@ -88,9 +84,5 @@ public class ItemAlchemyFlaskThrowable extends ItemAlchemyFlask
 		}
 
 		setEffectsOfFlask(stack, effectList);
-		Collection<MobEffectInstance> instanceList = PotionUtils.getMobEffects(stack);
-
-		int color = instanceList.isEmpty() ? PotionUtils.getColor(Potions.WATER) : PotionUtils.getColor(instanceList);
-		NBTHelper.putInt(stack, "CustomPotionColor", color);
 	}
 }

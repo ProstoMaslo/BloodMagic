@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.items.IItemHandler;
 import javax.annotation.Nullable;
-
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -629,10 +629,8 @@ public class TileAlchemyTable extends TileInventory implements WorldlyContainer,
 					{
 						continue;
 					}
-					if (inputStack.hurt(1, level.random, null))
-					{
-						setItem(i, ItemStack.EMPTY);
-					}
+					inputStack.hurtAndBreak(1, (ServerLevel) level, null, item -> {
+					});
 					continue;
 				}
 

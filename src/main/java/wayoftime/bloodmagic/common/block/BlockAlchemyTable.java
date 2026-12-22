@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.common.block;
 
-import wayoftime.bloodmagic.BloodMagic;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 
+import wayoftime.bloodmagic.BloodMagic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -91,10 +93,10 @@ public class BlockAlchemyTable extends Block implements EntityBlock// implements
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		if (world.isClientSide)
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (tile instanceof TileAlchemyTable)
@@ -107,12 +109,12 @@ public class BlockAlchemyTable extends Block implements EntityBlock// implements
 				((ServerPlayer) player).openMenu((MenuProvider) tile, pos);
 			}
 
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 		}
 
 //			player.openGui(BloodMagic.instance, Constants.Gui.SOUL_FORGE_GUI, world, pos.getX(), pos.getY(), pos.getZ());
 
-		return InteractionResult.FAIL;
+		return ItemInteractionResult.FAIL;
 	}
 
 	@Override

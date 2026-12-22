@@ -77,12 +77,15 @@ public class RitualFullStomach extends Ritual
 			{
 				ItemStack stack = inventory.extractItem(i, 1, true);
 
-				if (!stack.isEmpty() && stack.getItem().components().has(DataComponents.FOOD))
+				if (!stack.isEmpty() && stack.has(DataComponents.FOOD))
 				{
-					FoodProperties food = stack.getItem().getFoodProperties();
+					FoodProperties food = stack.get(DataComponents.FOOD);
 
-					foodLevel = food.getNutrition();
-					storedSaturation = food.getSaturationModifier();
+					foodLevel = food.nutrition();
+					if (foodLevel <= 0)
+						continue;
+					// What the food gives in total, turned back into the share per point that eat() takes.
+					storedSaturation = food.saturation() / (foodLevel * 2.0f);
 					inventory.extractItem(i, 1, false);
 
 					masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));

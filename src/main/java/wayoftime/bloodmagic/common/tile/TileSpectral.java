@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
+import java.util.UUID;
+
+import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,9 +36,9 @@ public class TileSpectral extends TileBase
 		this(BloodMagicTileEntities.SPECTRAL_TYPE.get(), pos, state);
 	}
 
-	public static void createOrRefreshSpectralBlock(Level world, BlockPos pos)
+	public static void createOrRefreshSpectralBlock(Level world, BlockPos pos, @Nullable UUID owner)
 	{
-		if (world.isEmptyBlock(pos))
+		if (world.isClientSide || !world.isLoaded(pos) || world.isEmptyBlock(pos))
 		{
 			return;
 		}
@@ -43,7 +47,8 @@ public class TileSpectral extends TileBase
 
 		if (isFluidBlock(potentialFluidBlockState.getBlock()))
 		{
-			world.setBlock(pos, BloodMagicBlocks.SPECTRAL.get().defaultBlockState(), 3);
+			if (!BlockProtectionHelper.tryPlaceBlock(world, pos, BloodMagicBlocks.SPECTRAL.get().defaultBlockState(), owner))
+				return;
 			BlockEntity spectralTile = world.getBlockEntity(pos);
 			if (spectralTile instanceof TileSpectral)
 			{

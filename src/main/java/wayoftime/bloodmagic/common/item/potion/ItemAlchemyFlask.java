@@ -1,9 +1,9 @@
 package wayoftime.bloodmagic.common.item.potion;
 
+import wayoftime.bloodmagic.util.helper.PotionHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.minecraft.world.item.Item;
-
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
@@ -17,13 +17,11 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.recipe.EffectHolder;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -94,22 +92,7 @@ public class ItemAlchemyFlask extends Item
 
 	public ItemStack setEffectsOfFlask(ItemStack stack, Collection<MobEffectInstance> effects)
 	{
-		if (effects.isEmpty())
-		{
-			return stack;
-		} else
-		{
-			CompoundTag compoundnbt = NBTHelper.read(stack);
-			ListTag listnbt = new ListTag();
-
-			for (MobEffectInstance effectinstance : effects)
-			{
-				listnbt.add(effectinstance.save(new CompoundTag()));
-			}
-
-			NBTHelper.put(stack, "CustomPotionEffects", listnbt);
-			return stack;
-		}
+		return effects.isEmpty() ? stack : PotionHelper.setMobEffects(stack, effects);
 	}
 
 	public void setEffectHoldersOfFlask(ItemStack stack, List<EffectHolder> effects)
@@ -119,7 +102,6 @@ public class ItemAlchemyFlask extends Item
 			return;
 		} else
 		{
-			CompoundTag compoundnbt = NBTHelper.read(stack);
 			ListTag listnbt = new ListTag();
 
 			for (EffectHolder effectHolder : effects)
@@ -177,11 +159,11 @@ public class ItemAlchemyFlask extends Item
 
 		if (!worldIn.isClientSide)
 		{
-			for (MobEffectInstance effectinstance : PotionUtils.getMobEffects(stack))
+			for (MobEffectInstance effectinstance : PotionHelper.getMobEffects(stack))
 			{
-				if (effectinstance.getEffect().isInstantenous())
+				if (effectinstance.getEffect().value().isInstantenous())
 				{
-					effectinstance.getEffect().applyInstantenousEffect(playerentity, playerentity, entityLiving, effectinstance.getAmplifier(), 1.0D);
+					effectinstance.getEffect().value().applyInstantenousEffect(playerentity, playerentity, entityLiving, effectinstance.getAmplifier(), 1.0D);
 				} else
 				{
 					entityLiving.addEffect(new MobEffectInstance(effectinstance));

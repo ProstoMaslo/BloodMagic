@@ -37,7 +37,7 @@ public class ItemSigilBloodLight extends ItemSigilBase
 	@Override
 	public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected)
 	{
-		if (getCooldownRemainder(stack) > 0)
+		if (!worldIn.isClientSide && getCooldownRemainder(stack) > 0)
 			reduceCooldown(stack);
 	}
 
@@ -45,49 +45,31 @@ public class ItemSigilBloodLight extends ItemSigilBase
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.getItem() instanceof ISigil.Holding)
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, player);
 		if (PlayerHelper.isFakePlayer(player))
 			return InteractionResultHolder.fail(stack);
+		if (world.isClientSide || getCooldownRemainder(stack) > 0)
+			return InteractionResultHolder.pass(stack);
 
-		HitResult mop = getPlayerPOVHitResult(world, player, ClipContext.Fluid.NONE);
+		BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.NONE);
+		BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
+		boolean aimsAtBlock = hit.getType() == HitResult.Type.BLOCK;
+		if (aimsAtBlock && (!world.isEmptyBlock(pos) || !BlockProtectionHelper.canPlaceBlock(world, pos, player)))
+			return InteractionResultHolder.pass(stack);
+		if (!NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
+			return InteractionResultHolder.pass(stack);
 
-		if (getCooldownRemainder(stack) > 0)
-			return super.use(world, player, hand);
-
-		if (mop != null && mop.getType() == HitResult.Type.BLOCK)
+		if (aimsAtBlock)
 		{
-			BlockHitResult blockRayTrace = (BlockHitResult) mop;
-			BlockPos blockPos = blockRayTrace.getBlockPos().relative(blockRayTrace.getDirection());
-
-			if (world.isEmptyBlock(blockPos))
-			{
-				if (BlockProtectionHelper.tryPlaceBlock(world, blockPos, BloodMagicBlocks.BLOOD_LIGHT.get().defaultBlockState(), player))
-				{
-					if (!world.isClientSide)
-					{
-						SoulNetwork network = NetworkHelper.getSoulNetwork(getBinding(stack));
-						network.syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed()));
-					}
-					resetCooldown(stack);
-					player.swing(hand);
-				}
-				return super.use(world, player, hand);
-			}
+			world.setBlockAndUpdate(pos, BloodMagicBlocks.BLOOD_LIGHT.get().defaultBlockState());
+			player.swing(hand, true);
 		} else
 		{
-			if (!world.isClientSide)
-			{
-				SoulNetwork network = NetworkHelper.getSoulNetwork(getBinding(stack));
-				EntityBloodLight light = new EntityBloodLight(world, player);
-				light.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
-				world.addFreshEntity(light);
-				network.syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed()));
-			}
-			resetCooldown(stack);
+			EntityBloodLight light = new EntityBloodLight(world, player);
+			light.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);
+			world.addFreshEntity(light);
 		}
-
-		return super.use(world, player, hand);
+		resetCooldown(stack);
+		return InteractionResultHolder.pass(stack);
 	}
 
 	@Override

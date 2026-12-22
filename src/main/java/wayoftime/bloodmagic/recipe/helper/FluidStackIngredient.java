@@ -20,7 +20,7 @@ import java.util.function.Predicate;
 /** A fluid cost: any one of the listed fluids or fluid tags, each with its own amount. */
 public record FluidStackIngredient(List<Entry> entries) implements Predicate<FluidStack>
 {
-	public static final Codec<FluidStackIngredient> CODEC = ExtraCodecs.nonEmptyList(ExtraCodecs.compactListCodec(Entry.CODEC)).xmap(FluidStackIngredient::new, FluidStackIngredient::entries);
+	public static final Codec<FluidStackIngredient> CODEC = ExtraCodecs.nonEmptyList(Codec.withAlternative(Entry.CODEC.listOf(), Entry.CODEC, List::of)).xmap(FluidStackIngredient::new, FluidStackIngredient::entries);
 
 	public static FluidStackIngredient from(Fluid fluid, int amount)
 	{

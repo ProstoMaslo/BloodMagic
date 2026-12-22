@@ -25,7 +25,6 @@ import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.util.Utils;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 import wayoftime.bloodmagic.will.DemonWillHolder;
-
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -124,10 +123,9 @@ public class RitualLava extends Ritual
 			{
 				if (tile != null)
 				{
-					LazyOptional<IFluidHandler> capability = tile.getCapability(ForgeCapabilities.FLUID_HANDLER, null);
-					if (capability.isPresent())
+					IFluidHandler handler = Utils.getFluidHandler(tile, null);
+					if (handler != null)
 					{
-						IFluidHandler handler = capability.resolve().get();
 						double filled = handler.fill(new FluidStack(Fluids.LAVA, 1000), FluidAction.EXECUTE);
 
 						double ratio = filled / 1000;

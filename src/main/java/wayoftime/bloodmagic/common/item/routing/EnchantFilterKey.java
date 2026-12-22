@@ -1,20 +1,18 @@
 package wayoftime.bloodmagic.common.item.routing;
 
-import java.util.Map;
-
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class EnchantFilterKey implements IFilterKey
 {
-	private Enchantment enchantment;
+	private Holder<Enchantment> enchantment;
 	private int enchantLevel;
 	private boolean isFuzzy;
 	private int count;
 
-	public EnchantFilterKey(Enchantment enchantment, int enchantLevel, boolean isFuzzy, int count)
+	public EnchantFilterKey(Holder<Enchantment> enchantment, int enchantLevel, boolean isFuzzy, int count)
 	{
 		this.enchantment = enchantment;
 		this.enchantLevel = enchantLevel;
@@ -25,23 +23,7 @@ public class EnchantFilterKey implements IFilterKey
 	@Override
 	public boolean doesStackMatch(ItemStack testStack)
 	{
-		int level = 0;
-
-		if (testStack.getItem() == Items.ENCHANTED_BOOK)
-		{
-			Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(testStack);
-			if (enchants.containsKey(enchantment))
-			{
-				level = enchants.get(enchantment);
-			} else
-			{
-				return false;
-			}
-		} else
-		{
-			level = EnchantmentHelper.getItemEnchantmentLevel(enchantment, testStack);
-		}
-
+		int level = EnchantHelper.get(testStack).getOrDefault(enchantment, 0);
 		return isFuzzy ? level > 0 : level == enchantLevel;
 	}
 

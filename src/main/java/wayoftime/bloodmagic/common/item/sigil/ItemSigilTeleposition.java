@@ -57,12 +57,10 @@ public class ItemSigilTeleposition extends ItemSigilBase
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.getItem() instanceof ISigil.Holding)
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, player);
 		if (PlayerHelper.isFakePlayer(player))
 			return new InteractionResultHolder<>(InteractionResult.FAIL, stack);
 
-		if (world.isClientSide || isUnusable(stack))
+		if (world.isClientSide)
 		{
 			return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
 		}
@@ -70,14 +68,14 @@ public class ItemSigilTeleposition extends ItemSigilBase
 		Level storedWorld = getStoredWorld(stack, world);
 		if (storedWorld != null && storedWorld instanceof ServerLevel)
 		{
-			ResourceKey<Level> key = getStoredKey(stack, world);
+			ResourceKey<Level> key = getStoredKey(stack);
 			BlockPos telePos = getStoredPos(stack);
 			BlockEntity tile = storedWorld.getBlockEntity(telePos);
 			if (tile instanceof TileTeleposer)
 			{
+				if (!player.isCreative() && !NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
+					return InteractionResultHolder.fail(stack);
 				((TileTeleposer) tile).teleportPlayerToLocation((ServerLevel) storedWorld, player, key, telePos.getX() + 0.5, telePos.getY() + 1, telePos.getZ() + 0.5);
-				if (!player.isCreative())
-					this.setUnusable(stack, !NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess());
 
 				storedWorld.playSound(null, telePos.getX(), telePos.getY(), telePos.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);
 				world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);
@@ -94,9 +92,6 @@ public class ItemSigilTeleposition extends ItemSigilBase
 	{
 		ItemStack stack = context.getItemInHand();
 		// need this to work in holding sigil
-		if (stack.getItem() instanceof ISigil.Holding) {
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, context.getPlayer());
-		}
 		BlockPos pos = context.getClickedPos();
 		Level world = context.getLevel();
 		Player player = context.getPlayer();
@@ -159,9 +154,9 @@ public class ItemSigilTeleposition extends ItemSigilBase
 		NBTHelper.putString(stack, Constants.NBT.WORLD, worldKey);
 	}
 
-	public ResourceKey<Level> getStoredKey(ItemStack stack, Level world)
+	public ResourceKey<Level> getStoredKey(ItemStack stack)
 	{
-		if (!NBTHelper.hasTag(stack))
+		if (!NBTHelper.read(stack).contains(Constants.NBT.WORLD))
 		{
 			return null;
 		}
@@ -173,7 +168,7 @@ public class ItemSigilTeleposition extends ItemSigilBase
 
 	public Level getStoredWorld(ItemStack stack, Level world)
 	{
-		ResourceKey<Level> registryKey = getStoredKey(stack, world);
+		ResourceKey<Level> registryKey = getStoredKey(stack);
 		if (registryKey == null || world.getServer() == null)
 		{
 			return null;
@@ -187,7 +182,7 @@ public class ItemSigilTeleposition extends ItemSigilBase
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
-		ResourceKey<Level> storedKey = getStoredKey(stack, world);
+		ResourceKey<Level> storedKey = getStoredKey(stack);
 //		World storedWorld = getStoredWorld(stack, world);
 		if (storedKey != null)
 		{

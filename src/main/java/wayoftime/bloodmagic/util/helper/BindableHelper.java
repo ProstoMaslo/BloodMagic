@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.util.helper;
 
+import wayoftime.bloodmagic.ConfigManager;
+import net.minecraft.network.chat.Component;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
@@ -48,5 +51,22 @@ public class BindableHelper
 	{
 
 		NBTHelper.putString(stack, Constants.NBT.OWNER_UUID, ownerUUID);
+	}
+
+	/** Whether the player may spend the life essence behind the item: it is their own, or the server allows lending. */
+	public static boolean mayUse(Player player, ItemStack stack)
+	{
+		Binding binding = Binding.fromStack(stack);
+		return binding == null || binding.getOwnerId().equals(player.getUUID()) || !ConfigManager.COMMON.requireBindingOwner.get();
+	}
+
+	/** Like {@link #mayUse}, and tells the player why nothing happens. */
+	public static boolean checkUse(Player player, ItemStack stack)
+	{
+		if (mayUse(player, stack))
+			return true;
+		if (!player.level().isClientSide)
+			player.displayClientMessage(Component.translatable("chat.bloodmagic.boundToOther", Binding.fromStack(stack).getOwnerName()), true);
+		return false;
 	}
 }

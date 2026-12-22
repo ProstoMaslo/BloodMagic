@@ -1,10 +1,12 @@
 package wayoftime.bloodmagic.entity.projectile;
 
+import wayoftime.bloodmagic.util.helper.Actors;
+import net.minecraft.world.phys.BlockHitResult;
+
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -44,33 +46,33 @@ public class EntitySoulSnare extends ThrowableItemProjectile
 	}
 
 	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return NetworkHooks.getEntitySpawningPacket(this);
-	}
-
-	/**
-	 * Called when the arrow hits an entity
-	 */
 	protected void onHitEntity(EntityHitResult result)
 	{
 		Entity entity = result.getEntity();
-		if (entity == this.getOwner() || this.tickCount < 2 || getCommandSenderWorld().isClientSide)
+		if (entity == this.getOwner() || this.tickCount < 2 || !(this.level() instanceof ServerLevel level))
 			return;
 
-		if (entity instanceof LivingEntity livingEntity)
+		if (entity instanceof LivingEntity livingEntity && Actors.mayAffect(level, Actors.ownerOf(this), livingEntity))
 		{
-			livingEntity.addEffect(new MobEffectInstance(BloodMagicPotions.SOUL_SNARE, 300, 0));
-			livingEntity.hurt(livingEntity.damageSources().thrown(this, this.getOwner()), (float) 0);
+			livingEntity.addEffect(new MobEffectInstance(BloodMagicPotions.SOUL_SNARE, 300, 0), this.getOwner());
+			livingEntity.hurt(livingEntity.damageSources().thrown(this, this.getOwner()), 0);
 		}
 
-		this.removeAfterChangingDimensions();
+		this.discard();
+	}
+
+	@Override
+	protected void onHitBlock(BlockHitResult result)
+	{
+		super.onHitBlock(result);
+		if (!this.level().isClientSide)
+			this.discard();
 	}
 
 	@OnlyIn(Dist.CLIENT)
 	private ParticleOptions makeParticle()
 	{
-		ItemStack itemstack = this.getItemRaw();
+		ItemStack itemstack = this.getItem();
 		return (ParticleOptions) (itemstack.isEmpty() ? ParticleTypes.ITEM_SNOWBALL
 				: new ItemParticleOption(ParticleTypes.ITEM, itemstack));
 	}

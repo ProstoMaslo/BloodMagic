@@ -1,6 +1,5 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
@@ -46,9 +45,8 @@ public class ItemSigilSuppression extends ItemSigilToggleableBase
 					}
 
 					BlockPos blockPos = new BlockPos(x + i, y + j, z + k);
-					BlockState state = world.getBlockState(blockPos);
-
-					TileSpectral.createOrRefreshSpectralBlock(world, blockPos);
+	
+					TileSpectral.createOrRefreshSpectralBlock(world, blockPos, player.getUUID());
 
 //					if (Utils.isBlockLiquid(state) && world.getTileEntity(blockPos) == null)
 //						

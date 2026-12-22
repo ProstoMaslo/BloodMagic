@@ -1,13 +1,17 @@
 package wayoftime.bloodmagic.common.item.soul;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
+import net.neoforged.neoforge.event.entity.player.CriticalHitEvent;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.core.Holder;
+import javax.annotation.Nullable;
+import wayoftime.bloodmagic.util.helper.Actors;
+import wayoftime.bloodmagic.util.ClientAccess;
+import wayoftime.bloodmagic.BloodMagic;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -19,7 +23,6 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -48,7 +51,6 @@ import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.will.PlayerDemonWillHandler;
-
 import java.util.*;
 
 public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMultiWillTool
@@ -79,11 +81,12 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 	public final static double baseAttackDamage = 4;
 	public final static double baseAttackSpeed = -3;
 	public final static int durabilityFromMob = 2;
-	private static Map<UUID, Boolean> hitMap = new HashMap<UUID, Boolean>();
+	private static final String SCALE_TAG = "bloodmagic:scythe_scale";
+	private static final float MIN_SWING_SCALE = 0.3F;
 
 	public ItemSentientScythe()
 	{
-		super(BMItemTier.SENTIENT, (int) baseAttackDamage, (float) baseAttackSpeed, new Item.Properties().durability(520));
+		super(BMItemTier.SENTIENT, new Item.Properties().durability(520));
 //		super(RegistrarBloodMagicItems.SOUL_TOOL_MATERIAL, 8.0F, 3.1F);
 	}
 
@@ -94,9 +97,15 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 	}
 
 	@Override
-	public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment)
+	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment)
 	{
-		return enchantment == Enchantments.SHARPNESS || enchantment.category.canEnchant(stack.getItem());
+		return enchantment.is(Enchantments.SHARPNESS) || super.supportsEnchantment(stack, enchantment);
+	}
+
+	@Override
+	public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment)
+	{
+		return enchantment.is(Enchantments.SHARPNESS) || super.isPrimaryItemFor(stack, enchantment);
 	}
 
 	@Override
@@ -201,315 +210,81 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		}
 	}
 
-//	public void onLeftClickAir(ItemStack stack, LivingEntity attacker)
-//	{
-//		if (attacker instanceof PlayerEntity)
-//		{
-//			PlayerEntity attackerPlayer = (PlayerEntity) attacker;
-//			this.recalculatePowers(stack, attackerPlayer.getEntityWorld(), attackerPlayer);
-//			EnumDemonWillType type = this.getCurrentType(stack);
-//			double will = PlayerDemonWillHandler.getTotalDemonWill(type, attackerPlayer);
-//			int willBracket = this.getLevel(stack, will);
-//
-//			this.recalculatePowers(stack, attacker.world, attackerPlayer);
-//
-////			applyEffectToEntity(type, willBracket, target, attackerPlayer);
-//
-//			attackEntitiesInAreaExcludingEntity(stack, attackerPlayer, type, willBracket);
-//		}
-//	}
-
+	/** A swing that hits nothing directly still cuts through whatever stands in front of the player. */
 	@Override
-	public boolean onEntitySwing(ItemStack stack, LivingEntity attacker)
+	public boolean onEntitySwing(ItemStack stack, LivingEntity attacker, InteractionHand hand)
 	{
-		if (attacker instanceof Player)
+		if (attacker instanceof ServerPlayer player && hand == InteractionHand.MAIN_HAND)
 		{
-			UUID id = attacker.getUUID();
-			Player attackerPlayer = (Player) attacker;
-			this.recalculatePowers(stack, attackerPlayer.getCommandSenderWorld(), attackerPlayer);
-			EnumDemonWillType type = this.getCurrentType(stack);
-			double will = PlayerDemonWillHandler.getTotalDemonWill(type, attackerPlayer);
-			int willBracket = this.getLevel(stack, will);
-
-			this.recalculatePowers(stack, attacker.level(), attackerPlayer);
-
-//			applyEffectToEntity(type, willBracket, target, attackerPlayer);
-			hitMap.put(id, true);
-
-			float f2 = ((Player) attacker).getAttackStrengthScale(0.5F);
-			int attackCount = attackEntitiesInAreaExcludingEntity(stack, attackerPlayer, type, willBracket, null, f2);
-			if (attackCount > 0)
-			{
-				stack.hurtAndBreak(durabilityFromMob, attacker, (entity) -> {
-					entity.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-				});
-			}
-
-			hitMap.remove(id);
-
+			float scale = player.getAttackStrengthScale(0.5F);
+			this.recalculatePowers(stack, player.level(), player);
+			// A swing packet can be sent as often as a client likes; only a recovered one does anything.
+			if (scale >= MIN_SWING_SCALE && sweep(stack, player, null, scale) > 0)
+				stack.hurtAndBreak(durabilityFromMob, player, EquipmentSlot.MAINHAND);
 		}
 		return false;
 	}
 
-	public int attackEntitiesInAreaExcludingEntity(ItemStack stack, Player attacker, EnumDemonWillType type, int willBracket, LivingEntity attackedEntity, float scale)
+	/** Remembers how charged the attack was: by the time the hit lands the game has already reset it. */
+	private void rememberScale(Player player)
 	{
-//		System.out.println("Is client: " + attacker.world.isRemote);
-		double verticalRange = 2;
-		double horizontalRange = 2;
-		double range = 2;
+		player.getPersistentData().putFloat(SCALE_TAG, player.getAttackStrengthScale(0.5F));
+	}
 
-		int count = 0;
+	/**
+	 * Hits everything around the target, or in front of the player if there is none. Each hit is a separate attack:
+	 * its damage doesn't depend on the ones before, and a protection mod can refuse it on its own.
+	 */
+	private int sweep(ItemStack stack, ServerPlayer attacker, @Nullable LivingEntity target, float scale)
+	{
+		ServerLevel level = attacker.serverLevel();
+		AABB area = target != null ? target.getBoundingBox().expandTowards(2, 2, 2) : AABB.ofSize(attacker.getEyePosition().add(attacker.getLookAngle().scale(2)), 4, 4, 4);
+		EnumDemonWillType type = this.getCurrentType(stack);
+		int willBracket = this.getLevel(stack, PlayerDemonWillHandler.getTotalDemonWill(type, attacker));
 
-		AABB aabb = null;
-		List<Entity> list = null;
-
-		if (attackedEntity != null)
-		{
-			aabb = attackedEntity.getBoundingBox().expandTowards(horizontalRange, verticalRange, horizontalRange);
-			list = attacker.level().getEntities(attackedEntity, aabb, EntitySelector.ENTITY_STILL_ALIVE);
-		} else
-		{
-			Vec3 eyeVec = attacker.getEyePosition(1).add(attacker.getLookAngle().scale(range));
-			aabb = new AABB(eyeVec.x() - horizontalRange, eyeVec.y() - verticalRange, eyeVec.z() - horizontalRange, eyeVec.x() + horizontalRange, eyeVec.y() + verticalRange, eyeVec.z() + horizontalRange);
-//			List<Entity> list = attacker.world.getEntitiesInAABBexcluding(attacker, aabb, EntityPredicates.IS_ALIVE);
-			list = attacker.level().getEntities(attacker, aabb, EntitySelector.ENTITY_STILL_ALIVE);
-		}
-
-		list = attacker.level().getEntitiesOfClass(Entity.class, aabb);
-
-		// TODO: check if we actually hit something first, 'kay?
-		float f = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE);
-
-//		float f2 = attacker.getAttackStrengthScale(0.5F);
-		float f2 = scale;
-//		System.out.println("f2: " + f2);
-//		float f2 = 1;
-		f = f * (0.2F + f2 * f2 * 0.8F);
-		f *= f2;
+		float base = (float) attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * (0.2F + scale * scale * 0.8F) * scale;
+		boolean charged = scale > 0.9F;
+		boolean sprinting = attacker.isSprinting() && charged;
+		boolean falling = charged && !attacker.isSprinting() && attacker.fallDistance > 0.0F && !attacker.onGround() && !attacker.onClimbable() && !attacker.isInWater() && !attacker.hasEffect(MobEffects.BLINDNESS) && !attacker.isPassenger();
 		attacker.resetAttackStrengthTicker();
-//		f *= 5;
 
-		boolean flag1 = false;
-		int i = 0;
-		i = i + EnchantmentHelper.getKnockbackBonus(attacker);
-		boolean flag = f2 > 0.9F;
-
-		if (attacker.isSprinting() && flag)
+		int hits = 0;
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, area, EntitySelector.LIVING_ENTITY_STILL_ALIVE))
 		{
-			attacker.level().playSound((Player) null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, attacker.getSoundSource(), 1.0F, 1.0F);
-			++i;
-			flag1 = true;
-		}
-
-		boolean didHit = false;
-		boolean strongAttackHit = false;
-		boolean weakAttackHit = false;
-		boolean noDamageHit = false;
-
-		for (Entity targetEntity : list)
-		{
-			if (targetEntity.equals(attacker))
-			{
+			if (victim == attacker || victim == target || !victim.isAttackable() || victim.skipAttackInteraction(attacker) || !attacker.hasLineOfSight(victim) || !Actors.mayAffect(level, attacker.getUUID(), victim))
 				continue;
-			}
 
-			if (targetEntity.isAttackable())
-			{
-				if (!targetEntity.skipAttackInteraction(attacker))
-				{
-					float f1;
-					if (targetEntity instanceof LivingEntity)
-					{
-						f1 = EnchantmentHelper.getDamageBonus(stack, ((LivingEntity) targetEntity).getMobType());
-					} else
-					{
-						f1 = EnchantmentHelper.getDamageBonus(stack, MobType.UNDEFINED);
-					}
+			DamageSource source = level.damageSources().playerAttack(attacker);
+			CriticalHitEvent crit = CommonHooks.fireCriticalHit(attacker, victim, falling, falling ? 1.5F : 1.0F);
+			float damage = EnchantmentHelper.modifyDamage(level, stack, victim, source, base) - base;
+			damage = damage * scale + (crit.isCriticalHit() ? base * crit.getDamageMultiplier() : base);
+			if (damage <= 0)
+				continue;
 
-					f1 = f1 * f2;
+			float health = victim.getHealth();
+			if (!victim.hurt(source, damage))
+				continue;
 
-					if (f > 0.0F || f1 > 0.0F)
-					{
-						boolean flag2 = flag && attacker.fallDistance > 0.0F && !attacker.onGround() && !attacker.onClimbable() && !attacker.isInWater() && !attacker.hasEffect(MobEffects.BLINDNESS) && !attacker.isPassenger() && targetEntity instanceof LivingEntity;
-						flag2 = flag2 && !attacker.isSprinting();
-						net.minecraftforge.event.entity.player.CriticalHitEvent hitResult = net.minecraftforge.common.CommonHooks.getCriticalHit(attacker, targetEntity, flag2, flag2
-								? 1.5F
-								: 1.0F);
-						flag2 = hitResult != null;
-						if (flag2)
-						{
-							f *= hitResult.getDamageModifier();
-						}
+			hits++;
+			float knockback = EnchantmentHelper.modifyKnockback(level, stack, victim, source, (float) attacker.getAttributeValue(Attributes.ATTACK_KNOCKBACK)) + (sprinting ? 1 : 0);
+			if (knockback > 0)
+				victim.knockback(knockback * 0.5F, Mth.sin(attacker.getYRot() * Mth.DEG_TO_RAD), -Mth.cos(attacker.getYRot() * Mth.DEG_TO_RAD));
+			if (crit.isCriticalHit())
+				attacker.crit(victim);
 
-						f = f + f1;
-						boolean flag3 = false;
-						double d0 = (double) (attacker.walkDist - attacker.walkDistO);
-
-						float f4 = 0.0F;
-						boolean flag4 = false;
-						int j = EnchantmentHelper.getFireAspect(attacker);
-						if (targetEntity instanceof LivingEntity)
-						{
-							f4 = ((LivingEntity) targetEntity).getHealth();
-							if (j > 0 && !targetEntity.isOnFire())
-							{
-								flag4 = true;
-								targetEntity.setSecondsOnFire(1);
-							}
-						}
-
-						Vec3 vector3d = targetEntity.getDeltaMovement();
-
-						boolean flag5 = targetEntity.hurt(targetEntity.damageSources().playerAttack(attacker), f);
-
-						count++;
-						if (flag5)
-						{
-							didHit = true;
-							if (i > 0)
-							{
-								if (targetEntity instanceof LivingEntity)
-								{
-									((LivingEntity) targetEntity).knockback((float) i * 0.5F, (double) Mth.sin(attacker.getYRot() * ((float) Math.PI / 180F)), (double) (-Mth.cos(attacker.getYRot() * ((float) Math.PI / 180F))));
-								} else
-								{
-									targetEntity.push((double) (-Mth.sin(attacker.getYRot() * ((float) Math.PI / 180F)) * (float) i * 0.5F), 0.1D, (double) (Mth.cos(attacker.getYRot() * ((float) Math.PI / 180F)) * (float) i * 0.5F));
-								}
-
-							}
-
-//							if (flag3)
-//							{
-//								float f3 = 1.0F + EnchantmentHelper.getSweepingDamageRatio(attacker) * f;
-//
-//								for (LivingEntity livingentity : this.world.getEntitiesWithinAABB(LivingEntity.class, targetEntity.getBoundingBox().grow(1.0D, 0.25D, 1.0D)))
-//								{
-//									if (livingentity != this && livingentity != targetEntity && !this.isOnSameTeam(livingentity) && (!(livingentity instanceof ArmorStandEntity) || !((ArmorStandEntity) livingentity).hasMarker()) && this.getDistanceSq(livingentity) < 9.0D)
-//									{
-//										livingentity.applyKnockback(0.4F, (double) MathHelper.sin(this.rotationYaw * ((float) Math.PI / 180F)), (double) (-MathHelper.cos(this.rotationYaw * ((float) Math.PI / 180F))));
-//										livingentity.attackEntityFrom(DamageSource.causePlayerDamage(this), f3);
-//									}
-//								}
-//
-//								this.world.playSound((PlayerEntity) null, this.getPosX(), this.getPosY(), this.getPosZ(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, this.getSoundCategory(), 1.0F, 1.0F);
-//								this.spawnSweepParticles();
-//							}
-
-							attacker.sweepAttack();
-
-							if (targetEntity instanceof ServerPlayer && targetEntity.hurtMarked)
-							{
-								((ServerPlayer) targetEntity).connection.send(new ClientboundSetEntityMotionPacket(targetEntity));
-								targetEntity.hurtMarked = false;
-								targetEntity.setDeltaMovement(vector3d);
-							}
-
-							if (flag2)
-							{
-								attacker.crit(targetEntity);
-							}
-
-							if (!flag2 && !flag3)
-							{
-								if (flag)
-								{
-									strongAttackHit = true;
-								} else
-								{
-									weakAttackHit = true;
-								}
-							}
-
-							if (f1 > 0.0F)
-							{
-								attacker.magicCrit(targetEntity);
-							}
-
-							attacker.setLastHurtMob(targetEntity);
-							if (targetEntity instanceof LivingEntity)
-							{
-								EnchantmentHelper.doPostHurtEffects((LivingEntity) targetEntity, attacker);
-							}
-
-							EnchantmentHelper.doPostDamageEffects(attacker, targetEntity);
-							ItemStack itemstack1 = stack;
-							Entity entity = targetEntity;
-//							if (targetEntity instanceof EnderDragonPartEntity)
-//							{
-//								entity = ((EnderDragonPartEntity) targetEntity).dragon;
-//							}
-
-							if (!attacker.level().isClientSide && !itemstack1.isEmpty() && entity instanceof LivingEntity)
-							{
-								ItemStack copy = itemstack1.copy();
-								itemstack1.hurtEnemy((LivingEntity) entity, attacker);
-								if (itemstack1.isEmpty())
-								{
-									net.neoforged.neoforge.event.EventHooks.onPlayerDestroyItem(attacker, copy, InteractionHand.MAIN_HAND);
-									attacker.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-								}
-							}
-
-							if (targetEntity instanceof LivingEntity)
-							{
-								float f5 = f4 - ((LivingEntity) targetEntity).getHealth();
-								attacker.awardStat(Stats.DAMAGE_DEALT, Math.round(f5 * 10.0F));
-								if (j > 0)
-								{
-									targetEntity.setSecondsOnFire(j * 4);
-								}
-
-								if (attacker.level() instanceof ServerLevel && f5 > 2.0F)
-								{
-									int k = (int) ((double) f5 * 0.5D);
-									((ServerLevel) attacker.level()).sendParticles(ParticleTypes.DAMAGE_INDICATOR, targetEntity.getX(), targetEntity.getY(0.5D), targetEntity.getZ(), k, 0.1D, 0.0D, 0.1D, 0.2D);
-								}
-
-								applyEffectToEntity(type, willBracket, (LivingEntity) targetEntity, attacker);
-							}
-
-						} else
-						{
-							noDamageHit = true;
-							if (flag4)
-							{
-								targetEntity.clearFire();
-							}
-						}
-					}
-
-				}
-			}
+			attacker.setLastHurtMob(victim);
+			EnchantmentHelper.doPostAttackEffects(level, victim, source);
+			attacker.awardStat(Stats.DAMAGE_DEALT, Math.round((health - victim.getHealth()) * 10.0F));
+			applyEffectToEntity(type, willBracket, victim, attacker);
 		}
 
-		if (didHit)
+		if (hits > 0)
 		{
-			if (flag1)
-			{
-				attacker.setDeltaMovement(attacker.getDeltaMovement().multiply(0.6D, 1.0D, 0.6D));
-				attacker.setSprinting(false);
-			}
-
+			attacker.sweepAttack();
 			attacker.causeFoodExhaustion(0.1F);
-
-			attacker.level().playSound((Player) null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, attacker.getSoundSource(), 1.0F, 1.0F);
+			level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, attacker.getSoundSource(), 1.0F, 1.0F);
 		}
-
-		if (noDamageHit)
-		{
-			attacker.level().playSound((Player) null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, attacker.getSoundSource(), 1.0F, 1.0F);
-		}
-
-		if (strongAttackHit)
-		{
-			attacker.level().playSound((Player) null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, attacker.getSoundSource(), 1.0F, 1.0F);
-		}
-		if (weakAttackHit)
-		{
-			attacker.level().playSound((Player) null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, attacker.getSoundSource(), 1.0F, 1.0F);
-		}
-
-		return count;
+		return hits;
 	}
 
 	public void applyEffectToEntity(EnumDemonWillType type, int willBracket, LivingEntity target, Player attacker)
@@ -539,43 +314,24 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 	@Override
 	public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker)
 	{
-
-//		if (super.hitEntity(stack, target, attacker))
-//		{
-		if (attacker instanceof Player)
+		if (attacker instanceof ServerPlayer player)
 		{
+			this.recalculatePowers(stack, player.level(), player);
+			EnumDemonWillType type = this.getCurrentType(stack);
+			applyEffectToEntity(type, this.getLevel(stack, PlayerDemonWillHandler.getTotalDemonWill(type, player)), target, player);
 
-			UUID id = attacker.getUUID();
-
-			Player attackerPlayer = (Player) attacker;
-
-//			System.out.println("Hit map: " + hitMap.containsKey(id));
-
-			if (hitMap.containsKey(id) && hitMap.get(id))
-			{
-				EnumDemonWillType type = this.getCurrentType(stack);
-				double will = PlayerDemonWillHandler.getTotalDemonWill(type, attackerPlayer);
-				int willBracket = this.getLevel(stack, will);
-				applyEffectToEntity(type, willBracket, target, attackerPlayer);
-			} else
-			{
-				this.recalculatePowers(stack, attackerPlayer.getCommandSenderWorld(), attackerPlayer);
-				EnumDemonWillType type = this.getCurrentType(stack);
-				double will = PlayerDemonWillHandler.getTotalDemonWill(type, attackerPlayer);
-				int willBracket = this.getLevel(stack, will);
-				hitMap.put(id, true);
-				stack.hurtAndBreak(durabilityFromMob, attacker, (entity) -> {
-					entity.broadcastBreakEvent(EquipmentSlot.MAINHAND);
-				});
-				this.attackEntitiesInAreaExcludingEntity(stack, attackerPlayer, type, willBracket, target, 1);
-				hitMap.remove(id);
-			}
+			float scale = player.getPersistentData().getFloat(SCALE_TAG);
+			player.getPersistentData().remove(SCALE_TAG);
+			if (scale >= MIN_SWING_SCALE)
+				sweep(stack, player, target, scale);
 		}
-
 		return true;
-//		}
+	}
 
-//		return false;
+	@Override
+	public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker)
+	{
+		stack.hurtAndBreak(durabilityFromMob, attacker, EquipmentSlot.MAINHAND);
 	}
 
 	@Override
@@ -589,7 +345,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 			return EnumDemonWillType.DEFAULT;
 		}
 
-		return EnumDemonWillType.valueOf(tag.getString(Constants.NBT.WILL_TYPE).toUpperCase(Locale.ROOT));
+		return Objects.requireNonNullElse(EnumDemonWillType.getType(tag.getString(Constants.NBT.WILL_TYPE)), EnumDemonWillType.DEFAULT);
 	}
 
 	public void setCurrentType(ItemStack stack, EnumDemonWillType type)
@@ -636,12 +392,13 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 			return;
 
 		EnumDemonWillType type = getCurrentType(stack);
-		Player player = Minecraft.getInstance().player;
+		Player player = ClientAccess.get().player();
 		double will = player != null ? PlayerDemonWillHandler.getTotalDemonWill(type, player) : 0;
 		int level = getLevel(stack, will);
 
 		SentientTooltipHelper.appendSentientTooltip(
 				tooltip,
+				flag,
 				"tooltip.bloodmagic.sentientScythe.desc",
 				type,
 				level,
@@ -656,6 +413,7 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 	@Override
 	public boolean onLeftClickEntity(ItemStack stack, Player player, Entity entity)
 	{
+		rememberScale(player);
 		recalculatePowers(stack, player.getCommandSenderWorld(), player);
 
 		double drain = this.getDrainOfActivatedSword(stack);
@@ -722,20 +480,16 @@ public class ItemSentientScythe extends HoeItem implements IDemonWillWeapon, IMu
 		return soulList;
 	}
 
-	// TODO: Change attack speed.
+	/** Depends on how much will the player carries, so it is worked out per stack and not stored on the item. */
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-		if (slot == EquipmentSlot.MAINHAND)
-		{
-			multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", this.getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.MAX_HEALTH, new AttributeModifier(new UUID(0, 31818145), "Weapon modifier", this.getHealthBonusOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(new UUID(0, 4218052), "Weapon modifier", this.getSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-		}
-
-		return multimap;
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.MAX_HEALTH, new AttributeModifier(BloodMagic.rl("sentient_health"), getHealthBonusOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(BloodMagic.rl("sentient_speed"), getSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build();
 	}
 
 	public double getDamageOfActivatedSword(ItemStack stack)

@@ -1,13 +1,11 @@
 package wayoftime.bloodmagic.compat.patchouli.processors;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;
-
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,12 +31,14 @@ import wayoftime.bloodmagic.recipe.RecipeTartaricForge;
 public class TartaricForgeProcessor implements IComponentProcessor
 {
 	private RecipeTartaricForge recipe;
+	private ResourceLocation recipeId;
 
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		ResourceLocation id = ResourceLocation.parse(variables.get("recipe").asString());
-		Optional<? extends Recipe<?>> recipeHandler = Minecraft.getInstance().level.getRecipeManager().byKey(id);
+		ResourceLocation id = ResourceLocation.parse(variables.get("recipe", level.registryAccess()).asString());
+		recipeId = id;
+		Optional<? extends Recipe<?>> recipeHandler = level.getRecipeManager().byKey(id).map(RecipeHolder::value);
 		if (recipeHandler.isPresent())
 		{
 			Recipe<?> recipe = recipeHandler.get();
@@ -65,7 +65,7 @@ public class TartaricForgeProcessor implements IComponentProcessor
 			int index = Integer.parseInt(key.substring(5)) - 1;
 			if (recipe.getInput().size() > index)
 			{
-				return IVariable.wrapList(Arrays.stream(recipe.getInput().get(index).getItems()).map(IVariable::from).collect(Collectors.toList()));
+				return IVariable.wrapList(Arrays.stream(recipe.getInput().get(index).getItems()).map(item -> IVariable.from(item, level.registryAccess())).collect(Collectors.toList()), level.registryAccess());
 			} else
 			{
 				return null;
@@ -74,7 +74,7 @@ public class TartaricForgeProcessor implements IComponentProcessor
 		switch (key)
 		{
 		case "output":
-			return IVariable.from(recipe.getOutput());
+			return IVariable.from(recipe.getOutput(), level.registryAccess());
 		case "willrequired":
 			return IVariable.wrap(recipe.getMinimumSouls());
 		case "willdrain":
@@ -82,26 +82,26 @@ public class TartaricForgeProcessor implements IComponentProcessor
 		case "will":
 			if (recipe.getMinimumSouls() <= 1)
 			{
-				return IVariable.from(new ItemStack(BloodMagicItems.MONSTER_SOUL_RAW.get()));
+				return IVariable.from(new ItemStack(BloodMagicItems.MONSTER_SOUL_RAW.get()), level.registryAccess());
 			} else if (recipe.getMinimumSouls() <= 64)
 			{
-				return IVariable.from(new ItemStack(BloodMagicItems.PETTY_GEM.get()));
+				return IVariable.from(new ItemStack(BloodMagicItems.PETTY_GEM.get()), level.registryAccess());
 			} else if (recipe.getMinimumSouls() <= 256)
 			{
-				return IVariable.from(new ItemStack(BloodMagicItems.LESSER_GEM.get()));
+				return IVariable.from(new ItemStack(BloodMagicItems.LESSER_GEM.get()), level.registryAccess());
 			} else if (recipe.getMinimumSouls() <= 1024)
 			{
-				return IVariable.from(new ItemStack(BloodMagicItems.COMMON_GEM.get()));
+				return IVariable.from(new ItemStack(BloodMagicItems.COMMON_GEM.get()), level.registryAccess());
 			} else if (recipe.getMinimumSouls() <= 4096)
 			{
-				return IVariable.from(new ItemStack(BloodMagicItems.GREATER_GEM.get()));
+				return IVariable.from(new ItemStack(BloodMagicItems.GREATER_GEM.get()), level.registryAccess());
 				// } else if (recipe.getMinimumSouls() <= 16384) {
-				// return IVariable.from(new ItemStack(BloodMagicItems.GRAND_GEM.get()));
+				// return IVariable.from(new ItemStack(BloodMagicItems.GRAND_GEM.get()), level.registryAccess());
 				// }
 			} else
 			{
-				LogManager.getLogger().warn("Guidebook could not find a large enough Tartaric Gem for {}", recipe.getId());
-				return IVariable.from(new ItemStack(Items.BARRIER));
+				LogManager.getLogger().warn("Guidebook could not find a large enough Tartaric Gem for {}", recipeId);
+				return IVariable.from(new ItemStack(Items.BARRIER), level.registryAccess());
 
 			}
 		default:

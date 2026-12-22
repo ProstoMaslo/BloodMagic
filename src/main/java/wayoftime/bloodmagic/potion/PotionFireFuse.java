@@ -17,11 +17,11 @@ public class PotionFireFuse extends PotionBloodMagic
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity entity, int amplifier)
+	public boolean applyEffectTick(LivingEntity entity, int amplifier)
 	{
 		if (entity.level().isClientSide)
 		{
-			return;
+			return true;
 		}
 
 		RandomSource random = entity.level().random;
@@ -31,15 +31,16 @@ public class PotionFireFuse extends PotionBloodMagic
 
 		if (entity.getEffect(BloodMagicPotions.FIRE_FUSE).getDuration() <= 3)
 		{
-			Level.ExplosionInteraction explosion$mode = net.neoforged.neoforge.event.EventHooks.getMobGriefingEvent(entity.level(), entity)
+			Level.ExplosionInteraction explosion$mode = net.neoforged.neoforge.event.EventHooks.canEntityGrief(entity.level(), entity)
 					? Level.ExplosionInteraction.TNT
 					: Level.ExplosionInteraction.NONE;
 			entity.getCommandSenderWorld().explode(null, entity.getX(), entity.getY(), entity.getZ(), radius, false, explosion$mode);
 		}
+		return true;
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int duration, int amplifier)
+	public boolean shouldApplyEffectTickThisTick(int duration, int amplifier)
 	{
 		return true;
 	}

@@ -1,9 +1,8 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.RegistryHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Button.OnPress;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +17,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
@@ -26,7 +24,6 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
-import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
 import wayoftime.bloodmagic.common.item.inventory.DataFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
@@ -36,7 +33,6 @@ import wayoftime.bloodmagic.common.routing.IItemFilter;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -117,12 +113,12 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
             public void setStackInSlot(int slot, @NotNull ItemStack contentStack) {
                 super.setStackInSlot(slot, contentStack);
                 // save NBT here, ALSO print the NBT here to make sure it gets the ghost size on server side!
-                tag.put(Constants.NBT.ITEM_INVENTORY, this.serializeNBT());
+                tag.put(Constants.NBT.ITEM_INVENTORY, this.serializeNBT(RegistryHelper.lookup()));
                 NBTHelper.setTag(stack, tag);
             }
         };
 
-        filterInv.deserializeNBT(tag.getCompound(Constants.NBT.ITEM_INVENTORY));
+        filterInv.deserializeNBT(RegistryHelper.lookup(), tag.getCompound(Constants.NBT.ITEM_INVENTORY));
         // tag.getInt returns 0 if its not there. we only save on change, so screens without a button still have no NBT for it
         if (tag.contains(Constants.NBT.SELECTED_SLOT)) {
             content.set(DATA_SLOT, tag.getInt(Constants.NBT.SELECTED_SLOT));
@@ -131,9 +127,9 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
         }
         content.set(DATA_BWLIST, tag.getInt(Constants.NBT.BLACKWHITELIST));
         for (int i = 0; i < 9; i++) {
-            content.set(DATA_TAG + i, tag.getInt(Constants.NBT.ITEMTAG));
-            content.set(DATA_ENCHANT + i, tag.getInt(Constants.NBT.ENCHANT));
-            content.set(DATA_ENCHANT_LVL + i, tag.getInt(Constants.NBT.ENCHANT_LVL));
+            content.set(DATA_TAG + i, tag.getInt(Constants.NBT.ITEMTAG + i));
+            content.set(DATA_ENCHANT + i, tag.getInt(Constants.NBT.ENCHANT + i));
+            content.set(DATA_ENCHANT_LVL + i, tag.getInt(Constants.NBT.ENCHANT_LVL + i));
         }
 
         DataFilter data = new DataFilter(content) {
@@ -219,7 +215,7 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 
     public static InventoryFilter getInv(ItemStack filterStack) {
         InventoryFilter ret = new InventoryFilter(9);
-        ret.deserializeNBT(NBTHelper.read(filterStack).getCompound(Constants.NBT.ITEM_INVENTORY));
+        ret.deserializeNBT(RegistryHelper.lookup(), NBTHelper.read(filterStack).getCompound(Constants.NBT.ITEM_INVENTORY));
         return ret;
     }
 
@@ -295,40 +291,9 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 
 			CompoundTag tag = NBTHelper.read(filterStack);
 
-            tag.put(Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
+            tag.put(Constants.NBT.ITEM_INVENTORY, inv.serializeNBT(RegistryHelper.lookup()));
             NBTHelper.setTag(filterStack, tag);
 		}
-	}
-
-	@Override
-	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
-	{
-		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag == null)
-		{
-			NBTHelper.setTag(filterStack, new CompoundTag());
-			tag = NBTHelper.read(filterStack);
-		}
-
-		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-		{
-			int nextState = 0;
-			switch (currentButtonState)
-			{
-			case 0:
-				nextState = 1;
-				break;
-			default:
-				nextState = 0;
-			}
-
-			tag.putInt(Constants.NBT.BLACKWHITELIST, nextState);
-
-			return nextState;
-		}
-
-		return -1;
 	}
 
 	@Override
@@ -366,39 +331,6 @@ public class ItemRouterFilter extends Item implements MenuProvider, IItemFilterP
 		}
 
 		return componentList;
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public List<Pair<String, Button.OnPress>> getButtonAction(ContainerFilter container)
-	{
-		List<Pair<String, Button.OnPress>> buttonList = new ArrayList<Pair<String, OnPress>>();
-
-		buttonList.add(Pair.of(Constants.BUTTONID.BLACKWHITELIST, new FilterButtonTogglePress(Constants.BUTTONID.BLACKWHITELIST, container)));
-
-		return buttonList;
-	}
-
-	@Override
-	public Pair<Integer, Integer> getTexturePositionForState(ItemStack filterStack, String buttonKey, int currentButtonState)
-	{
-		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-		{
-			switch (currentButtonState)
-			{
-			case 1:
-				return Pair.of(176, 20);
-			default:
-				return Pair.of(176, 0);
-			}
-		}
-
-		return Pair.of(0, 0);
-	}
-
-	@Override
-	public boolean isButtonGlobal(ItemStack filterStack, String buttonKey)
-	{
-		return buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST);
 	}
 
 	@Override

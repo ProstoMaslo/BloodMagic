@@ -1,14 +1,15 @@
 package wayoftime.bloodmagic.common.item;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionContents;
 
+import net.minecraft.world.item.Item;
 import java.util.List;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -33,7 +34,7 @@ public class ItemTippedThrowingDagger extends ItemThrowingDagger
 	{
 		super.appendHoverText(stack, world, tooltip, flag);
 
-		PotionUtils.addPotionTooltip(stack, tooltip, 1.0F);
+		stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).addPotionTooltip(tooltip::add, 1.0F, world.tickRate());
 
 	}
 }

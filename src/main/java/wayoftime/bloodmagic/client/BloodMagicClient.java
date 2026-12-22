@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.client;
 
+import wayoftime.bloodmagic.util.ClientAccess;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.neoforged.api.distmarker.Dist;
@@ -25,6 +26,7 @@ public class BloodMagicClient
 	public BloodMagicClient(IEventBus modBus)
 	{
 		BloodMagicPacketHandler.setClientHandler(new ClientPayloads());
+		ClientAccess.set(new ClientAccessImpl());
 		RegistryHelper.setClientLookup(() -> {
 			ClientLevel level = Minecraft.getInstance().level;
 			return level == null ? null : level.registryAccess();

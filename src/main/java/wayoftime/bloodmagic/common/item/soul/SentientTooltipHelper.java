@@ -1,19 +1,16 @@
 package wayoftime.bloodmagic.common.item.soul;
 
+import net.minecraft.world.item.TooltipFlag;
+import wayoftime.bloodmagic.util.ClientAccess;
+
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
 import wayoftime.bloodmagic.will.PlayerDemonWillHandler;
-
 import java.util.List;
 import java.util.Locale;
 
-@OnlyIn(Dist.CLIENT)
 public final class SentientTooltipHelper
 {
 	private SentientTooltipHelper() {}
@@ -40,6 +37,7 @@ public final class SentientTooltipHelper
 
 	public static void appendSentientTooltip(
 			List<Component> tooltip,
+			TooltipFlag flag,
 			String flavourKey,
 			EnumDemonWillType type,
 			int level,
@@ -58,13 +56,13 @@ public final class SentientTooltipHelper
 		Component typeName = Component.translatable(typeKey).withStyle(color);
 		tooltip.add(Component.translatable("tooltip.bloodmagic.sentient.attuned", typeName).withStyle(ChatFormatting.GRAY));
 
-		if (!Screen.hasShiftDown())
+		if (!flag.hasShiftDown())
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.DARK_GRAY));
 			return;
 		}
 
-		Player player = Minecraft.getInstance().player;
+		Player player = ClientAccess.get().player();
 		if (level >= 0 && type != EnumDemonWillType.DEFAULT && player != null)
 		{
 			double pool = PlayerDemonWillHandler.getTotalDemonWill(type, player);

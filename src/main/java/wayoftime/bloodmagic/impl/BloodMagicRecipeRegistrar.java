@@ -241,20 +241,20 @@ public class BloodMagicRecipeRegistrar
 	 *         the returned recipe is a full match.
 	 */
 	@Nullable
-	public Pair<Boolean, RecipeAlchemyArray> getAlchemyArray(Level world, @Nonnull ItemStack input, @Nonnull ItemStack catalyst)
+	public Pair<Boolean, RecipeHolder<RecipeAlchemyArray>> getAlchemyArray(Level world, @Nonnull ItemStack input, @Nonnull ItemStack catalyst)
 	{
 		Preconditions.checkNotNull(input, "input cannot be null.");
 		if (input.isEmpty())
 			return null;
 
-		List<RecipeAlchemyArray> altarRecipes = recipes(world, BloodMagicRecipeType.ARRAY.get());
+		List<RecipeHolder<RecipeAlchemyArray>> arrayRecipes = world.getRecipeManager().getAllRecipesFor(BloodMagicRecipeType.ARRAY.get());
 
-		RecipeAlchemyArray partialMatch = null;
-		for (RecipeAlchemyArray recipe : altarRecipes)
+		RecipeHolder<RecipeAlchemyArray> partialMatch = null;
+		for (RecipeHolder<RecipeAlchemyArray> recipe : arrayRecipes)
 		{
-			if (recipe.getBaseInput().test(input))
+			if (recipe.value().getBaseInput().test(input))
 			{
-				if (recipe.getAddedInput().test(catalyst))
+				if (recipe.value().getAddedInput().test(catalyst))
 				{
 					return Pair.of(true, recipe);
 				} else if (partialMatch == null)

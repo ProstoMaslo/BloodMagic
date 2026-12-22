@@ -1,14 +1,14 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.CraftingInput;
+
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.CraftingContainer;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -30,7 +30,6 @@ import wayoftime.bloodmagic.recipe.RecipeAlchemyTable;
 import wayoftime.bloodmagic.recipe.RecipeTartaricForge;
 import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.util.Utils;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -621,14 +620,15 @@ public class RitualCrafting extends Ritual
 		}
 
 		InventoryFilter filterInv = ItemRouterFilter.getInv(filterStack);
-		CraftingContainer craftingContainer = makeContainer();
+		NonNullList<ItemStack> grid = NonNullList.withSize(9, ItemStack.EMPTY);
 
-		for (int i = 0; i < filterInv.getSlots(); i++)
+		for (int i = 0; i < Math.min(filterInv.getSlots(), 9); i++)
 		{
-			craftingContainer.setItem(i, filterInv.getStackInSlot(i));
+			grid.set(i, filterInv.getStackInSlot(i));
 		}
 
-		List<CraftingRecipe> craftingRecipes = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, craftingContainer, level);
+		CraftingInput pattern = CraftingInput.of(3, 3, grid);
+		List<CraftingRecipe> craftingRecipes = level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, pattern, level).stream().map(RecipeHolder::value).toList();
 
 		if (craftingRecipes.isEmpty())
 		{
@@ -730,7 +730,7 @@ public class RitualCrafting extends Ritual
 					}
 
 					selectedMap.put(invSlot, 1 + claimedAmount);
-					craftingContainer.setItem(filterSlot, extractedStack);
+					grid.set(filterSlot, extractedStack);
 
 					hasSucceeded = true;
 					break;
@@ -747,7 +747,8 @@ public class RitualCrafting extends Ritual
 			}
 		}
 
-        if (!recipe.matches(craftingContainer, level)) {
+		CraftingInput input = CraftingInput.of(3, 3, grid);
+        if (!recipe.matches(input, level)) {
             return;
         }
 
@@ -771,7 +772,7 @@ public class RitualCrafting extends Ritual
 			outputInv = Utils.getInventory(outputTile, null);
 		}
 
-		ItemStack resultStack = recipe.assemble(craftingContainer, level.registryAccess());
+		ItemStack resultStack = recipe.assemble(input, level.registryAccess());
 
 		boolean doCraft = true;
 		if (outputInv != null)
@@ -782,6 +783,10 @@ public class RitualCrafting extends Ritual
 				doCraft = true;
 			}
 		}
+
+		// All or nothing: some inventories give out less in one go than they show one by one.
+		for (Entry<Integer, Integer> entry : selectedMap.entrySet())
+			doCraft &= inputInv.extractItem(entry.getKey(), entry.getValue(), true).getCount() == entry.getValue();
 
 		if (doCraft)
 		{
@@ -940,24 +945,6 @@ public class RitualCrafting extends Ritual
 		}
 
 		return outputFilterStack;
-	}
-
-	private static CraftingContainer makeContainer()
-	{
-		CraftingContainer craftingcontainer = new TransientCraftingContainer(new AbstractContainerMenu((MenuType) null, -1)
-		{
-			@Override
-			public ItemStack quickMoveStack(Player p_38941_, int p_38942_) {
-				return null;
-			}
-
-			public boolean stillValid(Player p_29888_)
-			{
-				return false;
-			}
-		}, 3, 3);
-
-		return craftingcontainer;
 	}
 
 	@Override

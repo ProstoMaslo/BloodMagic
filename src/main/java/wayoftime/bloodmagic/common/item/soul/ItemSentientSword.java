@@ -1,9 +1,10 @@
 package wayoftime.bloodmagic.common.item.soul;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
+import java.util.Objects;
+import wayoftime.bloodmagic.util.ClientAccess;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
@@ -14,7 +15,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -38,11 +38,9 @@ import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.will.PlayerDemonWillHandler;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 public class ItemSentientSword extends SwordItem implements IDemonWillWeapon, IMultiWillTool
 {
@@ -71,7 +69,7 @@ public class ItemSentientSword extends SwordItem implements IDemonWillWeapon, IM
 	public ItemSentientSword()
 	{
 //		super(RegistrarBloodMagicItems.SOUL_TOOL_MATERIAL);
-		super(BMItemTier.SENTIENT, 6, -2.6f, new Item.Properties().durability(520));
+		super(BMItemTier.SENTIENT, new Item.Properties().durability(520));
 	}
 
 	@Override
@@ -247,7 +245,7 @@ public class ItemSentientSword extends SwordItem implements IDemonWillWeapon, IM
 			return EnumDemonWillType.DEFAULT;
 		}
 
-		return EnumDemonWillType.valueOf(tag.getString(Constants.NBT.WILL_TYPE).toUpperCase(Locale.ROOT));
+		return Objects.requireNonNullElse(EnumDemonWillType.getType(tag.getString(Constants.NBT.WILL_TYPE)), EnumDemonWillType.DEFAULT);
 	}
 
 	public void setCurrentType(ItemStack stack, EnumDemonWillType type)
@@ -293,12 +291,13 @@ public class ItemSentientSword extends SwordItem implements IDemonWillWeapon, IM
 			return;
 
 		EnumDemonWillType type = getCurrentType(stack);
-		Player player = Minecraft.getInstance().player;
+		Player player = ClientAccess.get().player();
 		double will = player != null ? PlayerDemonWillHandler.getTotalDemonWill(type, player) : 0;
 		int level = getLevel(stack, will);
 
 		SentientTooltipHelper.appendSentientTooltip(
 				tooltip,
+				flag,
 				"tooltip.bloodmagic.sentientSword.desc",
 				type,
 				level,
@@ -379,20 +378,16 @@ public class ItemSentientSword extends SwordItem implements IDemonWillWeapon, IM
 		return soulList;
 	}
 
-	// TODO: Change attack speed.
+	/** Depends on how much will the player carries, so it is worked out per stack and not stored on the item. */
 	@Override
-	public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+	public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack stack)
 	{
-		Multimap<Attribute, AttributeModifier> multimap = HashMultimap.create();
-		if (slot == EquipmentSlot.MAINHAND)
-		{
-			multimap.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Weapon modifier", getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Weapon modifier", this.getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.MAX_HEALTH, new AttributeModifier(new UUID(0, 31818145), "Weapon modifier", this.getHealthBonusOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-			multimap.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(new UUID(0, 4218052), "Weapon modifier", this.getSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE));
-		}
-
-		return multimap;
+		return ItemAttributeModifiers.builder()
+				.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, getDamageOfActivatedSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, getAttackSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.MAX_HEALTH, new AttributeModifier(BloodMagic.rl("sentient_health"), getHealthBonusOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(BloodMagic.rl("sentient_speed"), getSpeedOfSword(stack), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+				.build();
 	}
 
 	public double getDamageOfActivatedSword(ItemStack stack)

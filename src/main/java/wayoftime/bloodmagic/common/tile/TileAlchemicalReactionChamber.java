@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
+import net.minecraft.world.item.crafting.RecipeHolder;
+
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,7 +17,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -32,7 +35,6 @@ import wayoftime.bloodmagic.common.block.BlockAlchemicalReactionChamber;
 import wayoftime.bloodmagic.common.container.tile.ContainerAlchemicalReactionChamber;
 import wayoftime.bloodmagic.common.item.ItemLavaCrystal;
 import wayoftime.bloodmagic.common.item.arc.IARCTool;
-import wayoftime.bloodmagic.common.item.inventory.InventoryWrapper;
 import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.impl.BloodMagicAPI;
 import wayoftime.bloodmagic.network.ARCTanksPacket;
@@ -140,10 +142,10 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 			if (!fullBucketStack.isEmpty())
 			{
 				ItemStack testFullBucketStack = fullBucketStack.copyWithCount(1);
-				LazyOptional<IFluidHandlerItem> fluidHandlerWrapper = FluidUtil.getFluidHandler(testFullBucketStack);
+				Optional<IFluidHandlerItem> fluidHandlerWrapper = FluidUtil.getFluidHandler(testFullBucketStack);
 				if (fluidHandlerWrapper.isPresent())
 				{
-					IFluidHandlerItem fluidHandler = fluidHandlerWrapper.resolve().get(); // if its not present it cant go into the slot
+					IFluidHandlerItem fluidHandler = fluidHandlerWrapper.get(); // if its not present it cant go into the slot
 
 					FluidStack transferredStack = FluidUtil.tryFluidTransfer(inputTank, fluidHandler, inputTank.getSpace(), false);
 					if (!transferredStack.isEmpty())
@@ -190,10 +192,10 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 			if (!emptyBucketStack.isEmpty() && outputTank.getFluidAmount() >= 0)
 			{
 				ItemStack testEmptyBucketStack = emptyBucketStack.copyWithCount(1);
-				LazyOptional<IFluidHandlerItem> fluidHandlerWrapper = FluidUtil.getFluidHandler(testEmptyBucketStack);
+				Optional<IFluidHandlerItem> fluidHandlerWrapper = FluidUtil.getFluidHandler(testEmptyBucketStack);
 				if (fluidHandlerWrapper.isPresent())
 				{
-					IFluidHandlerItem fluidHandler = fluidHandlerWrapper.resolve().get();
+					IFluidHandlerItem fluidHandler = fluidHandlerWrapper.get();
 					FluidStack transferedStack = FluidUtil.tryFluidTransfer(fluidHandler, outputTank, outputTank.getFluidAmount(), false);
 					if (!transferedStack.isEmpty())
 					{
@@ -256,16 +258,11 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 		{
 			if (toolStack.is(BloodMagicTags.ARC_TOOL_FURNACE))
 			{
-				InventoryWrapper invWrapper = new InventoryWrapper(1);
-				invWrapper.setItem(0, inputStack.copy());
-//				ItemStack[] outputInventory = new ItemStack[]
-//				{ input };
-
-//				MultiSlotItemHandler outputSlotHandler = new MultiSlotItemHandler(outputInventory, 64);
-				Optional<SmeltingRecipe> furnaceRecipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, invWrapper, level);
+				SingleRecipeInput smelted = new SingleRecipeInput(inputStack);
+				Optional<RecipeHolder<SmeltingRecipe>> furnaceRecipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, smelted, level);
 				if (furnaceRecipe.isPresent())
 				{
-					ItemStack outputStack = furnaceRecipe.get().assemble(invWrapper, level.registryAccess());
+					ItemStack outputStack = furnaceRecipe.get().value().assemble(smelted, level.registryAccess());
 					if (canCraftFurnace(outputStack, outputSlotHandler))
 					{
 						setIsCrafting(level, worldPosition, getBlockState(), true);
@@ -377,7 +374,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
         ItemStack toolStack = this.getItem(ARC_TOOL_SLOT);
         if (toolStack.getItem() instanceof ItemLavaCrystal)
         {
-            if (((ItemLavaCrystal) toolStack.getItem()).getBurnTime(toolStack) <= 0)
+            if (((ItemLavaCrystal) toolStack.getItem()).getBurnTime(toolStack, RecipeType.SMELTING) <= 0)
                 return false;
         }
 		List<ItemStack> outputList = new ArrayList<>();
@@ -416,7 +413,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 		{
 			if (toolStack.getItem().isDamageable(toolStack))
 			{
-				int unbreakingLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.UNBREAKING, toolStack);
+				int unbreakingLevel = EnchantHelper.level(Enchantments.UNBREAKING, toolStack);
 				if (toolStack.isDamageableItem() && (unbreakingLevel == 0 || level.random.nextInt(unbreakingLevel + 1) == 0))
 				{
 					toolStack.setDamageValue(toolStack.getDamageValue() + 1);
@@ -476,9 +473,7 @@ public class TileAlchemicalReactionChamber extends TileInventory implements Menu
 	{
 		if (index == INPUT_BUCKET_SLOT || index == OUTPUT_BUCKET_SLOT)
 		{
-			LazyOptional<IFluidHandlerItem> handlerOptional = FluidUtil.getFluidHandler(itemStack);
-
-			return handlerOptional.isPresent();
+			return FluidUtil.getFluidHandler(itemStack).isPresent();
 		}
 
 		if (index >= OUTPUT_SLOT && index < OUTPUT_SLOT + NUM_OUTPUTS)

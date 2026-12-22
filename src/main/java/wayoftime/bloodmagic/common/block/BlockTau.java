@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.neoforged.neoforge.common.CommonHooks;
 import java.util.List;
-import java.util.Random;
 
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -70,8 +70,8 @@ public class BlockTau extends CropBlock
 			int i = this.getAge(state);
 			if (i < this.getMaxAge())
 			{
-				float f = getGrowthSpeed(this, worldIn, pos);
-				if (net.minecraftforge.common.CommonHooks.onCropsGrowPre(worldIn, pos, state, random.nextInt((int) (25.0F / f) + 1) == 0))
+				float f = getGrowthSpeed(state, worldIn, pos);
+				if (CommonHooks.canCropGrow(worldIn, pos, state, random.nextInt((int) (25.0F / f) + 1) == 0))
 				{
 					boolean doTransform = false;
 					boolean doGrow = !isStrong;
@@ -104,7 +104,7 @@ public class BlockTau extends CropBlock
 							worldIn.setBlock(pos, this.getStateForAge(i + 1), 2);
 						}
 
-						net.minecraftforge.common.CommonHooks.onCropsGrowPost(worldIn, pos, state);
+						CommonHooks.fireCropGrowPost(worldIn, pos, state);
 					}
 				}
 			}
@@ -112,8 +112,8 @@ public class BlockTau extends CropBlock
 	}
 
 
-    //REVIEW: method not called. Add @override and change Random to RandomSource
-	public boolean isBonemealSuccess(Level worldIn, Random rand, BlockPos pos, BlockState state)
+	@Override
+	public boolean isBonemealSuccess(Level worldIn, RandomSource rand, BlockPos pos, BlockState state)
 	{
 		return false;
 	}
@@ -156,7 +156,7 @@ public class BlockTau extends CropBlock
 					worldIn.setBlock(pos, this.getStateForAge(newAge), 2);
 				}
 
-				net.minecraftforge.common.CommonHooks.onCropsGrowPost(worldIn, pos, state);
+				CommonHooks.fireCropGrowPost(worldIn, pos, state);
 			}
 		}
 	}

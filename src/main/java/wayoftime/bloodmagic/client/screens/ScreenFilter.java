@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.client.screens;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -16,7 +18,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import org.apache.commons.lang3.tuple.Pair;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
@@ -28,7 +29,6 @@ import wayoftime.bloodmagic.network.FilterGhostSlotPacket;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -101,7 +101,7 @@ public class ScreenFilter extends ScreenBase<ContainerFilter>
 	protected void containerTick()
 	{
 		super.containerTick();
-		this.textBox.tick();
+		
 	}
 
 	@Override
@@ -333,7 +333,7 @@ public class ScreenFilter extends ScreenBase<ContainerFilter>
         }
 
         List<Component> componentList = new ArrayList<>();
-        Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
+        Map<Holder<Enchantment>, Integer> enchants = EnchantHelper.get(ghostStack);
         if (enchants.isEmpty()) {
             return List.of(translate("noenchant"));
         }
@@ -344,13 +344,13 @@ public class ScreenFilter extends ScreenBase<ContainerFilter>
             } else {
                 componentList.add(Component.translatable("filter.bloodmagic.allenchant"));
             }
-            for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
-                componentList.add(entry.getKey().getFullname(entry.getValue()));
+            for (Map.Entry<Holder<Enchantment>, Integer> entry : enchants.entrySet()) {
+                componentList.add(Enchantment.getFullname(entry.getKey(), entry.getValue()));
             }
         } else { // this is... not ideal. I think. Enchantments do have fixed lists, so I guess still fine? golang this wouldnt work
-            List<Map.Entry<Enchantment, Integer>> enchantList = new ArrayList<>(enchants.entrySet());
-            Map.Entry<Enchantment, Integer> selected = enchantList.get(state - 2);
-            componentList.add(selected.getKey().getFullname(selected.getValue()));
+            List<Map.Entry<Holder<Enchantment>, Integer>> enchantList = new ArrayList<>(enchants.entrySet());
+            Map.Entry<Holder<Enchantment>, Integer> selected = enchantList.get(state - 2);
+            componentList.add(Enchantment.getFullname(selected.getKey(), selected.getValue()));
         }
 
         return componentList;

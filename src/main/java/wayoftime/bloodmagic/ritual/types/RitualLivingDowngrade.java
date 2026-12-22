@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -103,10 +102,9 @@ public class RitualLivingDowngrade extends Ritual
 		// Contains the ItemStack used for each downgrade.  Used for the insufficient level message.
 		Map<LivingUpgrade, ItemStack> downgradeItemStacksMap= new HashMap<>();
 
-		LazyOptional<IItemHandler> capability = tile.getCapability(ForgeCapabilities.ITEM_HANDLER, accessDir);
-		if (capability.isPresent())
+		IItemHandler handler = Utils.getItemHandler(tile, accessDir);
+		if (handler != null)
 		{
-			IItemHandler handler = capability.resolve().get();
 
 			for (int i = 0; i < handler.getSlots(); i++)
 			{

@@ -39,6 +39,7 @@ public class ConfigManager
         public final ModConfigSpec.IntValue evolvedUpgradePoints;
 
 		// Sigil LP Costs
+		public final ModConfigSpec.BooleanValue requireBindingOwner;
 		public final ModConfigSpec.IntValue sigilAirCost;
 		public final ModConfigSpec.IntValue sigilBloodLightCost;
 		public final ModConfigSpec.IntValue sigilWaterCost;
@@ -89,6 +90,10 @@ public class ConfigManager
 
 			builder.comment("State that the dungeon spawning ritual can only be activated when using a Creative Activation Crystal.", "Used on servers for if you do not trust your players to not destroy other people's bases.");
 			makeDungeonRitualCreativeOnly = builder.define("makeDungeonRitualCreativeOnly", false);
+
+			builder.push("security");
+			requireBindingOwner = builder.comment("Sigils, activation crystals and other bound items only work for the player they are bound to.", "If disabled, anyone holding the item spends the owner's life essence, as in older versions.").define("requireBindingOwner", true);
+			builder.pop();
 
 			builder.comment("LP costs for sigils. For toggleable sigils, this is the upkeep cost drained every 5 seconds while active.").push("sigil_cost");
 			sigilAirCost = builder.comment("LP cost per use").defineInRange("air", 50, 0, 10000000);

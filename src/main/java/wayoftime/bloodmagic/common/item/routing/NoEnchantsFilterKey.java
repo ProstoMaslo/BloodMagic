@@ -1,9 +1,10 @@
 package wayoftime.bloodmagic.common.item.routing;
 
-import java.util.Map;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
 
+import java.util.Map;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.ItemStack;
 
 public class NoEnchantsFilterKey implements IFilterKey
@@ -18,7 +19,7 @@ public class NoEnchantsFilterKey implements IFilterKey
 	@Override
 	public boolean doesStackMatch(ItemStack testStack)
 	{
-		Map<Enchantment, Integer> enchantMap = EnchantmentHelper.getEnchantments(testStack);
+		Map<Holder<Enchantment>, Integer> enchantMap = EnchantHelper.get(testStack);
 		return enchantMap.size() <= 0;
 	}
 

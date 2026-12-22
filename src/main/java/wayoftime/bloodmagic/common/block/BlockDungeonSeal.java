@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import com.google.common.collect.Lists;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,7 +24,6 @@ import wayoftime.bloodmagic.common.tile.TileDungeonSeal;
 import wayoftime.bloodmagic.common.tile.TileInversionPillar;
 import wayoftime.bloodmagic.util.BMLog;
 import wayoftime.bloodmagic.util.ChatUtil;
-
 import java.util.List;
 
 public class BlockDungeonSeal extends Block implements EntityBlock
@@ -47,12 +47,12 @@ public class BlockDungeonSeal extends Block implements EntityBlock
     }
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		TileDungeonSeal seal = (TileDungeonSeal) world.getBlockEntity(pos);
 
 		if (seal == null || player.isShiftKeyDown())
-			return InteractionResult.FAIL;
+			return ItemInteractionResult.FAIL;
 
         if (!world.isClientSide
                 && seal.controllerPos.getX() == 0
@@ -82,6 +82,6 @@ public class BlockDungeonSeal extends Block implements EntityBlock
 			world.playSound((Player) null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, world.random.nextFloat() * 0.4F + 0.8F);
 		}
 
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 }

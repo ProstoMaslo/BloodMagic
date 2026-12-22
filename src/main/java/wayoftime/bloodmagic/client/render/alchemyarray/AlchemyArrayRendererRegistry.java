@@ -1,10 +1,10 @@
 package wayoftime.bloodmagic.client.render.alchemyarray;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import wayoftime.bloodmagic.core.registry.AlchemyArrayRegistry;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.apache.commons.lang3.tuple.Pair;
 
 import net.minecraft.world.item.ItemStack;
@@ -60,12 +60,12 @@ public class AlchemyArrayRendererRegistry
 	@OnlyIn(Dist.CLIENT)
 	public static AlchemyArrayRenderer getRenderer(Level world, ItemStack input, ItemStack catalyst)
 	{
-		Pair<Boolean, RecipeAlchemyArray> array = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyArray(world, input, catalyst);
+		Pair<Boolean, RecipeHolder<RecipeAlchemyArray>> array = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyArray(world, input, catalyst);
 		if (array == null || array.getRight() == null)
 		{
 			return null;
 		}
 
-		return getRenderer(world, array.getRight().getId(), array.getRight());
+		return getRenderer(world, array.getRight().id(), array.getRight().value());
 	}
 }

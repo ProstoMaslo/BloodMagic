@@ -6,7 +6,7 @@ import wayoftime.bloodmagic.core.living.LivingUpgrade;
 
 public class LivingUpgradeRegistryObject<UP extends LivingUpgrade> extends WrappedRegistryObject<UP>
 {
-	public LivingUpgradeRegistryObject(DeferredHolder<?, UP> registryObject)
+	public LivingUpgradeRegistryObject(DeferredHolder<? super UP, UP> registryObject)
 	{
 		super(registryObject);
 	}

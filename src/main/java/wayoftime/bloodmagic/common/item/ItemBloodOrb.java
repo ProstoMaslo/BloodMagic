@@ -27,7 +27,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class ItemBloodOrb extends ItemBindableBase implements IBloodOrb, IForgeItem
+public class ItemBloodOrb extends ItemBindableBase implements IBloodOrb
 {
 	private final Supplier<BloodOrb> sup;
 

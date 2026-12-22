@@ -1,6 +1,6 @@
 package wayoftime.bloodmagic.common.alchemyarray;
 
-import net.minecraft.client.multiplayer.ClientLevel;
+import wayoftime.bloodmagic.util.ClientAccess;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.nbt.CompoundTag;
@@ -40,12 +40,12 @@ public class AlchemyArrayEffectNight extends AlchemyArrayEffect
 
 		// TODO: Add recipe rechecking to verify nothing screwy is going on.
 
-		if (world.isClientSide && world instanceof ClientLevel)
+		if (world.isClientSide)
 		{
 			long finalTime = ((world.getDayTime() + 11000) / 24000) * 24000 + 13000;
 			long time = (finalTime - startingTime) * (ticksActive - 100) / 100 + startingTime;
 
-			((ClientLevel) world).getLevelData().setDayTime(time);
+			ClientAccess.get().setDayTime(world, time);
 
 			return false;
 		}

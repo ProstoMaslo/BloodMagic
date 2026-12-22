@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -37,7 +38,7 @@ public class BlockMasterRitualStone extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		ItemStack heldItem = player.getItemInHand(hand);
 		BlockEntity tile = world.getBlockEntity(pos);
@@ -47,7 +48,7 @@ public class BlockMasterRitualStone extends Block implements EntityBlock
 			if (heldItem.getItem() instanceof ItemActivationCrystal)
 			{
 				if (((IBindable) heldItem.getItem()).getBinding(heldItem) == null)
-					return InteractionResult.FAIL;
+					return ItemInteractionResult.FAIL;
 
 				String key = RitualHelper.getValidRitual(world, pos);
 				if (!key.isEmpty())
@@ -80,7 +81,7 @@ public class BlockMasterRitualStone extends Block implements EntityBlock
 			}
 		}
 
-		return InteractionResult.FAIL;
+		return ItemInteractionResult.FAIL;
 	}
 
 	@Override

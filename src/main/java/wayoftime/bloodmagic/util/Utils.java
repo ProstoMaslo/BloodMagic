@@ -1,9 +1,14 @@
 package wayoftime.bloodmagic.util;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
+import net.neoforged.neoforge.common.util.TriState;
+
+import net.neoforged.neoforge.common.SpecialPlantable;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
-
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -98,13 +103,12 @@ public class Utils
 
 	public static boolean isBlockLiquid(BlockState state)
 	{
-		return (state instanceof IFluidBlock || state.liquid());
+		return state.liquid();
 	}
 
 	public static boolean isFlowingLiquid(Level world, BlockPos pos, BlockState state)
 	{
-		Block block = state.getBlock();
-		return ((block instanceof IFluidBlock && Math.abs(((IFluidBlock) block).getFilledPercentage(world, pos)) == 1) || (block instanceof LiquidBlock && !((LiquidBlock) block).getFluidState(state).isSource()));
+		return state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource();
 	}
 
 	public static boolean spawnStackAtBlock(Level world, BlockPos pos, @Nullable Direction pushDirection, ItemStack stack)
@@ -187,9 +191,9 @@ public class Utils
 		CompoundTag finalTag = new CompoundTag();
 
 		if (initialTile != null)
-			initialTag = initialTile.saveWithFullMetadata();
+			initialTag = initialTile.saveWithFullMetadata(initialWorld.registryAccess());
 		if (finalTile != null)
-			finalTag = finalTile.saveWithFullMetadata();
+			finalTag = finalTile.saveWithFullMetadata(finalWorld.registryAccess());
 
 		if (playSound)
 		{
@@ -216,7 +220,8 @@ public class Utils
 			// Just in case...
 			if (newTileInitial != null)
 			{
-				newTileInitial.load(initialTag);
+				newTileInitial.loadWithComponents(initialTag, finalWorld.registryAccess());
+				newTileInitial.setChanged();
 			}
 		}
 
@@ -227,7 +232,8 @@ public class Utils
 			// Just in case...
 			if (newTileFinal != null)
 			{
-				newTileFinal.load(finalTag);
+				newTileFinal.loadWithComponents(finalTag, initialWorld.registryAccess());
+				newTileFinal.setChanged();
 			}
 		}
 
@@ -250,11 +256,9 @@ public class Utils
 
 	public static ItemStack insertStackIntoTile(ItemStack stack, BlockEntity tile, Direction dir)
 	{
-		LazyOptional<IItemHandler> capability = tile.getCapability(ForgeCapabilities.ITEM_HANDLER, dir);
-		if (capability.isPresent())
+		IItemHandler handler = getItemHandler(tile, dir);
+		if (handler != null)
 		{
-			IItemHandler handler = capability.resolve().get();
-
 			return insertStackIntoTile(stack, handler);
 		} else if (tile instanceof Container)
 		{
@@ -307,11 +311,9 @@ public class Utils
 	{
 		int slots = 0;
 
-		LazyOptional<IItemHandler> capability = tile.getCapability(ForgeCapabilities.ITEM_HANDLER, dir);
-		if (capability.isPresent())
+		IItemHandler handler = getItemHandler(tile, dir);
+		if (handler != null)
 		{
-			IItemHandler handler = capability.resolve().get();
-
 			for (int i = 0; i < handler.getSlots(); i++)
 			{
 				if (handler.getStackInSlot(i).isEmpty())
@@ -591,63 +593,49 @@ public class Utils
 		return 100;
 	}
 
-	public static int plantSeedsInArea(Level world, AABB aabb, int horizontalRadius, int verticalRadius)
+	public static int plantSeedsInArea(Level world, AABB aabb, int horizontalRadius, int verticalRadius, @Nullable UUID owner)
 	{
 		int placedBlocks = 0;
 		List<ItemEntity> itemEntities = world.getEntitiesOfClass(ItemEntity.class, aabb);
 
 		for (ItemEntity itemEntity : itemEntities)
 		{
-			placedBlocks += plantEntityItem(itemEntity, horizontalRadius, verticalRadius);
+			placedBlocks += plantEntityItem(itemEntity, horizontalRadius, verticalRadius, owner);
 		}
 
 		return placedBlocks;
 	}
 
-    public static int plantItemStack(Level world, BlockPos centralPos, ItemStack stack, int horizontalRadius, int verticalRadius) {
-        if (stack.isEmpty()) {
-            return 0;
-        }
+	/** Plants the stack on free ground around the position, wherever the owner may build. */
+	public static int plantItemStack(Level world, BlockPos centralPos, ItemStack stack, int horizontalRadius, int verticalRadius, @Nullable UUID owner)
+	{
+		if (!(stack.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof BushBlock || blockItem.getBlock() instanceof SpecialPlantable))
+			return 0;
 
-        if (!(stack.getItem() instanceof BlockItem blockItem)) {
-            return 0;
-        }
+		BlockState plant = blockItem.getBlock().defaultBlockState();
+		int planted = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(centralPos.offset(-horizontalRadius, -verticalRadius, -horizontalRadius), centralPos.offset(horizontalRadius, verticalRadius, horizontalRadius)))
+		{
+			if (stack.isEmpty())
+				break;
+			if (!world.isLoaded(pos) || !world.isEmptyBlock(pos))
+				continue;
 
-        Block plantBlock = blockItem.getBlock();
+			BlockPos ground = pos.below();
+			TriState sustains = world.getBlockState(ground).canSustainPlant(world, ground, Direction.UP, plant);
+			if (sustains.isDefault() ? !plant.canSurvive(world, pos) : sustains.isFalse())
+				continue;
+			if (!BlockProtectionHelper.tryPlaceBlock(world, pos.immutable(), plant, owner))
+				continue;
 
-        if (!(plantBlock instanceof IPlantable plantable)) {
-            return 0;
-        }
+			world.levelEvent(2001, pos, Block.getId(plant));
+			stack.shrink(1);
+			planted++;
+		}
+		return planted;
+	}
 
-        int planted = 0;
-
-        for (int y = -verticalRadius; y <= verticalRadius; y++) {
-            for (int x = -horizontalRadius; x <= horizontalRadius; x++) {
-                for (int z = -horizontalRadius; z <= horizontalRadius; z++) {
-
-                        BlockPos newPos = centralPos.offset(x, y, z);
-                        if (world.isEmptyBlock(newPos)) {
-                            BlockPos offsetPos = newPos.relative(Direction.DOWN);
-                            BlockState state = world.getBlockState(offsetPos);
-                            if (state.getBlock().canSustainPlant(state, world, offsetPos, Direction.UP, plantable)) {
-                                BlockState plantState = plantable.getPlant(world, newPos);
-                                world.setBlock(newPos, plantState, Block.UPDATE_ALL);
-                                world.levelEvent(2001, newPos, Block.getId(plantState));
-                                stack.shrink(1);
-                                planted++;
-                                if (stack.isEmpty() || stack.getCount() <= 0) {
-                                    return planted;
-                                }
-                        }
-                    }
-                }
-            }
-        }
-
-        return planted;
-    }
-
-	public static int plantEntityItem(ItemEntity itemEntity, int horizontalRadius, int verticalRadius)
+	public static int plantEntityItem(ItemEntity itemEntity, int horizontalRadius, int verticalRadius, @Nullable UUID owner)
 	{
 		if (itemEntity == null || !itemEntity.isAlive())
 		{
@@ -658,7 +646,7 @@ public class Utils
 		BlockPos pos = itemEntity.blockPosition();
 		ItemStack stack = itemEntity.getItem();
 
-		int planted = plantItemStack(world, pos, stack, horizontalRadius, verticalRadius);
+		int planted = plantItemStack(world, pos, stack, horizontalRadius, verticalRadius, owner);
 
 		if (stack.isEmpty())
 		{
@@ -676,9 +664,10 @@ public class Utils
 
 		IItemHandler itemHandler = null;
 
-		if (tile.getCapability(ForgeCapabilities.ITEM_HANDLER, facing).isPresent())
-			itemHandler = tile.getCapability(ForgeCapabilities.ITEM_HANDLER, facing).resolve().get();
-		else if (tile instanceof WorldlyContainer)
+		itemHandler = getItemHandler(tile, facing);
+		if (itemHandler != null)
+			return itemHandler;
+		if (tile instanceof WorldlyContainer)
 			itemHandler = ((WorldlyContainer) tile).getSlotsForFace(facing).length != 0
 					? new SidedInvWrapper((WorldlyContainer) tile, facing)
 					: null;
@@ -850,5 +839,17 @@ public class Utils
 			return false;
 		}
 		return source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.PLAYER_ATTACK);
+	}
+
+	@Nullable
+	public static IItemHandler getItemHandler(@Nullable BlockEntity tile, @Nullable Direction side)
+	{
+		return tile == null || tile.getLevel() == null ? null : tile.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, side);
+	}
+
+	@Nullable
+	public static IFluidHandler getFluidHandler(@Nullable BlockEntity tile, @Nullable Direction side)
+	{
+		return tile == null || tile.getLevel() == null ? null : tile.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, tile.getBlockPos(), tile.getBlockState(), tile, side);
 	}
 }

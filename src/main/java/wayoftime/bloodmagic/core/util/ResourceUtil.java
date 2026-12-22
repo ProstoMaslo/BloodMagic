@@ -14,7 +14,6 @@ import java.util.Collections;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-
 import org.apache.commons.io.IOUtils;
 
 import net.minecraft.resources.ResourceLocation;
@@ -73,6 +72,6 @@ public class ResourceUtil
 
 	public static ResourceLocation addContext(ResourceLocation rl, String context)
 	{
-		return ResourceLocation.parse(rl.getNamespace(), context + rl.getPath());
+		return ResourceLocation.fromNamespaceAndPath(rl.getNamespace(), context + rl.getPath());
 	}
 }

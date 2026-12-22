@@ -309,18 +309,4 @@ public class RegisterPatchouliMultiblocks
 		}
 
 	}
-
-	// A quick Dev utility to dump a multiblock's String Array to the log.
-	private void stringDumper(String[][] pattern)
-	{
-		System.out.println("Dev Test: Multiblock String Dumper");
-		for (int i = 0; i < pattern.length; i++)
-		{
-			for (int j = 0; j < pattern[i].length; j++)
-			{
-				System.out.println(String.format("pattern[%d][%d] = \"%s\";", i, j, pattern[i][j]));
-			}
-			System.out.println(""); // blank line to indicate a new Y level.
-		}
-	}
 }

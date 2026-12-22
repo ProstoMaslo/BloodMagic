@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.common.block;
 
-import wayoftime.bloodmagic.BloodMagic;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
 
+import wayoftime.bloodmagic.BloodMagic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -67,18 +69,18 @@ public class BlockMasterRoutingNode extends BlockItemRoutingNode
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		if (world.isClientSide)
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 
 		BlockEntity tile = world.getBlockEntity(pos);
 		if (!(tile instanceof TileMasterRoutingNode))
-			return InteractionResult.FAIL;
+			return ItemInteractionResult.FAIL;
 
 		((ServerPlayer) player).openMenu((MenuProvider) tile, pos);
 //			player.openGui(BloodMagic.instance, Constants.Gui.SOUL_FORGE_GUI, world, pos.getX(), pos.getY(), pos.getZ());
 
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 }

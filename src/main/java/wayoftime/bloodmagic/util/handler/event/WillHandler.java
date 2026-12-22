@@ -1,11 +1,12 @@
 package wayoftime.bloodmagic.util.handler.event;
 
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.common.util.TriState;
-
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.Enchantment;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Holder;
 

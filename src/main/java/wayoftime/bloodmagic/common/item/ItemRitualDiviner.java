@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.ClientAccess;
 import com.google.common.collect.Lists;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -42,11 +42,9 @@ import wayoftime.bloodmagic.ritual.Ritual;
 import wayoftime.bloodmagic.ritual.RitualComponent;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.Utils;
-import wayoftime.bloodmagic.client.ClientHandler;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.RitualHelper;
 import wayoftime.bloodmagic.util.helper.TextHelper;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -260,7 +258,7 @@ public class ItemRitualDiviner extends Item
 			if (ritual != null)
 			{
 				Direction direction = getDirection(itemStack);
-				ClientHandler.setRitualHolo(masterRitualStone, ritual, direction, true);
+				ClientAccess.get().showRitual(masterRitualStone, ritual, direction);
 			}
 		}
 	}
@@ -268,7 +266,7 @@ public class ItemRitualDiviner extends Item
 	@OnlyIn(Dist.CLIENT)
 	public void undisplayHologram()
 	{
-		ClientHandler.setRitualHoloToNull();
+		ClientAccess.get().hideRitual();
 	}
 
 	// TODO: Make this work for any IRitualStone
@@ -314,9 +312,9 @@ public class ItemRitualDiviner extends Item
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.diviner.currentRitual", Component.translatable(ritual.getTranslationKey())).withStyle(ChatFormatting.GRAY));
 
-			boolean sneaking = Screen.hasShiftDown();
+			boolean sneaking = flag.hasShiftDown();
 //			boolean extraInfo = sneaking && Keyboard.isKeyDown(Keyboard.KEY_M);
-			boolean extraInfo = sneaking && Screen.hasAltDown();
+			boolean extraInfo = sneaking && flag.hasAltDown();
 
 			if (extraInfo)
 			{

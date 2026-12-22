@@ -11,13 +11,9 @@ import com.google.common.collect.Lists;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ritual.AreaDescriptor;
 import wayoftime.bloodmagic.ritual.EnumRuneType;
@@ -68,10 +64,12 @@ public class RitualHarvest extends Ritual
 		AreaDescriptor harvestArea = masterRitualStone.getBlockRange(HARVEST_RANGE);
 
 		harvestArea.resetIterator();
-		while (harvestArea.hasNext())
+		// The budget is the ceiling: the last harvest must still be paid for.
+		int maxHarvests = masterRitualStone.getOwnerNetwork().getCurrentEssence() / Math.max(1, getRefreshCost());
+		while (harvested < maxHarvests && harvestArea.hasNext())
 		{
 			BlockPos nextPos = harvestArea.next().offset(pos);
-			if (harvestBlock(world, nextPos, masterRitualStone.getMasterBlockPos(), masterRitualStone.getOwner()))
+			if (harvestBlock(world, nextPos, masterRitualStone.getOwner()))
 			{
 				harvested++;
 			}
@@ -107,39 +105,26 @@ public class RitualHarvest extends Ritual
 		return new RitualHarvest();
 	}
 
-	public static boolean harvestBlock(Level world, BlockPos cropPos, BlockPos controllerPos, @Nullable UUID ownerUUID)
+	public static boolean harvestBlock(Level world, BlockPos cropPos, @Nullable UUID ownerUUID)
 	{
+		if (!world.isLoaded(cropPos))
+			return false;
+
 		BlockState harvestState = world.getBlockState(cropPos);
-		BlockEntity potentialInventory = world.getBlockEntity(controllerPos.above());
-		IItemHandler itemHandler = null;
-		if (potentialInventory != null && potentialInventory.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent())
-			itemHandler = potentialInventory.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).resolve().get();
+		if (harvestState.isAir())
+			return false;
 
 		for (IHarvestHandler handler : HarvestRegistry.getHarvestHandlers())
 		{
-			if (handler.test(world, cropPos, harvestState))
-			{
-				List<ItemStack> drops = Lists.newArrayList();
-				if (handler.harvest(world, cropPos, harvestState, drops, ownerUUID))
-				{
-					for (ItemStack stack : drops)
-					{
-						if (stack.isEmpty())
-							continue;
+			if (!handler.test(world, cropPos, harvestState))
+				continue;
 
-						// TODO I wrote this, but didn't actually think about whether it should be a
-						// thing. Remove the true if we want to keep it
-						if (itemHandler == null || true)
-							Containers.dropItemStack(world, cropPos.getX(), cropPos.getY(), cropPos.getZ(), stack);
-						else
-						{
-							ItemStack remainder = ItemHandlerHelper.insertItemStacked(itemHandler, stack, false);
-							if (!remainder.isEmpty())
-								Containers.dropItemStack(world, cropPos.getX(), cropPos.getY(), cropPos.getZ(), remainder);
-						}
-					}
-					return true;
-				}
+			List<ItemStack> drops = Lists.newArrayList();
+			if (handler.harvest(world, cropPos, harvestState, drops, ownerUUID))
+			{
+				for (ItemStack stack : drops)
+					Containers.dropItemStack(world, cropPos.getX(), cropPos.getY(), cropPos.getZ(), stack);
+				return true;
 			}
 		}
 

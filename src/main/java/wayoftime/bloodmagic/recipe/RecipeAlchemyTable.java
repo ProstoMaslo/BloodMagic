@@ -17,6 +17,7 @@ import wayoftime.bloodmagic.common.registries.BloodMagicRecipeSerializers;
 
 public class RecipeAlchemyTable extends BloodMagicRecipe
 {
+	public static final int MAX_INPUTS = 6;
 	public static final MapCodec<RecipeAlchemyTable> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			RecipeCodecs.inputs(MAX_INPUTS).forGetter(r -> r.input),
 			RecipeCodecs.OUTPUT.forGetter(r -> r.output),
@@ -35,7 +36,6 @@ public class RecipeAlchemyTable extends BloodMagicRecipe
 	@Nonnegative
 	private final int minimumTier;
 
-	public static final int MAX_INPUTS = 6;
 
 	public RecipeAlchemyTable(List<Ingredient> input, @Nonnull ItemStack output, int syphon, int ticks, int minimumTier)
 	{

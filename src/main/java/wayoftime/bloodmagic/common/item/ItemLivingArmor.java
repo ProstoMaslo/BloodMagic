@@ -96,7 +96,7 @@ public class ItemLivingArmor extends ArmorItem implements ILivingContainer
 	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		ILivingContainer.appendLivingTooltip(stack, getLivingStats(stack), tooltip, true);
+		ILivingContainer.appendLivingTooltip(stack, getLivingStats(stack), tooltip, flag, true);
 	}
 
 	@Override

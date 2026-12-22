@@ -190,7 +190,7 @@ public abstract class RandomBlockContainer
 	public static RandomBlockContainer parseFluidEntry(String str)
 	{
 		String fluidName = str;
-		Optional<Holder<Fluid>> holderOptional = BuiltInRegistries.FLUID.getHolder(ResourceLocation.parse(fluidName));
+		Optional<? extends Holder<Fluid>> holderOptional = BuiltInRegistries.FLUID.getHolder(ResourceLocation.parse(fluidName));
 		if (holderOptional.isPresent())
 		{
 			Fluid fluid = holderOptional.get().value();

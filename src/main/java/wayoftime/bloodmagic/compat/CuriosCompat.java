@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.compat;
 
+import wayoftime.bloodmagic.BloodMagic;
+import net.minecraft.resources.ResourceLocation;
+
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +20,8 @@ import java.util.Optional;
 
 public class CuriosCompat
 {
+	private static final ResourceLocation SLOT_MODIFIER = BloodMagic.rl("living_armour_sockets");
+
 	public void registerInventory()
 	{
 		BloodMagicAPI.INSTANCE.registerInventoryProvider("curiosInventory", player -> getCuriosInventory(player));
@@ -25,7 +30,7 @@ public class CuriosCompat
 
 	public NonNullList<ItemStack> getCuriosInventory(Player player)
 	{
-		Optional<ICuriosItemHandler> curioInv = CuriosApi.getCuriosInventory(player).resolve();
+		Optional<ICuriosItemHandler> curioInv = CuriosApi.getCuriosInventory(player);
 		if (curioInv.isEmpty()) {
 			return NonNullList.create();
 		}
@@ -40,7 +45,7 @@ public class CuriosCompat
 
 	public int recalculateCuriosSlots(Player player)
 	{
-		Optional<ICuriosItemHandler> curioInv = CuriosApi.getCuriosInventory(player).resolve();
+		Optional<ICuriosItemHandler> curioInv = CuriosApi.getCuriosInventory(player);
 		if (curioInv.isEmpty()) {
 			return 0;
 		}
@@ -52,15 +57,15 @@ public class CuriosCompat
 		{
 			LivingStats stats = LivingStats.fromPlayer(player);
 			int curiosLevel = (stats != null) ? stats.getLevel(LivingArmorRegistrar.UPGRADE_CURIOS_SOCKET.get().getKey()) : 0;
-			livingArmourSockets.removeModifier(player.getUUID());
+			livingArmourSockets.removeModifier(SLOT_MODIFIER);
 			if (curiosLevel != 0)
 			{
-				livingArmourSockets.addTransientModifier(new AttributeModifier(player.getUUID(), "legacy", Double.valueOf(LivingArmorRegistrar.UPGRADE_CURIOS_SOCKET.get().getBonusValue("slots", curiosLevel).intValue()), AttributeModifier.Operation.ADD_VALUE));
+				livingArmourSockets.addTransientModifier(new AttributeModifier(SLOT_MODIFIER, Double.valueOf(LivingArmorRegistrar.UPGRADE_CURIOS_SOCKET.get().getBonusValue("slots", curiosLevel).intValue()), AttributeModifier.Operation.ADD_VALUE));
 			}
 			return curiosLevel;
 		} else
 		{
-			livingArmourSockets.removeModifier(player.getUUID());
+			livingArmourSockets.removeModifier(SLOT_MODIFIER);
 			return 0;
 		}
 	}

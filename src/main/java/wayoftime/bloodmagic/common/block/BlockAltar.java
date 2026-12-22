@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -105,19 +106,19 @@ public class BlockAltar extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		TileAltar altar = (TileAltar) world.getBlockEntity(pos);
 
 		if (altar == null || player.isShiftKeyDown())
-			return InteractionResult.FAIL;
+			return ItemInteractionResult.FAIL;
 
 		ItemStack playerItem = player.getItemInHand(hand);
 
 		if (playerItem.getItem() instanceof IAltarReader)// || playerItem.getItem() instanceof IAltarManipulator)
 		{
 			playerItem.getItem().use(world, player, hand);
-			return InteractionResult.SUCCESS;
+			return ItemInteractionResult.SUCCESS;
 		}
 
 		if (Utils.insertItemToTile(altar, player))
@@ -126,7 +127,7 @@ public class BlockAltar extends Block implements EntityBlock
 			altar.setActive();
 
 		world.sendBlockUpdated(pos, state, state, 3);
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 
 	@Override

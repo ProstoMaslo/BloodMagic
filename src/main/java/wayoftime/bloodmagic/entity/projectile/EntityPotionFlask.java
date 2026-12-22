@@ -1,12 +1,14 @@
 package wayoftime.bloodmagic.entity.projectile;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
+import wayoftime.bloodmagic.util.helper.PotionHelper;
+import net.minecraft.core.Holder;
+
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.alchemy.PotionContents;
+
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -21,8 +23,6 @@ import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -33,7 +33,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
-
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 
 import javax.annotation.Nullable;
@@ -71,18 +70,12 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 		this.isLingering = isLingering;
 	}
 
-	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return NetworkHooks.getEntitySpawningPacket(this);
-	}
-
 	/**
 	 * Gets the amount of gravity to apply to the thrown entity with each tick.
 	 */
-	protected float getGravity()
+	protected double getDefaultGravity()
 	{
-		return 0.05F;
+		return 0.05D;
 	}
 
 	protected void onHitBlock(BlockHitResult p_230299_1_)
@@ -91,9 +84,9 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 		if (!this.level().isClientSide)
 		{
 			ItemStack itemstack = this.getItem();
-			Potion potion = PotionUtils.getPotion(itemstack);
-			List<MobEffectInstance> list = PotionUtils.getMobEffects(itemstack);
-			boolean flag = potion == Potions.WATER && list.isEmpty();
+			PotionContents contents = itemstack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+			List<MobEffectInstance> list = PotionHelper.getMobEffects(itemstack);
+			boolean flag = contents.is(Potions.WATER) && list.isEmpty();
 			Direction direction = p_230299_1_.getDirection();
 			BlockPos blockpos = p_230299_1_.getBlockPos();
 			BlockPos blockpos1 = blockpos.relative(direction);
@@ -120,9 +113,9 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 		if (!this.level().isClientSide)
 		{
 			ItemStack itemstack = this.getItem();
-			Potion potion = PotionUtils.getPotion(itemstack);
-			List<MobEffectInstance> list = PotionUtils.getMobEffects(itemstack);
-			boolean flag = potion == Potions.WATER && list.isEmpty();
+			PotionContents contents = itemstack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+			List<MobEffectInstance> list = PotionHelper.getMobEffects(itemstack);
+			boolean flag = contents.is(Potions.WATER) && list.isEmpty();
 			if (flag)
 			{
 				this.applyWater();
@@ -130,7 +123,7 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 			{
 				if (this.isLingering())
 				{
-					this.makeAreaOfEffectCloud(itemstack, potion);
+					this.makeAreaOfEffectCloud(contents);
 				} else
 				{
 					this.applySplash(list, result.getType() == HitResult.Type.ENTITY
@@ -139,8 +132,8 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 				}
 			}
 
-			int i = potion.hasInstantEffects() ? 2007 : 2002;
-			this.level().levelEvent(i, this.blockPosition(), PotionUtils.getColor(itemstack));
+			int i = list.stream().anyMatch(effect -> effect.getEffect().value().isInstantenous()) ? 2007 : 2002;
+			this.level().levelEvent(i, this.blockPosition(), contents.getColor());
 			this.remove(RemovalReason.KILLED);
 		}
 	}
@@ -184,10 +177,10 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 
 						for (MobEffectInstance effectinstance : p_213888_1_)
 						{
-							MobEffect effect = effectinstance.getEffect();
-							if (effect.isInstantenous())
+							Holder<MobEffect> effect = effectinstance.getEffect();
+							if (effect.value().isInstantenous())
 							{
-								effect.applyInstantenousEffect(this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
+								effect.value().applyInstantenousEffect(this, this.getOwner(), livingentity, effectinstance.getAmplifier(), d1);
 							} else
 							{
 								int i = (int) (d1 * (double) effectinstance.getDuration() + 0.5D);
@@ -204,7 +197,7 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 
 	}
 
-	public void makeAreaOfEffectCloud(ItemStack p_190542_1_, Potion p_190542_2_)
+	public void makeAreaOfEffectCloud(PotionContents contents)
 	{
 		AreaEffectCloud areaeffectcloudentity = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
 		Entity entity = this.getOwner();
@@ -217,18 +210,7 @@ public class EntityPotionFlask extends ThrowableItemProjectile implements ItemSu
 		areaeffectcloudentity.setRadiusOnUse(-0.5F);
 		areaeffectcloudentity.setWaitTime(10);
 		areaeffectcloudentity.setRadiusPerTick(-areaeffectcloudentity.getRadius() / (float) areaeffectcloudentity.getDuration());
-		areaeffectcloudentity.setPotion(p_190542_2_);
-
-		for (MobEffectInstance effectinstance : PotionUtils.getCustomEffects(p_190542_1_))
-		{
-			areaeffectcloudentity.addEffect(new MobEffectInstance(effectinstance));
-		}
-
-		CompoundTag compoundnbt = NBTHelper.read(p_190542_1_);
-		if (compoundnbt != null && compoundnbt.contains("CustomPotionColor", 99))
-		{
-			areaeffectcloudentity.setFixedColor(compoundnbt.getInt("CustomPotionColor"));
-		}
+		areaeffectcloudentity.setPotionContents(contents);
 
 		this.level().addFreshEntity(areaeffectcloudentity);
 	}

@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import net.minecraft.server.level.ServerLevel;
+import wayoftime.bloodmagic.util.helper.Actors;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,7 +20,6 @@ import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.potion.BloodMagicPotions;
 import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.will.DemonWillHolder;
-
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -79,6 +81,9 @@ public class RitualGrounding extends Ritual
 				break;
 			}
 
+			if (!Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), entity))
+				continue;
+
 			if (entity instanceof Player && ((Player) entity).isCreative())
 				continue;
 
@@ -96,22 +101,22 @@ public class RitualGrounding extends Ritual
 
 						double[] drainagePlayer = sharedWillEffects(world, entity, corrosiveWill, destructiveWill, vengefulWill, corrosiveDrained, destructiveDrained, vengefulDrained);
 
-						corrosiveDrained += drainagePlayer[0];
-						destructiveDrained += drainagePlayer[1];
-						vengefulDrained += drainagePlayer[2];
+						corrosiveDrained = drainagePlayer[0];
+						destructiveDrained = drainagePlayer[1];
+						vengefulDrained = drainagePlayer[2];
 					}
 				}
-			} else if (entity.canChangeDimensions())
+			} else if (!isBoss(entity))
 			{
 				if (world.getGameTime() % 10 == 0)
 				{
 					double[] drainageEntity = sharedWillEffects(world, entity, corrosiveWill, destructiveWill, vengefulWill, corrosiveDrained, destructiveDrained, vengefulDrained);
 
-					corrosiveDrained += drainageEntity[0];
-					destructiveDrained += drainageEntity[1];
-					vengefulDrained += drainageEntity[2];
+					corrosiveDrained = drainageEntity[0];
+					destructiveDrained = drainageEntity[1];
+					vengefulDrained = drainageEntity[2];
 				}
-			} else if (!entity.canChangeDimensions())
+			} else
 			{
 				/*
 				 * Steadfast will effect: Affects bosses (some bosses, like the wither, have a
@@ -130,9 +135,9 @@ public class RitualGrounding extends Ritual
 
 					double[] drainagePlayer = sharedWillEffects(world, entity, corrosiveWill, destructiveWill, vengefulWill, corrosiveDrained, destructiveDrained, vengefulDrained);
 
-					corrosiveDrained += drainagePlayer[0];
-					destructiveDrained += drainagePlayer[1];
-					vengefulDrained += drainagePlayer[2];
+					corrosiveDrained = drainagePlayer[0];
+					destructiveDrained = drainagePlayer[1];
+					vengefulDrained = drainagePlayer[2];
 				}
 			}
 		}
@@ -218,5 +223,10 @@ public class RitualGrounding extends Ritual
 				Component.translatable(this.getTranslationKey() + ".steadfast.info"),
 				Component.translatable(this.getTranslationKey() + ".destructive.info"),
 				Component.translatable(this.getTranslationKey() + ".vengeful.info") };
+	}
+
+	private static boolean isBoss(LivingEntity entity)
+	{
+		return !entity.canChangeDimensions(entity.level(), entity.level());
 	}
 }

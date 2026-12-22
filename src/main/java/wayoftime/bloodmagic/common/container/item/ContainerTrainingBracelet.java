@@ -1,6 +1,6 @@
 package wayoftime.bloodmagic.common.container.item;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -25,9 +25,9 @@ public class ContainerTrainingBracelet extends AbstractContainerMenu
 	public int lastGhostSlotClicked = -1;
 	private int slotsOccupied = 16;
 
-	public ContainerTrainingBracelet(int windowId, Inventory playerInventory, FriendlyByteBuf extraData)
+	public ContainerTrainingBracelet(int windowId, Inventory playerInventory, RegistryFriendlyByteBuf extraData)
 	{
-		this(windowId, playerInventory.player, playerInventory, extraData.readItem());
+		this(windowId, playerInventory.player, playerInventory, ItemStack.OPTIONAL_STREAM_CODEC.decode(extraData));
 	}
 
 	public ContainerTrainingBracelet(int windowId, Player player, Inventory playerInventory, ItemStack filterStack)
@@ -141,7 +141,8 @@ public class ContainerTrainingBracelet extends AbstractContainerMenu
 	@Override
 	public boolean stillValid(Player entityPlayer)
 	{
-		return true;
+		// The menu writes into the item that opened it, so it closes as soon as that item leaves the hand.
+		return entityPlayer.level().isClientSide || (!trainerStack.isEmpty() && entityPlayer.getMainHandItem() == trainerStack);
 	}
 
 //	@Override

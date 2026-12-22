@@ -6,7 +6,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import wayoftime.bloodmagic.client.render.alchemyarray.BindingAlchemyCircleRenderer;
 import wayoftime.bloodmagic.common.tile.TileAlchemyArray;
 
 public class AlchemyArrayEffectBinding extends AlchemyArrayEffectCrafting
@@ -56,8 +55,8 @@ public class AlchemyArrayEffectBinding extends AlchemyArrayEffectCrafting
 		if (ticksActive % 50 == 0)
 		{
 			int circle = ticksActive / 50 - 1;
-			float distance = BindingAlchemyCircleRenderer.getDistanceOfCircle(circle, ticksActive);
-			float angle = BindingAlchemyCircleRenderer.getAngleOfCircle(circle, ticksActive);
+			float distance = BindingCircle.getDistanceOfCircle(circle, ticksActive);
+			float angle = BindingCircle.getAngleOfCircle(circle, ticksActive);
 
 			double dispX = distance * Math.sin(angle);
 			double dispZ = -distance * Math.cos(angle);

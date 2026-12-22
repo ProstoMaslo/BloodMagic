@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.common.item;
 
+import wayoftime.bloodmagic.util.ClientAccess;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -32,11 +32,9 @@ import wayoftime.bloodmagic.ritual.IMasterRitualStone;
 import wayoftime.bloodmagic.ritual.Ritual;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.Constants;
-import wayoftime.bloodmagic.client.ClientHandler;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 import wayoftime.bloodmagic.util.helper.TextHelper;
 import wayoftime.bloodmagic.will.DemonWillHolder;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -62,7 +60,7 @@ public class ItemRitualReader extends Item
 
 		tooltip.add(Component.literal(""));
 
-		boolean sneaking = Screen.hasShiftDown();
+		boolean sneaking = flag.hasShiftDown();
 
 		if (sneaking)
 		{
@@ -239,7 +237,7 @@ public class ItemRitualReader extends Item
 				{
 
 //					System.out.println("Setting range holo... I think");
-					ClientHandler.setRitualRangeHolo((TileMasterRitualStone) tile, true);
+					ClientAccess.get().showRitualRange((TileMasterRitualStone) tile);
 
 				}
 			}

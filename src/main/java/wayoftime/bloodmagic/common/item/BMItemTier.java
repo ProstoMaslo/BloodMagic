@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.common.item;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+
+import net.minecraft.tags.TagKey;
 import java.util.function.Supplier;
 
 import net.minecraft.world.item.Tier;
@@ -8,20 +12,18 @@ import net.minecraft.util.LazyLoadedValue;
 
 public enum BMItemTier implements Tier
 {
-	SENTIENT(4, 512, 6.0F, 2.0F, 50, () -> {
+	SENTIENT(512, 6.0F, 2.0F, 50, () -> {
 		return Ingredient.of(BloodMagicItems.IMBUED_SLATE.get());
 	});
 
-	private final int harvestLevel;
 	private final int maxUses;
 	private final float efficiency;
 	private final float attackDamage;
 	private final int enchantability;
 	private final LazyLoadedValue<Ingredient> repairMaterial;
 
-	private BMItemTier(int harvestLevelIn, int maxUsesIn, float efficiencyIn, float attackDamageIn, int enchantabilityIn, Supplier<Ingredient> repairMaterialIn)
+	private BMItemTier(int maxUsesIn, float efficiencyIn, float attackDamageIn, int enchantabilityIn, Supplier<Ingredient> repairMaterialIn)
 	{
-		this.harvestLevel = harvestLevelIn;
 		this.maxUses = maxUsesIn;
 		this.efficiency = efficiencyIn;
 		this.attackDamage = attackDamageIn;
@@ -44,11 +46,6 @@ public enum BMItemTier implements Tier
 		return this.attackDamage;
 	}
 
-	public int getLevel()
-	{
-		return this.harvestLevel;
-	}
-
 	public int getEnchantmentValue()
 	{
 		return this.enchantability;
@@ -59,4 +56,9 @@ public enum BMItemTier implements Tier
 		return this.repairMaterial.get();
 	}
 
+	@Override
+	public TagKey<Block> getIncorrectBlocksForDrops()
+	{
+		return BlockTags.INCORRECT_FOR_NETHERITE_TOOL;
+	}
 }

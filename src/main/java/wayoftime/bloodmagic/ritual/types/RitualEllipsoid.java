@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import wayoftime.bloodmagic.util.Utils;
 import java.util.function.Consumer;
 
 import net.minecraft.world.level.block.Block;
@@ -68,11 +69,9 @@ public class RitualEllipsoid extends Ritual
 
 		if (tileInventory != null)
 		{
-//			System.out.println("Tile");
-			if (tileInventory.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).isPresent())
+			IItemHandler itemHandler = Utils.getItemHandler(tileInventory, Direction.DOWN);
+			if (itemHandler != null)
 			{
-//				System.out.println("Have inv");
-				IItemHandler itemHandler = tileInventory.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).resolve().get();
 
 				if (itemHandler.getSlots() <= 0)
 				{
@@ -90,7 +89,6 @@ public class RitualEllipsoid extends Ritual
 					break;
 				}
 
-//				System.out.println("Block slot: " + blockSlot);
 
 				if (blockSlot == -1)
 				{
@@ -124,7 +122,6 @@ public class RitualEllipsoid extends Ritual
 							if (checks >= maxChecks)
 							{
 								this.currentPos = new BlockPos(i, j, k);
-//								System.out.println(this.currentPos);
 								return;
 							}
 
@@ -151,7 +148,6 @@ public class RitualEllipsoid extends Ritual
 								masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
 								k++;
 								this.currentPos = new BlockPos(i, j, k);
-//								System.out.println(this.currentPos);
 								return;
 							}
 							k++;

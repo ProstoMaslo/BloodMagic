@@ -1,7 +1,24 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
-import javax.annotation.Nullable;
+import wayoftime.bloodmagic.util.helper.PlayerHelper;
+import wayoftime.bloodmagic.util.helper.NetworkHelper;
 
+import wayoftime.bloodmagic.core.data.SoulTicket;
+import net.neoforged.neoforge.fluids.FluidType;
+
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
+
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.item.ItemStack;
+
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionHand;
+
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
@@ -12,7 +29,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
-import net.neoforged.neoforge.fluids.capability.wrappers.BlockWrapper;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 
 public abstract class ItemSigilFluidBase extends ItemSigilBase
@@ -44,30 +60,10 @@ public abstract class ItemSigilFluidBase extends ItemSigilBase
 	// They're all based off of the Forge FluidUtil methods, but directly taking the
 	// sigilFluid constant instead of getting an argument.
 
-	/*
-	 * Gets a fluid handler for the targeted block and siding. Works for both tile
-	 * entity liquid containers and fluid blocks. This one is literally identical to
-	 * the FluidUtil method of the same signature.
-	 */
 	@Nullable
-	protected IFluidHandler getFluidHandler(Level world, BlockPos blockPos, @Nullable Direction side)
+	protected IFluidHandler getFluidHandler(Level world, BlockPos pos, @Nullable Direction side)
 	{
-		BlockState state = world.getBlockState(blockPos);
-		Block block = state.getBlock();
-
-		IFluidHandler targetFluidHandler = FluidUtil.getFluidHandler(world, blockPos, side).orElse(null);
-
-		if (targetFluidHandler == null)
-
-		{
-
-		}
-		return targetFluidHandler;
-//		if (block instanceof IFluidBlock)
-//			return new FluidBlockWrapper((IFluidBlock) block, world, blockPos);
-//		else if (block instanceof BlockLiquid)
-//			return new BlockLiquidWrapper((BlockLiquid) block, world, blockPos);
-//		return null;
+		return FluidUtil.getFluidHandler(world, pos, side).orElse(null);
 	}
 
 	/*
@@ -82,86 +78,77 @@ public abstract class ItemSigilFluidBase extends ItemSigilBase
 		return destination.fill(sigilFluid, doTransfer ? FluidAction.EXECUTE : FluidAction.SIMULATE) > 0;
 	}
 
-	/*
-	 * Tries basically the oppostive of the above, removing fluids instead of adding
-	 * them
-	 */
-	protected boolean tryRemoveFluid(IFluidHandler source, int amount, boolean doTransfer)
+	/** Fills the tank that was clicked, or else waterlogs or fills the space next to it. Pays only for what happens. */
+	protected InteractionResultHolder<ItemStack> pour(Level world, Player player, InteractionHand hand)
 	{
-		if (source == null)
-			return false;
-		return source.drain(amount, doTransfer ? FluidAction.EXECUTE : FluidAction.SIMULATE) != null;
+		ItemStack stack = player.getItemInHand(hand);
+		if (PlayerHelper.isFakePlayer(player))
+			return InteractionResultHolder.fail(stack);
+		if (world.isClientSide)
+			return InteractionResultHolder.pass(stack);
+
+		BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.NONE);
+		if (hit.getType() != HitResult.Type.BLOCK)
+			return InteractionResultHolder.fail(stack);
+
+		BlockPos clicked = hit.getBlockPos();
+		Direction side = hit.getDirection();
+		BlockPos beside = clicked.relative(side);
+		if (!world.mayInteract(player, clicked) || !player.mayUseItemAt(beside, side, stack))
+			return InteractionResultHolder.pass(stack);
+
+		boolean isTank = false;
+		for (Direction access : new Direction[] { null, side })
+		{
+			IFluidHandler tank = getFluidHandler(world, clicked, access);
+			isTank |= tank != null;
+			if (tryInsertSigilFluid(tank, false) && BlockProtectionHelper.canPlaceBlock(world, clicked, player) && pay(stack, world, player))
+			{
+				tryInsertSigilFluid(tank, true);
+				return InteractionResultHolder.success(stack);
+			}
+		}
+
+		if (sigilFluid.is(Fluids.WATER) && (waterlog(world, player, stack, clicked) || waterlog(world, player, stack, beside)))
+			return InteractionResultHolder.success(stack);
+		if (!isTank && tryPlaceSigilFluid(player, world, beside, stack))
+			return InteractionResultHolder.success(stack);
+		return InteractionResultHolder.pass(stack);
 	}
 
-	/*
-	 * Tries to place a fluid block in the world. Returns true if successful,
-	 * otherwise false. This is the big troublesome one, oddly enough. It's
-	 * genericized in case anyone wants to create variant sigils with weird fluids.
-	 */
-	protected boolean tryPlaceSigilFluid(Player player, Level world, BlockPos blockPos)
+	protected boolean pay(ItemStack stack, Level world, Player player)
 	{
-        if (!world.isEmptyBlock(blockPos) && !world.getBlockState(blockPos).canBeReplaced()) return false;
+		return NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess();
+	}
 
-		FluidStack resource = sigilFluid;
-		BlockState state = sigilFluid.getFluid().getFluidType().getBlockForFluidState(world, blockPos, sigilFluid.getFluid().defaultFluidState());
-
-		// Check protection before placing fluid
-		if (!BlockProtectionHelper.canPlaceBlock(world, blockPos, player))
-		{
+	private boolean waterlog(Level world, Player player, ItemStack stack, BlockPos pos)
+	{
+		BlockState state = world.getBlockState(pos);
+		if (!(state.getBlock() instanceof SimpleWaterloggedBlock block) || !block.canPlaceLiquid(player, world, pos, state, Fluids.WATER))
 			return false;
-		}
+		if (!BlockProtectionHelper.canPlaceBlock(world, pos, player) || !pay(stack, world, player))
+			return false;
+		return block.placeLiquid(world, pos, state, Fluids.WATER.getSource(false));
+	}
 
-		BlockWrapper wrapper = new BlockWrapper(state, world, blockPos);
+	private boolean tryPlaceSigilFluid(Player player, Level world, BlockPos pos, ItemStack stack)
+	{
+		BlockState old = world.getBlockState(pos);
+		if (!old.isAir() && !old.canBeReplaced() || old.getFluidState().isSourceOfType(sigilFluid.getFluid()))
+			return false;
 
-		if (world.dimensionType().ultraWarm() && resource.getFluid().getFluidType().isVaporizedOnPlacement(world, blockPos, resource))
+		FluidType type = sigilFluid.getFluidType();
+		BlockState state = type.getBlockForFluidState(world, pos, sigilFluid.getFluid().defaultFluidState());
+		if (!BlockProtectionHelper.canPlaceBlock(world, pos, state, player) || !pay(stack, world, player))
+			return false;
+
+		if (world.dimensionType().ultraWarm() && type.isVaporizedOnPlacement(world, pos, sigilFluid))
 		{
-			resource.getFluid().getFluidType().onVaporize(player, world, blockPos, resource);
+			type.onVaporize(player, world, pos, sigilFluid);
 			return true;
 		}
-
-		return wrapper.fill(sigilFluid, FluidAction.EXECUTE) > 0;
-//		// Make sure world coordinants are valid
-//		if (world == null || blockPos == null)
-//		{
-//			return false;
-//		}
-//		// Make sure fluid is placeable
-//		Fluid fluid = sigilFluid.getFluid();
-//		if (!fluid.getAttributes().canBePlacedInWorld(world, blockPos, sigilFluid))
-//		{
-//			return false;
-//		}
-//
-//		// Check if the block is an air block or otherwise replaceable
-//		BlockState state = world.getBlockState(blockPos);
-//		Material mat = state.getMaterial();
-//		boolean isDestSolid = mat.isSolid();
-//		boolean isDestReplaceable = state.getBlock().isReplaceable(state, fluid);
-//		if (!world.isAirBlock(blockPos) && isDestSolid && !isDestReplaceable)
-//		{
-//			return false;
-//		}
-//
-////		// If the fluid vaporizes, this exists here in the lava sigil solely so the code
-////		// is usable for other fluids
-////		if (world.provider.doesWaterVaporize() && fluid.doesVaporize(sigilFluid))
-////		{
-////			fluid.vaporize(player, world, blockPos, sigilFluid);
-////			return true;
-////		}
-//
-//		// Finally we've done enough checking to make sure everything at the end is
-//		// safe, let's place some fluid.
-//		IFluidHandler handler;
-//		Block block = fluid.getAttributes().getStateForPlacement(world, blockPos, sigilFluid).getBlockState().getBlock();
-//		if (block instanceof IFluidBlock)
-//		{
-//			handler = new FluidBlockWrapper((IFluidBlock) block, world, blockPos);
-//		} else if (block instanceof BlockLiquid)
-//			handler = new BlockLiquidWrapper((BlockLiquid) block, world, blockPos);
-//		else
-//			handler = new BlockWrapper(block, world, blockPos);
-//		return tryInsertSigilFluid(handler, true);
-////		return false;
+		if (!old.isAir() && !old.liquid())
+			world.destroyBlock(pos, true, player);
+		return world.setBlock(pos, state, Block.UPDATE_ALL_IMMEDIATE);
 	}
 }

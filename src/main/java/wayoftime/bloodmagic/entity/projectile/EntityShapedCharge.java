@@ -5,8 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -36,7 +34,6 @@ import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 public class EntityShapedCharge extends ThrowableProjectile
 {
 	private static final EntityDataAccessor<BlockState> ITEMSTACK_DATA = SynchedEntityData.defineId(EntityShapedCharge.class, EntityDataSerializers.BLOCK_STATE);
-//	private BlockState fallTile = BloodMagicBlocks.SHAPED_CHARGE.get().getDefaultState();
 	private AnointmentHolder holder;
 
 	public EntityShapedCharge(EntityType<EntityShapedCharge> p_i50159_1_, Level p_i50159_2_)
@@ -47,14 +44,12 @@ public class EntityShapedCharge extends ThrowableProjectile
 	public EntityShapedCharge(Level worldIn, Block block, LivingEntity throwerIn)
 	{
 		super(BloodMagicEntityTypes.SHAPED_CHARGE.getEntityType(), throwerIn, worldIn);
-//		this.fallTile = block.getDefaultState();
 		this.setFallTile(block.defaultBlockState());
 	}
 
 	public EntityShapedCharge(Level worldIn, Block block, double x, double y, double z)
 	{
 		super(BloodMagicEntityTypes.SHAPED_CHARGE.getEntityType(), x, y, z, worldIn);
-//		this.fallTile = block.getDefaultState();
 		this.setFallTile(block.defaultBlockState());
 	}
 
@@ -73,7 +68,6 @@ public class EntityShapedCharge extends ThrowableProjectile
 	{
 		super.tick();
 		HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-//		boolean flag = false;
 		if (level().isClientSide)
 		{
 			return;
@@ -83,7 +77,6 @@ public class EntityShapedCharge extends ThrowableProjectile
 			Direction faceHit = ((BlockHitResult) raytraceresult).getDirection();
 			BlockPos blockpos = ((BlockHitResult) raytraceresult).getBlockPos().relative(((BlockHitResult) raytraceresult).getDirection());
 			BlockState blockstate = this.level().getBlockState(blockpos);
-//		      return state.isAir() || state.isIn(BlockTags.FIRE) || material.isLiquid() || material.isReplaceable();
 			BlockState fallTile = this.getBlockState();
 			if (blockstate.isAir() || blockstate.is(BlockTags.FIRE) || blockstate.liquid() || blockstate.canBeReplaced())
 			{
@@ -110,10 +103,8 @@ public class EntityShapedCharge extends ThrowableProjectile
 				}
 			} else
 			{
-//				BlockItem d;
 				this.spawnAtLocation(fallTile.getBlock());
 				this.removeAfterChangingDimensions();
-//				blockstate.isReplaceable(BlockItemUseContext)
 			}
 		}
 	}
@@ -124,14 +115,6 @@ public class EntityShapedCharge extends ThrowableProjectile
 		compound.put("BlockState", NbtUtils.writeBlockState(this.getBlockState()));
 		if (holder != null)
 			compound.put("holder", holder.serialize());
-//	      compound.putInt("Time", this.fallTime);
-//	      compound.putBoolean("DropItem", this.shouldDropItem);
-//	      compound.putBoolean("HurtEntities", this.hurtEntities);
-//	      compound.putFloat("FallHurtAmount", this.fallHurtAmount);
-//	      compound.putInt("FallHurtMax", this.fallHurtMax);
-//	      if (this.tileEntityData != null) {
-//	         compound.put("TileEntityData", this.tileEntityData);
-//	      }
 
 	}
 
@@ -142,41 +125,16 @@ public class EntityShapedCharge extends ThrowableProjectile
 	protected void readAdditionalSaveData(CompoundTag compound)
 	{
 		BlockState fallTile = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK),compound.getCompound("BlockState"));
-		this.setFallTile(fallTile);
+		this.setFallTile(fallTile.getBlock() instanceof BlockShapedExplosive ? fallTile : BloodMagicBlocks.SHAPED_CHARGE.get().defaultBlockState());
 		if (compound.contains("holder"))
 			this.holder = AnointmentHolder.fromNBT(compound.getCompound("holder"));
-//	      this.fallTime = compound.getInt("Time");
-//	      if (compound.contains("HurtEntities", 99)) {
-//	         this.hurtEntities = compound.getBoolean("HurtEntities");
-//	         this.fallHurtAmount = compound.getFloat("FallHurtAmount");
-//	         this.fallHurtMax = compound.getInt("FallHurtMax");
-//	      } else if (this.fallTile.isIn(BlockTags.ANVIL)) {
-//	         this.hurtEntities = true;
-//	      }
-//
-//	      if (compound.contains("DropItem", 99)) {
-//	         this.shouldDropItem = compound.getBoolean("DropItem");
-//	      }
-//
-//	      if (compound.contains("TileEntityData", 10)) {
-//	         this.tileEntityData = compound.getCompound("TileEntityData");
-//	      }
-
-		if (fallTile.isAir())
-		{
-			fallTile = BloodMagicBlocks.SHAPED_CHARGE.get().defaultBlockState();
-		}
 
 	}
 
 	@Override
-	protected void defineSynchedData()
+	protected void defineSynchedData(SynchedEntityData.Builder builder)
 	{
-//		FallingBlockEntity d;
-//		super.registerData();
-		// TODO Auto-generated method stub
-//		super.registerData();
-		this.entityData.define(ITEMSTACK_DATA, Blocks.SAND.defaultBlockState());
+		builder.define(ITEMSTACK_DATA, Blocks.SAND.defaultBlockState());
 	}
 
 	public BlockState getBlockState()
@@ -191,15 +149,4 @@ public class EntityShapedCharge extends ThrowableProjectile
 		return this.level();
 	}
 
-//	@Override
-//	public IPacket<?> createSpawnPacket()
-//	{
-//		return new SSpawnObjectPacket(this, Block.getStateId(this.getBlockState()));
-//	}
-
-	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return NetworkHooks.getEntitySpawningPacket(this);
-	}
 }

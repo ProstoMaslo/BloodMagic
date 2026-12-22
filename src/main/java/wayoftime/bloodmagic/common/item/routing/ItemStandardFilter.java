@@ -1,11 +1,10 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import wayoftime.bloodmagic.util.helper.RegistryHelper;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.minecraft.world.item.Item;
-
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +22,6 @@ import wayoftime.bloodmagic.common.item.inventory.ItemInventory;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
 import wayoftime.bloodmagic.util.Utils;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -69,7 +67,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
 		List<ItemStack> nestedFilters = getNestedFilters(filterStack);
 		if (nestedFilters.size() > 0)
 		{
-			boolean sneaking = Screen.hasShiftDown();
+			boolean sneaking = flag.hasShiftDown();
 			if (!sneaking)
 			{
 				tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.BLUE));
@@ -194,7 +192,7 @@ public class ItemStandardFilter extends ItemRouterFilter implements ICompositeIt
                 {
                     inv.setStackInSlot(i, nestedFilterStack);
                     CompoundTag tag = NBTHelper.read(copyStack);
-                    NBTHelper.put(copyStack, Constants.NBT.ITEM_INVENTORY, inv.serializeNBT());
+                    NBTHelper.put(copyStack, Constants.NBT.ITEM_INVENTORY, inv.serializeNBT(RegistryHelper.lookup()));
                     return copyStack;
                 }
             }

@@ -1,6 +1,9 @@
 package wayoftime.bloodmagic.ritual.types;
 
-import com.mojang.authlib.GameProfile;
+import net.minecraft.world.level.block.Block;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
+
+import wayoftime.bloodmagic.util.helper.Actors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -9,18 +12,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.ConfigManager;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
@@ -30,10 +29,7 @@ import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.util.Utils;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
-
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 @RitualRegister("geode")
@@ -62,14 +58,6 @@ public class RitualGeode extends Ritual {
     public static final int HURT_DAMAGE = ConfigManager.COMMON.hurt_damage.get();
     public static final int MAX_BLOCKS = ConfigManager.COMMON.max_budding_blocks.get();
     public static final int MAX_HARM = ConfigManager.COMMON.max_mobs_harmed.get();
-
-    public static final ItemStack mockPick = new ItemStack(Items.NETHERITE_PICKAXE);
-    public static final ItemStack fortunePick = new ItemStack(Items.NETHERITE_PICKAXE);
-    public static final ItemStack silkPick = new ItemStack(Items.NETHERITE_PICKAXE);
-    static {
-        EnchantmentHelper.setEnchantments(Map.of(Enchantments.FORTUNE, 3), fortunePick);
-        EnchantmentHelper.setEnchantments(Map.of(Enchantments.SILK_TOUCH, 1), silkPick);
-    }
 
     public RitualGeode() {
         super("ritualGeode", 0, ACTIVATION_COST, "ritual." + BloodMagic.MODID + ".geode");
@@ -110,13 +98,15 @@ public class RitualGeode extends Ritual {
         boolean doFortune = false;
         boolean doSilk = false;
 
-        ItemStack toolStack = mockPick;
+        ItemStack toolStack = new ItemStack(Items.NETHERITE_PICKAXE);
         if (destructiveWill > MIN_DESTRUCTIVE) {
-            toolStack = fortunePick;
+            toolStack = new ItemStack(Items.NETHERITE_PICKAXE);
+            toolStack.enchant(EnchantHelper.holder(Enchantments.FORTUNE), 3);
             doFortune = true;
         }
         if (steadfastWill > MIN_STEADFAST) {
-            toolStack = silkPick;
+            toolStack = new ItemStack(Items.NETHERITE_PICKAXE);
+            toolStack.enchant(EnchantHelper.holder(Enchantments.SILK_TOUCH), 1);
             doSilk = true;
             // if both are configured silk touch takes priority and fortune cost shouldnt be paid
             doFortune = false;
@@ -125,7 +115,6 @@ public class RitualGeode extends Ritual {
         double fortuneWill = destructiveWill;
         double silkWill = steadfastWill;
         double storeWill = rawWill;
-        List<ItemStack> drops = new ArrayList<>();
         for (BlockPos harvestPos : masterRitualStone.getBlockRange(HARVEST_RANGE).getContainedPositions(pos)) {
             BlockState state = world.getBlockState(harvestPos);
             if (state.is(BloodMagicTags.Blocks.GEODE_HARVESTABLE)) {
@@ -140,16 +129,11 @@ public class RitualGeode extends Ritual {
                     }
                 }
 
-                LootParams.Builder paramsBuilder = new LootParams.Builder((ServerLevel) world)
-                        .withParameter(LootContextParams.ORIGIN, pos.getCenter())
-                        .withParameter(LootContextParams.BLOCK_STATE, world.getBlockState(pos))
-                        .withParameter(LootContextParams.TOOL, toolStack)
-                        .withOptionalParameter(LootContextParams.BLOCK_ENTITY, world.getBlockEntity(pos))
-                        .withOptionalParameter(LootContextParams.THIS_ENTITY, FakePlayerFactory.get((ServerLevel) world, new GameProfile(masterRitualStone.getOwner(), "[BM Geode]")));
-
-                List<ItemStack> blockDrops = state.getDrops(paramsBuilder);
-                drops.addAll(blockDrops);
-                BlockProtectionHelper.tryBreakBlockNoDrops(world, harvestPos, masterRitualStone.getOwner());
+                // The drops belong to whoever may break the block, and only once it is really gone.
+                List<ItemStack> drops = Block.getDrops(state, (ServerLevel) world, harvestPos, world.getBlockEntity(harvestPos), Actors.resolve((ServerLevel) world, masterRitualStone.getOwner()), toolStack);
+                if (!BlockProtectionHelper.tryBreakBlockNoDrops(world, harvestPos, masterRitualStone.getOwner())) {
+                    continue;
+                }
                 if (doFortune) {
                     fortuneWill -= WILL_PER_FORTUNE;
                 }
@@ -173,7 +157,7 @@ public class RitualGeode extends Ritual {
         double harmTicks = 0;
         for (LivingEntity mob : world.getEntitiesOfClass(LivingEntity.class, masterRitualStone.getBlockRange(HARM_RANGE).getAABB(pos))) {
             if (doHarm && harmWill >= WILL_PER_HARM) {
-                if (mob.hurt(world.damageSources().source(BloodMagicDamageTypes.SACRIFICE), HURT_DAMAGE)) {
+                if (Actors.mayAffect((ServerLevel) world, masterRitualStone.getOwner(), mob) && mob.hurt(world.damageSources().source(BloodMagicDamageTypes.SACRIFICE), HURT_DAMAGE)) {
                     harmTicks++;
                     harmWill -= WILL_PER_HARM;
                 }

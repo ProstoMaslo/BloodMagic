@@ -1,16 +1,15 @@
 package wayoftime.bloodmagic.core.living;
 
+import net.minecraft.world.item.TooltipFlag;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.util.Constants;
-
 import java.util.List;
 
 public interface ILivingContainer
@@ -59,7 +58,7 @@ public interface ILivingContainer
 	}
 
 	@OnlyIn(Dist.CLIENT)
-	static void appendLivingTooltip(ItemStack stack, LivingStats stats, List<Component> tooltip, boolean trainable)
+	static void appendLivingTooltip(ItemStack stack, LivingStats stats, List<Component> tooltip, TooltipFlag flag, boolean trainable)
 	{
 		if (stats != null)
 		{
@@ -70,7 +69,7 @@ public interface ILivingContainer
 				if (k.getLevel(v.intValue()) <= 0 && !displayIfLevelZero(stack))
 					return;
 
-				boolean sneaking = Screen.hasShiftDown();
+				boolean sneaking = flag.hasShiftDown();
 //				if (!InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), 340) || k.getNextRequirement(v) == 0)
 				if (!sneaking || k.getNextRequirement(v.intValue()) == 0)
 				{

@@ -1,14 +1,12 @@
 package wayoftime.bloodmagic.compat.patchouli.processors;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.LogManager;
-
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -37,8 +35,8 @@ public class ARCProcessor implements IComponentProcessor
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		ResourceLocation id = ResourceLocation.parse(variables.get("recipe").asString());
-		Optional<? extends Recipe<?>> recipeHandler = Minecraft.getInstance().level.getRecipeManager().byKey(id);
+		ResourceLocation id = ResourceLocation.parse(variables.get("recipe", level.registryAccess()).asString());
+		Optional<? extends Recipe<?>> recipeHandler = level.getRecipeManager().byKey(id).map(RecipeHolder::value);
 		if (recipeHandler.isPresent())
 		{
 			Recipe<?> recipe = recipeHandler.get();
@@ -64,7 +62,7 @@ public class ARCProcessor implements IComponentProcessor
 			int index = Integer.parseInt(key.substring(6)) - 1;
 			if (recipe.getAllListedOutputs().size() > index)
 			{
-				return IVariable.from(recipe.getAllListedOutputs().get(index));
+				return IVariable.from(recipe.getAllListedOutputs().get(index), level.registryAccess());
 			} else
 			{
 				return null;
@@ -101,9 +99,9 @@ public class ARCProcessor implements IComponentProcessor
 			return IVariable.wrap(false);
 		}
 		case "input":
-			return IVariable.wrapList(Arrays.stream(recipe.getInput().getItems()).map(IVariable::from).collect(Collectors.toList()));
+			return IVariable.wrapList(Arrays.stream(recipe.getInput().getItems()).map(item -> IVariable.from(item, level.registryAccess())).collect(Collectors.toList()), level.registryAccess());
 		case "tool":
-			return IVariable.wrapList(Arrays.stream(recipe.getTool().getItems()).map(IVariable::from).collect(Collectors.toList()));
+			return IVariable.wrapList(Arrays.stream(recipe.getTool().getItems()).map(item -> IVariable.from(item, level.registryAccess())).collect(Collectors.toList()), level.registryAccess());
 		case "tooltip_fluid_input":
 		{
 			if (recipe.getFluidIngredient() != null)

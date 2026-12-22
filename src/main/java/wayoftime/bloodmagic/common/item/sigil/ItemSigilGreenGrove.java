@@ -1,6 +1,9 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
-import com.agricraft.agricraft.common.block.entity.CropBlockEntity;
+import net.neoforged.neoforge.event.entity.player.BonemealEvent;
+import net.neoforged.neoforge.event.EventHooks;
+
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -18,6 +21,9 @@ import wayoftime.bloodmagic.ConfigManager;
 
 public class ItemSigilGreenGrove extends ItemSigilToggleableBase
 {
+	private static final int RANGE = 3;
+	private static final int VERTICAL_RANGE = 2;
+
 	public ItemSigilGreenGrove()
 	{
 		super("green_grove", 150);
@@ -32,104 +38,52 @@ public class ItemSigilGreenGrove extends ItemSigilToggleableBase
 	@Override
 	public boolean onSigilUse(ItemStack stack, Player player, Level world, BlockPos blockPos, Direction side, Vec3 vec)
 	{
-		if (PlayerHelper.isFakePlayer(player))
+		if (PlayerHelper.isFakePlayer(player) || !(world instanceof ServerLevel level) || !BlockProtectionHelper.canPlaceBlock(world, blockPos, player))
 			return false;
-
-		if (!world.isClientSide && NetworkHelper.getSoulNetwork(player).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess() && applyBonemeal(stack, world, blockPos, player))
-		{
-			world.levelEvent(2005, blockPos, 0);
-			return true;
-		}
-
-		return false;
+		if (!canGrow(level, blockPos) || !NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
+			return false;
+		if (!grow(level, blockPos, player, stack))
+			return false;
+		world.levelEvent(2005, blockPos, 0);
+		return true;
 	}
 
 	@Override
 	public void onSigilUpdate(ItemStack stack, Level worldIn, Player player, int itemSlot, boolean isSelected)
 	{
-		if (PlayerHelper.isFakePlayer(player))
+		if (PlayerHelper.isFakePlayer(player) || !(worldIn instanceof ServerLevel level))
 			return;
 
-		int range = 3;
-		int verticalRange = 2;
-		int posX = (int) Math.round(player.getX() - 0.5f);
-		int posY = (int) player.getY();
-		int posZ = (int) Math.round(player.getZ() - 0.5f);
-		if (worldIn instanceof ServerLevel)
+		BlockPos center = player.blockPosition();
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-RANGE, -VERTICAL_RANGE, -RANGE), center.offset(RANGE, VERTICAL_RANGE, RANGE)))
 		{
-			ServerLevel serverWorld = (ServerLevel) worldIn;
-			for (int ix = posX - range; ix <= posX + range; ix++)
-			{
-				for (int iz = posZ - range; iz <= posZ + range; iz++)
-				{
-					for (int iy = posY - verticalRange; iy <= posY + verticalRange; iy++)
-					{
-						BlockPos blockPos = new BlockPos(ix, iy, iz);
-						BlockState state = worldIn.getBlockState(blockPos);
-
-//						if (!BloodMagicAPI.INSTANCE.getBlacklist().getGreenGrove().contains(state))
-						{
-							if (state.getBlock() instanceof BonemealableBlock && state.getBlock() != Blocks.GRASS_BLOCK)
-							{
-								if (worldIn.random.nextInt(50) == 0)
-								{
-
-                                    if (worldIn.getBlockEntity(blockPos) instanceof CropBlockEntity crop) {
-                                        crop.removeWeeds();
-                                    }
-									BlockState preBlockState = worldIn.getBlockState(blockPos);
-									if (((BonemealableBlock) state.getBlock()).isValidBonemealTarget(serverWorld, blockPos, preBlockState, worldIn.isClientSide))
-									{
-										((BonemealableBlock) state.getBlock()).performBonemeal(serverWorld, worldIn.random, blockPos, state);
-                                        if (worldIn.getBlockEntity(blockPos) instanceof CropBlockEntity crop) {
-                                            crop.removeWeeds();
-                                        }
-
-										BlockState newState = worldIn.getBlockState(blockPos);
-										if (!newState.equals(preBlockState) && !worldIn.isClientSide)
-											worldIn.levelEvent(2005, blockPos, 0);
-									}
-								}
-							}
-						}
-					}
-				}
-			}
+			// The dice first: they rule out nearly every position before the world is asked anything.
+			if (level.random.nextInt(50) != 0 || level.getBlockState(pos).is(Blocks.GRASS_BLOCK) || !canGrow(level, pos))
+				continue;
+			BlockPos target = pos.immutable();
+			if (BlockProtectionHelper.canPlaceBlock(level, target, player) && grow(level, target, player, stack))
+				level.levelEvent(2005, target, 0);
 		}
-
 	}
 
-	private static boolean applyBonemeal(ItemStack stack, Level worldIn, BlockPos pos, Player player)
+	private static boolean canGrow(ServerLevel level, BlockPos pos)
 	{
-		BlockState blockstate = worldIn.getBlockState(pos);
-		int hook = net.neoforged.neoforge.event.EventHooks.onApplyBonemeal(player, worldIn, pos, blockstate, stack);
-		if (hook != 0)
-			return hook > 0;
-		if (blockstate.getBlock() instanceof BonemealableBlock)
-		{
-			BonemealableBlock igrowable = (BonemealableBlock) blockstate.getBlock();
-			if (igrowable.isValidBonemealTarget(worldIn, pos, blockstate, worldIn.isClientSide))
-			{
-				if (worldIn instanceof ServerLevel)
-				{
-                    if (worldIn.getBlockEntity(pos) instanceof CropBlockEntity crop) {
-                        crop.removeWeeds();
-                    }
-					if (igrowable.isBonemealSuccess(worldIn, worldIn.random, pos, blockstate))
-					{
-						igrowable.performBonemeal((ServerLevel) worldIn, worldIn.random, pos, blockstate);
-					}
-                    if (worldIn.getBlockEntity(pos) instanceof CropBlockEntity crop) {
-                        crop.removeWeeds();
-                    }
+		BlockState state = level.getBlockState(pos);
+		return state.getBlock() instanceof BonemealableBlock plant && plant.isValidBonemealTarget(level, pos, state);
+	}
 
-				}
+	/** Grows the plant as bone meal would. The sigil itself is never used up, whatever another mod does with the event. */
+	private static boolean grow(ServerLevel level, BlockPos pos, Player player, ItemStack stack)
+	{
+		BlockState before = level.getBlockState(pos);
+		BonemealEvent event = EventHooks.fireBonemealEvent(player, level, pos, before, stack.copy());
+		if (event.isCanceled())
+			return event.isSuccessful();
 
-				return true;
-			}
-		}
-
-		return false;
+		BonemealableBlock plant = (BonemealableBlock) before.getBlock();
+		if (plant.isBonemealSuccess(level, level.random, pos, before))
+			plant.performBonemeal(level, level.random, pos, before);
+		return level.getBlockState(pos) != before;
 	}
 
 }

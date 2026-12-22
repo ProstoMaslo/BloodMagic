@@ -1,13 +1,11 @@
 package wayoftime.bloodmagic.compat.patchouli.processors;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
 import net.minecraft.world.level.Level;
 import org.apache.logging.log4j.LogManager;
-
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import vazkii.patchouli.api.IComponentProcessor;
@@ -34,11 +32,11 @@ public class AlchemyArrayProcessor implements IComponentProcessor
 	@Override
 	public void setup(Level level, IVariableProvider variables)
 	{
-		ResourceLocation id = ResourceLocation.parse(variables.get("recipe").asString());
-		Optional<? extends Recipe<?>> recipeHandler = Minecraft.getInstance().level.getRecipeManager().byKey(id);
+		ResourceLocation id = ResourceLocation.parse(variables.get("recipe", level.registryAccess()).asString());
+		Optional<? extends Recipe<?>> recipeHandler = level.getRecipeManager().byKey(id).map(RecipeHolder::value);
 		if (recipeHandler.isPresent())
 		{
-			Recipe<?> recipe = Minecraft.getInstance().level.getRecipeManager().byKey(id).get();
+			Recipe<?> recipe = recipeHandler.get();
 			if (recipe.getType().equals(BloodMagicRecipeType.ARRAY.get()))
 			{
 				this.recipe = (RecipeAlchemyArray) recipe;
@@ -60,11 +58,11 @@ public class AlchemyArrayProcessor implements IComponentProcessor
 		switch (key)
 		{
 		case "baseinput":
-			return IVariable.wrapList(Arrays.stream(recipe.getBaseInput().getItems()).map(IVariable::from).collect(Collectors.toList()));
+			return IVariable.wrapList(Arrays.stream(recipe.getBaseInput().getItems()).map(item -> IVariable.from(item, level.registryAccess())).collect(Collectors.toList()), level.registryAccess());
 		case "addedinput":
-			return IVariable.wrapList(Arrays.stream(recipe.getAddedInput().getItems()).map(IVariable::from).collect(Collectors.toList()));
+			return IVariable.wrapList(Arrays.stream(recipe.getAddedInput().getItems()).map(item -> IVariable.from(item, level.registryAccess())).collect(Collectors.toList()), level.registryAccess());
 		case "output":
-			return IVariable.from(recipe.getOutput());
+			return IVariable.from(recipe.getOutput(), level.registryAccess());
 		default:
 			return null;
 		}

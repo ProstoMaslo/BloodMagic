@@ -32,7 +32,7 @@ public class ItemDaggerOfSacrifice extends Item
 		if (target == null || attacker == null || attacker.getCommandSenderWorld().isClientSide || (attacker instanceof Player && !(attacker instanceof ServerPlayer)))
 			return false;
 
-		if (!target.canChangeDimensions())
+		if (!target.canChangeDimensions(target.level(), target.level()))
 			return false;
 
 		if (target instanceof Player)

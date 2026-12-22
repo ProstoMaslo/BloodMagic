@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.ItemInteractionResult;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -69,13 +72,13 @@ public class BlockMimic extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult trace)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult trace)
 	{
 		TileMimic mimic = (TileMimic) world.getBlockEntity(pos);
 
 		return (mimic != null && mimic.onBlockActivated(world, pos, state, player, hand, player.getItemInHand(hand), trace.getDirection()))
-				? InteractionResult.SUCCESS
-				: InteractionResult.FAIL;
+				? ItemInteractionResult.SUCCESS
+				: ItemInteractionResult.FAIL;
 //		ItemStack item = player.getHeldItem(hand);
 //		if (!item.isEmpty() && item.getItem() instanceof BlockItem)
 //		{

@@ -122,7 +122,7 @@ public class AnointmentRegistrar
 
 	public static Anointment parseDefinition(String fileName)
 	{
-//		ResourceLocation path = DEFINITIONS.get(fileName);
+		ResourceLocation path = DEFINITIONS.get(fileName);
 		if (path == null)
 			return Anointment.DUMMY;
 

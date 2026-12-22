@@ -124,7 +124,7 @@ public class ItemLivingTome extends Item implements ILivingContainer, ILivingUpg
 	@OnlyIn(Dist.CLIENT)
 	public void appendHoverText(ItemStack stack, Item.TooltipContext world, List<Component> tooltip, TooltipFlag flag)
 	{
-		ILivingContainer.appendLivingTooltip(stack, getLivingStats(stack), tooltip, false);
+		ILivingContainer.appendLivingTooltip(stack, getLivingStats(stack), tooltip, flag, false);
 	}
 
 	@Override

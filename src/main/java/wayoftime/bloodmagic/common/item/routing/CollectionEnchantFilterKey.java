@@ -1,21 +1,21 @@
 package wayoftime.bloodmagic.common.item.routing;
 
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
+
 import java.util.Map;
 import java.util.Map.Entry;
-
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public class CollectionEnchantFilterKey implements IFilterKey
 {
-	private Map<Enchantment, Integer> enchantMap;
+	private Map<Holder<Enchantment>, Integer> enchantMap;
 	private boolean isFuzzy;
 	private boolean matchAll;
 	private int count;
 
-	public CollectionEnchantFilterKey(Map<Enchantment, Integer> enchantMap, boolean isFuzzy, boolean matchAll, int count)
+	public CollectionEnchantFilterKey(Map<Holder<Enchantment>, Integer> enchantMap, boolean isFuzzy, boolean matchAll, int count)
 	{
 		this.enchantMap = enchantMap;
 		this.isFuzzy = isFuzzy;
@@ -26,38 +26,16 @@ public class CollectionEnchantFilterKey implements IFilterKey
 	@Override
 	public boolean doesStackMatch(ItemStack testStack)
 	{
-		for (Entry<Enchantment, Integer> entry : enchantMap.entrySet())
+		Map<Holder<Enchantment>, Integer> enchants = EnchantHelper.get(testStack);
+		for (Entry<Holder<Enchantment>, Integer> entry : enchantMap.entrySet())
 		{
-			int level = 0;
-			if (testStack.getItem() == Items.ENCHANTED_BOOK)
-			{
-				Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(testStack);
-				if (enchants.containsKey(entry.getKey()))
-				{
-					level = enchants.get(entry.getKey());
-				} else
-				{
-					return false;
-				}
-			} else
-			{
-				level = EnchantmentHelper.getItemEnchantmentLevel(entry.getKey(), testStack);
-			}
-
-			// Got a match!
-			if (isFuzzy ? level > 0 : level == entry.getValue())
-			{
-				if (!matchAll)
-				{
-					return true;
-				}
-			} else if (matchAll)
-			{
-				return false;
-			}
+			int level = enchants.getOrDefault(entry.getKey(), 0);
+			boolean matches = isFuzzy ? level > 0 : level == entry.getValue();
+			if (matches != matchAll)
+				return matches;
 		}
 
-		return true;
+		return matchAll;
 	}
 
 	@Override

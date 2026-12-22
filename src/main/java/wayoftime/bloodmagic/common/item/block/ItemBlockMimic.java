@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.common.item.block;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
+import net.minecraft.world.Container;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -66,15 +69,19 @@ public class ItemBlockMimic extends BlockItem
 				return InteractionResult.FAIL;
 			}
 
+			if (world.isClientSide)
+				return InteractionResult.SUCCESS;
+			if (!BlockProtectionHelper.canReplaceBlock(world, pos, mimicBlockstate, player))
+				return InteractionResult.FAIL;
+
 			// If tile can be replaced, store info about the tile
 			CompoundTag tileTag = getTagFromTileEntity(tileReplaced);
 			if (tileReplaced != null)
 			{
-				CompoundTag voidTag = new CompoundTag();
-				voidTag.putInt("x", pos.getX());
-				voidTag.putInt("y", pos.getY());
-				voidTag.putInt("z", pos.getZ());
-				tileReplaced.deserializeNBT(voidTag);
+				// The contents now live in the mimic. Without this the chest would drop them a second time.
+				if (tileReplaced instanceof Container container)
+					container.clearContent();
+				world.removeBlockEntity(pos);
 			}
 
 			// Remove one item from stack
@@ -130,7 +137,7 @@ public class ItemBlockMimic extends BlockItem
 
 		if (tile != null)
 		{
-			return tile.saveWithoutMetadata();
+			return tile.saveWithoutMetadata(tile.getLevel().registryAccess());
 		}
 
 		return tag;

@@ -1,6 +1,6 @@
 package wayoftime.bloodmagic.common.container.item;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -20,9 +20,9 @@ public class ContainerHolding extends AbstractContainerMenu
 	private final int PLAYER_INVENTORY_COLUMNS = 9;
 	private final Player player;
 
-	public ContainerHolding(int windowId, Inventory playerInventory, FriendlyByteBuf extraData)
+	public ContainerHolding(int windowId, Inventory playerInventory, RegistryFriendlyByteBuf extraData)
 	{
-		this(windowId, playerInventory.player, playerInventory, new InventoryHolding(extraData.readItem()));
+		this(windowId, playerInventory.player, playerInventory, new InventoryHolding(ItemStack.OPTIONAL_STREAM_CODEC.decode(extraData)));
 	}
 
 	public ContainerHolding(int windowId, Player player, Inventory playerInventory, InventoryHolding inventoryHolding)
@@ -64,7 +64,8 @@ public class ContainerHolding extends AbstractContainerMenu
 	@Override
 	public boolean stillValid(Player entityPlayer)
 	{
-		return true;
+		// The menu writes into the item that opened it, so it closes as soon as that item leaves the hand.
+		return entityPlayer.level().isClientSide || entityPlayer.getMainHandItem() == inventoryHolding.getMasterStack();
 	}
 
 	@Override

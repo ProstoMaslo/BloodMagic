@@ -1,7 +1,7 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
+import wayoftime.bloodmagic.util.ClientAccess;
 import com.google.common.collect.Lists;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -18,14 +18,12 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import wayoftime.bloodmagic.altar.IBloodAltar;
 import wayoftime.bloodmagic.api.compat.IAltarReader;
-import wayoftime.bloodmagic.client.hud.GuiEditHUD;
 import wayoftime.bloodmagic.common.tile.TileIncenseAltar;
 import wayoftime.bloodmagic.core.data.Binding;
 import wayoftime.bloodmagic.util.ChatUtil;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
 import wayoftime.bloodmagic.util.helper.NumeralHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
-
 import java.util.List;
 
 public class ItemSigilDivination extends ItemSigilBase implements IAltarReader
@@ -42,8 +40,6 @@ public class ItemSigilDivination extends ItemSigilBase implements IAltarReader
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.getItem() instanceof ISigil.Holding)
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, player);
 		if (PlayerHelper.isFakePlayer(player))
 			return InteractionResultHolder.fail(stack);
 
@@ -131,9 +127,8 @@ public class ItemSigilDivination extends ItemSigilBase implements IAltarReader
 		return super.use(world, player, hand);
 	}
 
-	@OnlyIn(Dist.CLIENT)
 	public void openEditHUDScreen()
 	{
-		Minecraft.getInstance().setScreen(new GuiEditHUD(null));
+		ClientAccess.get().openHudEditor();
 	}
 }

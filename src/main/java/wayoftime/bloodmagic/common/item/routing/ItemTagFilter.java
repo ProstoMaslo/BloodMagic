@@ -3,7 +3,6 @@ package wayoftime.bloodmagic.common.item.routing;
 import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
-import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.routing.BasicItemFilter;
@@ -159,30 +157,6 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		tag.putInt(Constants.NBT.ITEMTAG + slot, index);
 	}
 
-	public void cycleToNextTag(ItemStack filterStack, int slot)
-	{
-		InventoryFilter inv = getInv(filterStack);
-
-		ItemStack ghostStack = inv.getStackInSlot(slot);
-		if (ghostStack.isEmpty())
-		{
-			return;
-		}
-
-		int index = getItemTagIndex(filterStack, slot);
-		List<TagKey<Item>> tags = getAllItemTags(ghostStack);
-		index++;
-
-		if (index > tags.size())
-		{
-			index = 0;
-		}
-
-		setItemTagIndex(filterStack, slot, index);
-
-		setItemTag(filterStack, slot, index > 0 ? tags.get(index - 1) : null);
-	}
-
 	public void setItemTag(ItemStack filterStack, int slot, TagKey<Item> tag)
 	{
 		CompoundTag nbt = NBTHelper.read(filterStack);
@@ -287,25 +261,6 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 	}
 
 	@Override
-	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
-	{
-		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag == null)
-		{
-			NBTHelper.setTag(filterStack, new CompoundTag());
-			tag = NBTHelper.read(filterStack);
-		}
-
-		if (buttonKey.equals(Constants.BUTTONID.ITEMTAG))
-		{
-			cycleToNextTag(filterStack, ghostItemSlot);
-		}
-
-		return super.receiveButtonPress(filterStack, buttonKey, ghostItemSlot, currentButtonState);
-	}
-
-	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
 		CompoundTag tag = NBTHelper.read(filterStack);
@@ -377,31 +332,5 @@ public class ItemTagFilter extends ItemRouterFilter implements INestableItemFilt
 		}
 
 		return componentList;
-	}
-
-	@OnlyIn(Dist.CLIENT)
-	public List<Pair<String, Button.OnPress>> getButtonAction(ContainerFilter container)
-	{
-		List<Pair<String, Button.OnPress>> buttonList = super.getButtonAction(container);
-		buttonList.add(Pair.of(Constants.BUTTONID.ITEMTAG, new FilterButtonTogglePress(Constants.BUTTONID.ITEMTAG, container)));
-		return buttonList;
-	}
-
-	@Override
-	public Pair<Integer, Integer> getTexturePositionForState(ItemStack filterStack, String buttonKey, int currentButtonState)
-	{
-		if (buttonKey.equals(Constants.BUTTONID.ITEMTAG))
-		{
-			switch (currentButtonState)
-			{
-			case 0:
-				return Pair.of(196, 20);
-			default:
-				return Pair.of(196, 0);
-			}
-
-		}
-
-		return super.getTexturePositionForState(filterStack, buttonKey, currentButtonState);
 	}
 }

@@ -1,10 +1,10 @@
 package wayoftime.bloodmagic.ritual;
 
+import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -140,7 +140,7 @@ public abstract class AreaDescriptor implements Iterator<BlockPos>
 		@Override
 		public AABB getAABB(BlockPos pos)
 		{
-			AABB tempAABB = new AABB(minimumOffset, maximumOffset);
+			AABB tempAABB = new AABB(Vec3.atLowerCornerOf(minimumOffset), Vec3.atLowerCornerOf(maximumOffset));
 			return tempAABB.move(pos.getX(), pos.getY(), pos.getZ());
 		}
 

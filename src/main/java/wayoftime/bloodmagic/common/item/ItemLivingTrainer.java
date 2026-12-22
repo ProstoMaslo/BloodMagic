@@ -47,18 +47,17 @@ public class ItemLivingTrainer extends Item implements ILivingContainer, MenuPro
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
+		// The screen reads the main hand, so opening it from the other one would edit the wrong item.
+		if (hand != InteractionHand.MAIN_HAND)
+			return InteractionResultHolder.pass(stack);
 		if (!world.isClientSide)
 		{
 			Utils.setUUID(stack);
 			ILivingContainer.setDisplayIfZero(stack, true);
-
-			if (player instanceof ServerPlayer)
-			{
-				((ServerPlayer) player).openMenu(this, buf -> buf.writeItemStack(stack, false));
-			}
+			player.openMenu(this, buf -> ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack));
 		}
 
-		return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+		return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
 	}
 
 	@Override

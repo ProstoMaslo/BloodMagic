@@ -1,5 +1,9 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import java.util.UUID;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
+
+import wayoftime.bloodmagic.util.helper.Actors;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,10 +18,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
@@ -26,7 +26,6 @@ import wayoftime.bloodmagic.demonaura.WorldDemonWillHandler;
 import wayoftime.bloodmagic.ritual.*;
 import wayoftime.bloodmagic.util.Utils;
 import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,14 +45,7 @@ public class RitualCrushing extends Ritual
 	public static Map<ItemStack, Integer> cuttingFluidLPMap = new HashMap<>();
 	public static Map<ItemStack, Double> cuttingFluidWillMap = new HashMap<>();
 	public static int defaultRefreshTime = 40;
-	private FakePlayer fakePlayer;
 	public int refreshTime = 40;
-
-	private static final ItemStack mockPick = new ItemStack(Items.DIAMOND_PICKAXE, 1);
-	static
-	{
-		mockPick.enchant(Enchantments.SILK_TOUCH, 1);
-	}
 
 	public RitualCrushing()
 	{
@@ -111,18 +103,15 @@ public class RitualCrushing extends Ritual
 		boolean consumeRawWill = rawWill >= rawWillDrain && refreshTime != defaultRefreshTime;
 
 		boolean isSilkTouch = steadfastWill >= steadfastWillDrain;
-		boolean useCuttingFluid = corrosiveWill > 0;
 
-		int fortune = destructiveWill > 0 ? 3 : 0;
 
 		AreaDescriptor crushingRange = masterRitualStone.getBlockRange(CRUSHING_RANGE);
-		boolean hasOperated = false;
 
 		double rawDrain = 0;
 
 		for (BlockPos newPos : crushingRange.getContainedPositions(pos))
 		{
-			if (world.isEmptyBlock(newPos))
+			if (!world.isLoaded(newPos) || world.isEmptyBlock(newPos))
 			{
 				continue;
 			}
@@ -135,161 +124,35 @@ public class RitualCrushing extends Ritual
 				continue;
 			}
 
-			boolean isBlockClaimed = false;
-//			if (useCuttingFluid)
-//			{
-//				ItemStack checkStack = block.getItem(world, newPos, state);
-//				if (checkStack.isEmpty())
-//				{
-//					continue;
-//				}
-//
-//				ItemStack copyStack = checkStack.copy();
-//
-//				for (ICrushingHandler handler : CrushingRegistry.getCrushingHandlerList())
-//				{
-//					int lpDrain = handler.getLpDrain();
-//					double willDrain = handler.getWillDrain();
-//
-//					if (corrosiveWill < willDrain || currentEssence < lpDrain + getRefreshCost())
-//					{
-//						continue;
-//					}
-//
-//					ItemStack result = handler.getRecipeOutput(copyStack, world, pos);
-//
-//					if (result.isEmpty())
-//					{
-//						continue;
-//					}
-//
-//					if (tile != null)
-//					{
-//						result = Utils.insertStackIntoTile(result, tile, Direction.DOWN);
-//						if (!result.isEmpty())
-//						{
-//							Utils.spawnStackAtBlock(world, pos, Direction.UP, result);
-//						}
-//					} else
-//					{
-//						Utils.spawnStackAtBlock(world, pos, Direction.UP, result);
-//					}
-//
-//					WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.CORROSIVE, willDrain, true);
-//					corrosiveWill -= willDrain;
-//
-//					masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(lpDrain));
-//					currentEssence -= lpDrain;
-//
-//					isBlockClaimed = true;
-//				}
-//
-//			}
+			ItemStack tool = new ItemStack(Items.DIAMOND_PICKAXE);
+			boolean isFortune = !isSilkTouch && destructiveWill >= destructiveWillDrain;
+			if (isSilkTouch)
+				tool.enchant(EnchantHelper.holder(Enchantments.SILK_TOUCH), 1);
+			else if (isFortune)
+				tool.enchant(EnchantHelper.holder(Enchantments.FORTUNE), 3);
 
-			if (!isBlockClaimed && isSilkTouch)
+			// Work out the drops first, but hand them over only once the block is really gone.
+			UUID owner = masterRitualStone.getOwner();
+			List<ItemStack> drops = Block.getDrops(state, (ServerLevel) world, newPos, world.getBlockEntity(newPos), Actors.resolve((ServerLevel) world, owner), tool);
+			if (!BlockProtectionHelper.tryBreakBlockNoDrops(world, newPos, owner))
+				continue;
+
+			for (ItemStack drop : drops)
 			{
-				LootParams.Builder lootBuilder = new LootParams.Builder((ServerLevel) world);
-				Vec3 blockCenter = new Vec3(newPos.getX() + 0.5, newPos.getY() + 0.5, newPos.getZ() + 0.5);
-				List<ItemStack> silkDrops = state.getDrops(lootBuilder.withParameter(LootContextParams.ORIGIN, blockCenter).withParameter(LootContextParams.TOOL, mockPick));
-
-				for (ItemStack item : silkDrops)
-				{
-					ItemStack copyStack = item.copy();
-
-					if (tile != null)
-					{
-						copyStack = Utils.insertStackIntoTile(copyStack, tile, Direction.DOWN);
-					} else
-					{
-						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
-						continue;
-					}
-					if (!copyStack.isEmpty())
-					{
-						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
-					}
-				}
-
-				if (steadfastWill >= steadfastWillDrain)
-				{
-					WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.STEADFAST, steadfastWillDrain, true);
-					steadfastWill -= steadfastWillDrain;
-				} else
-				{
-					continue;
-				}
-
-			} else if (!isBlockClaimed)
-			{
-				if (fortune > 0 && destructiveWill < destructiveWillDrain)
-				{
-					fortune = 0;
-				}
-
-				ItemStack mockFortunePick = new ItemStack(Items.DIAMOND_PICKAXE, 1);
-				mockFortunePick.enchant(Enchantments.FORTUNE, fortune);
-
-				LootParams.Builder lootBuilder = new LootParams.Builder((ServerLevel) world);
-				Vec3 blockCenter = new Vec3(newPos.getX() + 0.5, newPos.getY() + 0.5, newPos.getZ() + 0.5);
-				List<ItemStack> stackList = state.getDrops(lootBuilder.withParameter(LootContextParams.ORIGIN, blockCenter).withParameter(LootContextParams.TOOL, mockFortunePick));
-//				List<ItemStack> stackList = Block.getDrops(state, world, newPos, world.getTileEntity(newPos));
-
-//				List<ItemStack> stackList = block.getDrops(world, newPos, state, fortune);
-
-				for (ItemStack item : stackList)
-				{
-					ItemStack copyStack = item.copy();
-
-					if (tile != null)
-					{
-						copyStack = Utils.insertStackIntoTile(copyStack, tile, Direction.DOWN);
-					} else
-					{
-						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
-						continue;
-					}
-					if (!copyStack.isEmpty())
-					{
-						Utils.spawnStackAtBlock(world, pos, Direction.UP, copyStack);
-					}
-				}
-
-				if (fortune > 0)
-				{
-					WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DESTRUCTIVE, destructiveWillDrain, true);
-					destructiveWill -= destructiveWillDrain;
-				}
+				ItemStack rest = tile != null ? Utils.insertStackIntoTile(drop, tile, Direction.DOWN) : drop;
+				if (!rest.isEmpty())
+					Utils.spawnStackAtBlock(world, pos, Direction.UP, rest);
 			}
 
-			if (BlockProtectionHelper.tryBreakBlockNoDrops(world, newPos, masterRitualStone.getOwner()))
-			{
-				masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
-				hasOperated = true;
-
-				if (consumeRawWill)
-				{
-					rawDrain += rawWillDrain;
-					rawWill -= rawWillDrain;
-				}
-
-				break;
-			}
+			masterRitualStone.getOwnerNetwork().syphon(masterRitualStone.ticket(getRefreshCost()));
+			if (isSilkTouch)
+				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.STEADFAST, steadfastWillDrain, true);
+			else if (isFortune)
+				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.DESTRUCTIVE, destructiveWillDrain, true);
+			if (consumeRawWill)
+				rawDrain += rawWillDrain;
+			break;
 		}
-
-//		if (hasOperated && tile != null && vengefulWill >= vengefulWillDrain)
-//		{
-//			Pair<ItemStack, Boolean> pair = CompressionRegistry.compressInventory(tile, world);
-//			if (pair.getRight())
-//			{
-//				ItemStack returned = pair.getLeft();
-//				if (returned != null)
-//				{
-//					Utils.spawnStackAtBlock(world, pos, Direction.UP, returned);
-//				}
-//
-//				WorldDemonWillHandler.drainWill(world, pos, EnumDemonWillType.VENGEFUL, vengefulWillDrain, true);
-//			}
-//		}
 
 		if (rawDrain > 0)
 		{

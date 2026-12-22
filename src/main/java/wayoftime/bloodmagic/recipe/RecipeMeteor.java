@@ -1,5 +1,11 @@
 package wayoftime.bloodmagic.recipe;
 
+import wayoftime.bloodmagic.util.helper.Actors;
+import net.minecraft.server.level.ServerLevel;
+
+import java.util.UUID;
+import javax.annotation.Nullable;
+
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import wayoftime.bloodmagic.util.Constants;
@@ -55,10 +61,10 @@ public class RecipeMeteor extends BloodMagicRecipe
 		this.layerList = layerList;
 	}
 
-	public void spawnMeteorInWorld(Level world, BlockPos centerPos)
+	public void spawnMeteorInWorld(Level world, BlockPos centerPos, @Nullable UUID owner)
 	{
 		if (explosionRadius > 0)
-			world.explode(null, centerPos.getX(), centerPos.getY(), centerPos.getZ(), explosionRadius, true, Level.ExplosionInteraction.TNT);
+			world.explode(Actors.resolve((ServerLevel) world, owner), null, null, centerPos.getX(), centerPos.getY(), centerPos.getZ(), explosionRadius, true, Level.ExplosionInteraction.TNT);
 
 		Map<Integer, MeteorLayer> layerMap = new HashMap<>();
 		for (MeteorLayer layer : layerList)
@@ -73,7 +79,7 @@ public class RecipeMeteor extends BloodMagicRecipe
 		for (int i = 0; i < keyList.size(); i++)
 		{
 			MeteorLayer layer = layerMap.get(keyList.get(i));
-			layer.buildLayer(world, centerPos, prevRadius);
+			layer.buildLayer(world, centerPos, prevRadius, owner);
 			prevRadius = layer.layerRadius;
 		}
 	}
@@ -83,9 +89,6 @@ public class RecipeMeteor extends BloodMagicRecipe
 	{
 		return input;
 	}
-
-//	@Nonnull
-//	public abstract ItemStack getOutput(ItemStack flaskStack, List<EffectHolder> flaskEffectList, List<ItemStack> inputs);
 
 	public final int getSyphon()
 	{

@@ -11,9 +11,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 @ParametersAreNonnullByDefault
 public class WrappedRegistryObject<T> implements Supplier<T>, INamedEntry
 {
-	protected DeferredHolder<?, T> registryObject;
+	protected DeferredHolder<? super T, T> registryObject;
 
-	protected WrappedRegistryObject(DeferredHolder<?, T> registryObject)
+	protected WrappedRegistryObject(DeferredHolder<? super T, T> registryObject)
 	{
 		this.registryObject = registryObject;
 	}

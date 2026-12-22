@@ -1,9 +1,10 @@
 package wayoftime.bloodmagic.entity.projectile;
 
+import java.util.UUID;
+import javax.annotation.Nullable;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,6 +28,9 @@ public class EntityMeteor extends Entity
 	private ItemStack containedStack = ItemStack.EMPTY;
 	protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(EntityMeteor.class, EntityDataSerializers.BLOCK_POS);
 	public int time;
+	/** Whose ritual called the meteor down. The crater and the ore count as their work. */
+	@Nullable
+	private UUID owner;
 
 	public EntityMeteor(EntityType<EntityMeteor> entityType, Level level)
 	{
@@ -73,7 +77,7 @@ public class EntityMeteor extends Entity
 					RecipeMeteor recipe = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getMeteor(this.level(), containedStack);
 					if (recipe != null)
 					{
-						recipe.spawnMeteorInWorld(this.level(), pos);
+						recipe.spawnMeteorInWorld(this.level(), pos, owner);
 					}
 					this.discard();
 				}
@@ -81,12 +85,6 @@ public class EntityMeteor extends Entity
 		}
 
 		this.setDeltaMovement(this.getDeltaMovement().scale(0.98D));
-	}
-
-	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return NetworkHooks.getEntitySpawningPacket(this);
 	}
 
 	protected Entity.MovementEmission getMovementEmission() {
@@ -100,18 +98,27 @@ public class EntityMeteor extends Entity
 	@Override
 	protected void addAdditionalSaveData(CompoundTag compound)
 	{
-		compound.put(Constants.NBT.ITEM, containedStack.save(new CompoundTag()));
+		if (!containedStack.isEmpty())
+			compound.put(Constants.NBT.ITEM, containedStack.save(registryAccess()));
+		if (owner != null)
+			compound.putUUID("Owner", owner);
 	}
 
 	@Override
-	protected void readAdditionalSaveData(CompoundTag tagCompound)
+	protected void readAdditionalSaveData(CompoundTag compound)
 	{
-		CompoundTag tag = tagCompound.getCompound(Constants.NBT.ITEM);
-		containedStack = ItemStack.of(tag);
+		containedStack = ItemStack.parseOptional(registryAccess(), compound.getCompound(Constants.NBT.ITEM));
+		owner = compound.hasUUID("Owner") ? compound.getUUID("Owner") : null;
 	}
 
 	@Override
-	protected void defineSynchedData() {
-		this.entityData.define(DATA_START_POS, BlockPos.ZERO);
+	protected void defineSynchedData(SynchedEntityData.Builder builder)
+	{
+		builder.define(DATA_START_POS, BlockPos.ZERO);
+	}
+
+	public void setOwner(@Nullable UUID owner)
+	{
+		this.owner = owner;
 	}
 }

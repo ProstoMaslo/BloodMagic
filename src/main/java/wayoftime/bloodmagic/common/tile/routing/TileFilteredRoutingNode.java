@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile.routing;
 
+import wayoftime.bloodmagic.util.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import wayoftime.bloodmagic.util.Constants;
 
 public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyContainer
@@ -54,8 +54,7 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 				BlockEntity tile = level.getBlockEntity(offsetPos);
 				if (tile != null)
 				{
-					LazyOptional<IItemHandler> opt = tile.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite());
-					if (opt != null && opt.isPresent())
+					if (Utils.getItemHandler(tile, dir.getOpposite()) != null)
 					{
 						currentActiveSlot = dir.ordinal();
 						break;
@@ -69,7 +68,8 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 
 	public void setCurrentActiveSlot(int slot)
 	{
-		this.currentActiveSlot = slot;
+		if (slot >= 0 && slot < Direction.values().length)
+			this.currentActiveSlot = slot;
 	}
 
 	@Override
@@ -82,7 +82,9 @@ public class TileFilteredRoutingNode extends TileRoutingNode implements WorldlyC
 	public void deserialize(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		super.deserialize(tag, registries);
-		currentActiveSlot = tag.getInt("currentSlot");
+		// Older versions could store a slot that doesn't exist, and then crashed whenever the node loaded.
+		int slot = tag.getInt("currentSlot");
+		currentActiveSlot = slot >= 0 && slot < Direction.values().length ? slot : 0;
 		priorities = tag.getIntArray(Constants.NBT.ROUTING_PRIORITY);
 		if (priorities.length != 6)
 		{

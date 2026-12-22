@@ -121,6 +121,8 @@ public class BloodMagic {
         NeoForge.EVENT_BUS.addListener(NetworkHelper::resetDatahandler);
         NeoForge.EVENT_BUS.addListener(WorldDemonWillHandler::loadOldData);
         NeoForge.EVENT_BUS.addListener(CommandBloodMagic::register);
+        NeoForge.EVENT_BUS.addListener(BloodMagicPotions::onEffectRemoved);
+        NeoForge.EVENT_BUS.addListener(BloodMagicPotions::onEffectExpired);
 
         container.registerConfig(ModConfig.Type.CLIENT, ConfigManager.CLIENT_SPEC);
         container.registerConfig(ModConfig.Type.COMMON, ConfigManager.COMMON_SPEC);

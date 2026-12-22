@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.ritual.types;
 
+import wayoftime.bloodmagic.util.Utils;
 import java.util.List;
 import java.util.function.Consumer;
-
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -92,10 +92,9 @@ public class RitualWater extends Ritual
 			{
 				if (tile != null)
 				{
-					LazyOptional<IFluidHandler> capability = tile.getCapability(ForgeCapabilities.FLUID_HANDLER, null);
-					if (capability.isPresent())
+					IFluidHandler handler = Utils.getFluidHandler(tile, null);
+					if (handler != null)
 					{
-						IFluidHandler handler = capability.resolve().get();
 						double filled = handler.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
 
 						double ratio = filled / 1000;

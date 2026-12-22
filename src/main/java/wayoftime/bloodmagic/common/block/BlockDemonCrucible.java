@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -56,12 +57,12 @@ public class BlockDemonCrucible extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		TileDemonCrucible crucible = (TileDemonCrucible) world.getBlockEntity(pos);
 
 		if (crucible == null || player.isShiftKeyDown())
-			return InteractionResult.FAIL;
+			return ItemInteractionResult.FAIL;
 
 		ItemStack playerItem = player.getItemInHand(hand);
 
@@ -69,14 +70,14 @@ public class BlockDemonCrucible extends Block implements EntityBlock
 		{
 			if (!(playerItem.getItem() instanceof IDiscreteDemonWill) && !(playerItem.getItem() instanceof IDemonWillGem))
 			{
-				return InteractionResult.SUCCESS;
+				return ItemInteractionResult.SUCCESS;
 			}
 		}
 
 		Utils.insertItemToTile(crucible, player);
 
 		world.sendBlockUpdated(pos, state, state, 3);
-		return InteractionResult.SUCCESS;
+		return ItemInteractionResult.SUCCESS;
 	}
 
 	@Override

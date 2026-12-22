@@ -133,27 +133,11 @@ public class BlockShapedExplosive extends Block implements EntityBlock
 	}
 
 	@Override
-	public void playerWillDestroy(Level world, BlockPos blockPos, BlockState blockState, Player player)
+	public BlockState playerWillDestroy(Level world, BlockPos blockPos, BlockState blockState, Player player)
 	{
-		TileExplosiveCharge tile = (TileExplosiveCharge) world.getBlockEntity(blockPos);
-		if (tile != null && !world.isClientSide)
-			tile.dropSelf();
+		if (!world.isClientSide && world.getBlockEntity(blockPos) instanceof TileExplosiveCharge charge && !player.isCreative())
+			charge.dropSelf();
 
-		super.playerWillDestroy(world, blockPos, blockState, player);
+		return super.playerWillDestroy(world, blockPos, blockState, player);
 	}
-
-//	@Override
-//	public void onReplaced(BlockState state, World worldIn, BlockPos pos, BlockState newState, boolean isMoving)
-//	{
-//		if (!state.isIn(newState.getBlock()))
-//		{
-//			TileEntity tileentity = worldIn.getTileEntity(pos);
-//			if (tileentity instanceof TileShapedExplosive)
-//			{
-//				((TileShapedExplosive) tileentity).dropSelf();
-//			}
-//
-//			super.onReplaced(state, worldIn, pos, newState, isMoving);
-//		}
-//	}
 }

@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.core.registry;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.HashMap;
 import java.util.Map;
-
 import org.apache.commons.lang3.tuple.Pair;
 
 import net.minecraft.resources.ResourceLocation;
@@ -54,7 +54,7 @@ public class AlchemyArrayRegistry
 
 		if (!recipe.getOutput().isEmpty())
 		{
-			if (recipe.getTexture().equals(BINDING_ARRAY))
+			if (BINDING_ARRAY.equals(recipe.getTexture()))
 			{
 				return new AlchemyArrayEffectBinding(recipe.getOutput());
 			}
@@ -67,11 +67,11 @@ public class AlchemyArrayRegistry
 
 	public static AlchemyArrayEffect getEffect(Level world, ItemStack input, ItemStack catalyst)
 	{
-		Pair<Boolean, RecipeAlchemyArray> array = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyArray(world, input, catalyst);
+		Pair<Boolean, RecipeHolder<RecipeAlchemyArray>> array = BloodMagicAPI.INSTANCE.getRecipeRegistrar().getAlchemyArray(world, input, catalyst);
 		if (array == null || array.getRight() == null || !array.getLeft())
 			return null;
 
-		return getEffect(world, array.getRight().getId(), array.getRight());
+		return getEffect(world, array.getRight().id(), array.getRight().value());
 	}
 
 }

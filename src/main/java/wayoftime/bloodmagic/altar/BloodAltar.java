@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.altar;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.google.common.base.Enums;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +18,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import wayoftime.bloodmagic.api.event.BloodMagicCraftedEvent;
 import wayoftime.bloodmagic.block.enums.BloodRuneType;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
@@ -43,8 +43,6 @@ public class BloodAltar// implements IFluidHandler
 	protected FluidStack fluidInput = new FluidStack(BloodMagicFluids.LIFE_ESSENCE_FLUID.get(), 0);
 
 	protected FluidTank tank = new FluidTank(FluidType.BUCKET_VOLUME);
-
-	private final LazyOptional<IFluidHandler> holder = LazyOptional.of(() -> tank);
 
 	private TileAltar tileAltar;
 	private int internalCounter = 0;
@@ -87,16 +85,7 @@ public class BloodAltar// implements IFluidHandler
 	{
 		if (!tagCompound.contains(Constants.NBT.EMPTY))
 		{
-			FluidStack fluid = FluidStack.loadFluidStackFromNBT(tagCompound);
-
-			if (fluid != null)
-			{
-				setMainFluid(new FluidStack(BloodMagicFluids.LIFE_ESSENCE_FLUID.get(), fluid.getAmount()));
-//				setMainFluid(fluid);
-			} else
-			{
-//				setMainFluid(new FluidStack(BloodMagicBlocks.LIFE_ESSENCE_FLUID.get(), fluid.getAmount()));
-			}
+			setMainFluid(new FluidStack(BloodMagicFluids.LIFE_ESSENCE_FLUID.get(), tagCompound.getInt("Amount")));
 
 			FluidStack fluidOut = new FluidStack(BloodMagicFluids.LIFE_ESSENCE_FLUID.get(), tagCompound.getInt(Constants.NBT.OUTPUT_AMOUNT));
 			setOutputFluid(fluidOut);
@@ -139,7 +128,11 @@ public class BloodAltar// implements IFluidHandler
 	{
 
 		if (fluid != null)
-			fluid.writeToNBT(tagCompound);
+		{
+			// The keys the fluid was always stored under, so altars from older worlds keep their blood.
+			tagCompound.putString("FluidName", BuiltInRegistries.FLUID.getKey(BloodMagicFluids.LIFE_ESSENCE_FLUID.get()).toString());
+			tagCompound.putInt("Amount", fluid.getAmount());
+		}
 		else
 			tagCompound.putString(Constants.NBT.EMPTY, "");
 
@@ -388,7 +381,7 @@ public class BloodAltar// implements IFluidHandler
 			{
 				if (progress >= liquidRequired * stackSize)
 				{
-					ItemStack result = ItemHandlerHelper.copyStackWithSize(recipe.getOutput(), stackSize);
+					ItemStack result = recipe.getOutput().copyWithCount(stackSize);
 
 					BloodMagicCraftedEvent.Altar event = new BloodMagicCraftedEvent.Altar(result, input.copy());
 					NeoForge.EVENT_BUS.post(event);
@@ -711,7 +704,7 @@ public class BloodAltar// implements IFluidHandler
 
 		if (fluidInput == null || fluidInput.isEmpty())
 		{
-			fluidInput = new FluidStack(resource, Math.min(bufferCapacity, resource.getAmount()));
+			fluidInput = resource.copyWithAmount(Math.min(bufferCapacity, resource.getAmount()));
 
 			return fluidInput.getAmount();
 		}
@@ -756,7 +749,7 @@ public class BloodAltar// implements IFluidHandler
 			drained = fluidOutput.getAmount();
 		}
 
-		FluidStack stack = new FluidStack(fluidOutput, drained);
+		FluidStack stack = fluidOutput.copyWithAmount(drained);
 		if (doDrain)
 		{
 			fluidOutput.setAmount(fluidOutput.getAmount() - drained);

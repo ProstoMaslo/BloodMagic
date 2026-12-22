@@ -1,5 +1,11 @@
 package wayoftime.bloodmagic.common.tile;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
+
+import java.util.UUID;
+import javax.annotation.Nullable;
+
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +29,12 @@ public class TileAlchemyArray extends TileInventory
 	private String key = "";
 	public AlchemyArrayEffect arrayEffect;
 	private boolean doDropIngredients = true;
+	/** Who drew the array. Null for arrays drawn before owners were kept. */
+	@Nullable
+	private UUID owner;
+	/** The items the running effect was chosen for. Pipes and hoppers can swap them while it runs. */
+	private Item effectBase = Items.AIR;
+	private Item effectAdded = Items.AIR;
 
 	public TileAlchemyArray(BlockEntityType<?> type, BlockPos pos, BlockState state)
 	{
@@ -49,6 +61,7 @@ public class TileAlchemyArray extends TileInventory
 		this.isActive = tagCompound.getBoolean("isActive");
 		this.activeCounter = tagCompound.getInt("activeCounter");
 		this.key = tagCompound.getString("stringKey");
+		this.owner = tagCompound.hasUUID("owner") ? tagCompound.getUUID("owner") : null;
 		if (!tagCompound.contains("doDropIngredients")) // Check if the array is old
 		{
 			this.doDropIngredients = true;
@@ -77,6 +90,8 @@ public class TileAlchemyArray extends TileInventory
 		super.serialize(tagCompound, registries);
 		tagCompound.putBoolean("isActive", isActive);
 		tagCompound.putInt("activeCounter", activeCounter);
+		if (owner != null)
+			tagCompound.putUUID("owner", owner);
 		tagCompound.putString("stringKey", "".equals(key) ? "empty" : key.toString());
 		tagCompound.putBoolean("doDropIngredients", doDropIngredients);
 		tagCompound.putInt(Constants.NBT.DIRECTION, rotation.get2DDataValue());
@@ -111,6 +126,9 @@ public class TileAlchemyArray extends TileInventory
 
 	public boolean attemptCraft()
 	{
+		if (arrayEffect != null && (!getItem(0).is(effectBase) || !getItem(1).is(effectAdded)))
+			return false;
+
 		if (arrayEffect != null)
 		{
 			isActive = true;
@@ -125,6 +143,8 @@ public class TileAlchemyArray extends TileInventory
 			} else
 			{
 				arrayEffect = effect;
+				effectBase = getItem(0).getItem();
+				effectAdded = getItem(1).getItem();
 			}
 		}
 
@@ -159,5 +179,17 @@ public class TileAlchemyArray extends TileInventory
 	public boolean canPlaceItem(int slot, ItemStack itemstack)
 	{
 		return slot == 0 || slot == 1;
+	}
+
+	@Nullable
+	public UUID getOwner()
+	{
+		return owner;
+	}
+
+	public void setOwner(@Nullable UUID owner)
+	{
+		this.owner = owner;
+		setChanged();
 	}
 }

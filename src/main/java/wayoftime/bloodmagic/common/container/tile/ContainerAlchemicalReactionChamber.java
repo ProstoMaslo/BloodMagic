@@ -13,7 +13,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.tags.BloodMagicTags;
 import wayoftime.bloodmagic.common.tile.TileAlchemicalReactionChamber;
@@ -174,9 +173,7 @@ public class ContainerAlchemicalReactionChamber extends AbstractContainerMenu
 
 	private static boolean isBucket(ItemStack stack, boolean requiredFull)
 	{
-        LazyOptional<IFluidHandlerItem> fluidHandlerWrapper = FluidUtil.getFluidHandler(stack);
-
-        return fluidHandlerWrapper.resolve().isPresent();
+		return FluidUtil.getFluidHandler(stack).isPresent();
 	}
 
 	private class SlotOutput extends Slot

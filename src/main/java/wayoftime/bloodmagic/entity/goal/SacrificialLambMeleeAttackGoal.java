@@ -13,7 +13,7 @@ public class SacrificialLambMeleeAttackGoal extends MeleeAttackGoal
 	}
 
 	@Override
-	protected void checkAndPerformAttack(LivingEntity enemy, double distToEnemySqr)
+	protected void checkAndPerformAttack(LivingEntity enemy)
 	{
 
 	}

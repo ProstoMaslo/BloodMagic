@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.tile;
 
+import wayoftime.bloodmagic.util.helper.RegistryHelper;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -229,7 +230,7 @@ public class TileMimic extends TileInventory
 					copyTag.putInt("x", pos.getX());
 					copyTag.putInt("y", pos.getY());
 					copyTag.putInt("z", pos.getZ());
-					tile.deserializeNBT(copyTag);
+					tile.loadWithComponents(copyTag, RegistryHelper.lookup());
 				}
 
 				tile.setLevel(world);
@@ -259,9 +260,9 @@ public class TileMimic extends TileInventory
 	// it hasn't seen before. i.e. the chunk is loaded
 
 	@Override
-	public CompoundTag getUpdateTag()
+	public CompoundTag getUpdateTag(HolderLookup.Provider registries)
 	{
-		CompoundTag tag = super.getUpdateTag();
+		CompoundTag tag = super.getUpdateTag(registries);
 		writeMimic(tag);
 		return tag;
 	}
@@ -280,11 +281,11 @@ public class TileMimic extends TileInventory
 	}
 
 	@Override
-	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt)
+	public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries)
 	{
 		BlockState oldMimic = mimic;
 		CompoundTag tag = pkt.getTag();
-		deserialize(tag);
+		deserialize(tag, registries);
 		if (!Objects.equals(oldMimic, mimic))
 		{
 			requestModelDataUpdate();

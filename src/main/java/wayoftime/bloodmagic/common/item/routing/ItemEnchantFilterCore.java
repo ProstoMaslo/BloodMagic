@@ -1,29 +1,26 @@
 package wayoftime.bloodmagic.common.item.routing;
 
-import wayoftime.bloodmagic.util.helper.NBTHelper;
+import net.minecraft.core.Holder;
+import wayoftime.bloodmagic.util.helper.EnchantHelper;
 
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.world.item.Item;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.apache.commons.lang3.tuple.Pair;
-import wayoftime.bloodmagic.client.button.FilterButtonTogglePress;
 import wayoftime.bloodmagic.common.container.item.ContainerFilter;
 import wayoftime.bloodmagic.common.item.inventory.InventoryFilter;
 import wayoftime.bloodmagic.common.item.inventory.ItemInventory;
 import wayoftime.bloodmagic.util.Constants;
 import wayoftime.bloodmagic.util.GhostItemHelper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +56,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 			return;
 		}
 
-		boolean sneaking = Screen.hasShiftDown();
+		boolean sneaking = flag.hasShiftDown();
 		if (!sneaking)
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.BLUE));
@@ -125,7 +122,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		boolean isFuzzy = getIsFuzzy(filterStack, slot);
 		if (index == 0 || index == 1)
 		{
-			Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
+			Map<Holder<Enchantment>, Integer> enchants = EnchantHelper.get(ghostStack);
 			if (enchants.size() <= 0)
 			{
 				return new NoEnchantsFilterKey(amount);
@@ -136,7 +133,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 			}
 		} else
 		{
-			Pair<Enchantment, Integer> enchant = getEnchantment(filterStack, slot);
+			Pair<Holder<Enchantment>, Integer> enchant = getEnchantment(filterStack, slot);
 			if (enchant != null)
 			{
 				return new EnchantFilterKey(enchant.getKey(), enchant.getRight(), isFuzzy, amount);
@@ -159,47 +156,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		return tag.getInt(Constants.NBT.ENCHANT + slot);
 	}
 
-	public void setEnchantmentIndex(ItemStack filterStack, int slot, int index)
-	{
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag == null)
-		{
-			tag = new CompoundTag();
-			NBTHelper.setTag(filterStack, tag);
-		}
-
-		tag.putInt(Constants.NBT.ENCHANT + slot, index);
-	}
-
-	public void cycleToNextEnchant(ItemStack filterStack, int slot)
-	{
-		InventoryFilter inv = getInv(filterStack);
-
-		ItemStack ghostStack = inv.getStackInSlot(slot);
-		if (ghostStack.isEmpty())
-		{
-			return;
-		}
-
-		int index = getEnchantmentIndex(filterStack, slot);
-		Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
-
-		index++;
-
-		if (index >= enchants.size() + 2 || enchants.size() == 0)
-		{
-			index = 0;
-		}
-
-		if (enchants.size() == 1 && index == 1)
-		{
-			index = 2;
-		}
-
-		setEnchantmentIndex(filterStack, slot, index);
-	}
-
-	public Pair<Enchantment, Integer> getEnchantment(ItemStack filterStack, int slot)
+	public Pair<Holder<Enchantment>, Integer> getEnchantment(ItemStack filterStack, int slot)
 	{
 		int index = getEnchantmentIndex(filterStack, slot);
 		if (index <= 0)
@@ -217,15 +174,15 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 			return null;
 		}
 
-		Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
+		Map<Holder<Enchantment>, Integer> enchants = EnchantHelper.get(ghostStack);
 
-		if (enchants.size() < index)
+		if (index < 0 || index >= enchants.size())
 		{
 			return null;
 		}
 
-		ArrayList<Entry<Enchantment, Integer>> enchantList = new ArrayList<>(enchants.entrySet());
-		Entry<Enchantment, Integer> entry = enchantList.get(index);
+		ArrayList<Entry<Holder<Enchantment>, Integer>> enchantList = new ArrayList<>(enchants.entrySet());
+		Entry<Holder<Enchantment>, Integer> entry = enchantList.get(index);
 
 		return Pair.of(entry.getKey(), entry.getValue());
 	}
@@ -240,33 +197,6 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		}
 
 		return tag.getBoolean(Constants.NBT.ENCHANT_LVL + slot);
-	}
-
-	public void setIsFuzzy(ItemStack filterStack, int slot, boolean value)
-	{
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag == null)
-		{
-			tag = new CompoundTag();
-			NBTHelper.setTag(filterStack, tag);
-		}
-
-		tag.putBoolean(Constants.NBT.ENCHANT_LVL + slot, value);
-	}
-
-	@Override
-	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
-	{
-		// Returns new state that the pressed button is in. -1 for an invalid button.
-		if (buttonKey.equals(Constants.BUTTONID.ENCHANT))
-		{
-			cycleToNextEnchant(filterStack, ghostItemSlot);
-		} else if (buttonKey.equals(Constants.BUTTONID.ENCHANT_LVL))
-		{
-			setIsFuzzy(filterStack, ghostItemSlot, currentButtonState == 0);
-		}
-
-		return super.receiveButtonPress(filterStack, buttonKey, ghostItemSlot, currentButtonState);
 	}
 
 	@Override
@@ -311,7 +241,7 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 					return componentList;
 				}
 
-				Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
+				Map<Holder<Enchantment>, Integer> enchants = EnchantHelper.get(ghostStack);
 
 				if (enchants.size() > 0)
 				{
@@ -322,9 +252,9 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 					{
 						componentList.add(Component.translatable("filter.bloodmagic.allenchant"));
 					}
-					for (Entry<Enchantment, Integer> entry : enchants.entrySet())
+					for (Entry<Holder<Enchantment>, Integer> entry : enchants.entrySet())
 					{
-						componentList.add(entry.getKey().getFullname(entry.getValue()));
+						componentList.add(Enchantment.getFullname(entry.getKey(), entry.getValue()));
 					}
 				} else
 				{
@@ -333,10 +263,10 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 				}
 			} else
 			{
-				Pair<Enchantment, Integer> enchant = getEnchantment(filterStack, ghostItemSlot);
+				Pair<Holder<Enchantment>, Integer> enchant = getEnchantment(filterStack, ghostItemSlot);
 				if (enchant != null)
 				{
-					componentList.add(enchant.getLeft().getFullname(enchant.getRight()));
+					componentList.add(Enchantment.getFullname(enchant.getLeft(), enchant.getRight()));
 				}
 			}
 		} else if (buttonKey.equals(Constants.BUTTONID.ENCHANT_LVL))
@@ -354,92 +284,4 @@ public class ItemEnchantFilterCore extends ItemRouterFilter implements INestable
 		return componentList;
 	}
 
-//	public ITextComponent getItemDesignation(ItemStack filterStack, int ghostItemSlot)
-//	{
-//		int currentState = getCurrentButtonState(filterStack, Constants.BUTTONID.ENCHANT, ghostItemSlot);
-//		if (currentState == 0 || currentState == 1)
-//		{
-//			ItemInventory inv = new InventoryFilter(filterStack);
-//
-//			ItemStack ghostStack = inv.getStackInSlot(ghostItemSlot);
-//			if (ghostStack.isEmpty())
-//			{
-//				return new TranslationTextComponent("filter.bloodmagic.noenchant");
-//
-//			}
-//
-//			Map<Enchantment, Integer> enchants = EnchantmentHelper.getEnchantments(ghostStack);
-//
-//			if (enchants.size() > 0)
-//			{
-//				if (currentState == 0)
-//				{
-//					return new TranslationTextComponent("filter.bloodmagic.anyenchant");
-//				} else
-//				{
-//					return new TranslationTextComponent("filter.bloodmagic.allenchant");
-//				}
-//				for (Entry<Enchantment, Integer> entry : enchants.entrySet())
-//				{
-//					return entry.getKey().getDisplayName(entry.getValue());
-//				}
-//			} else
-//			{
-//				return new TranslationTextComponent("filter.bloodmagic.noenchant");
-//			}
-//		} else
-//		{
-//			Pair<Enchantment, Integer> enchant = getEnchantment(filterStack, ghostItemSlot);
-//			if (enchant != null)
-//			{
-//				return enchant.getLeft().getDisplayName(enchant.getRight());
-//			}
-//		}
-//
-//		
-//	}
-
-	@OnlyIn(Dist.CLIENT)
-	public List<Pair<String, Button.OnPress>> getButtonAction(ContainerFilter container)
-	{
-		List<Pair<String, Button.OnPress>> buttonList = super.getButtonAction(container);
-		buttonList.add(Pair.of(Constants.BUTTONID.ENCHANT, new FilterButtonTogglePress(Constants.BUTTONID.ENCHANT, container)));
-		buttonList.add(Pair.of(Constants.BUTTONID.ENCHANT_LVL, new FilterButtonTogglePress(Constants.BUTTONID.ENCHANT_LVL, container)));
-		return buttonList;
-	}
-
-	@Override
-	public Pair<Integer, Integer> getTexturePositionForState(ItemStack filterStack, String buttonKey, int currentButtonState)
-	{
-		if (buttonKey.equals(Constants.BUTTONID.ENCHANT))
-		{
-			switch (currentButtonState)
-			{
-			case 0:
-				return Pair.of(216, 0);
-			case 1:
-				return Pair.of(216, 20);
-			default:
-				return Pair.of(216, 40);
-			}
-
-		} else if (buttonKey.equals(Constants.BUTTONID.ENCHANT_LVL))
-		{
-			switch (currentButtonState)
-			{
-			case 0:
-				return Pair.of(236, 0);
-			default:
-				return Pair.of(236, 20);
-			}
-		}
-
-		return super.getTexturePositionForState(filterStack, buttonKey, currentButtonState);
-	}
-
-	@Override
-	public boolean isButtonGlobal(ItemStack filterStack, String buttonKey)
-	{
-		return super.isButtonGlobal(filterStack, buttonKey);
-	}
 }

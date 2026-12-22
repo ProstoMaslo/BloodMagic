@@ -1,7 +1,9 @@
 package wayoftime.bloodmagic.common.item;
 
-import net.minecraft.world.item.Item;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -9,7 +11,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import wayoftime.bloodmagic.BloodMagic;
 import wayoftime.bloodmagic.api.compat.EnumDemonWillType;
-import wayoftime.bloodmagic.common.registries.SoundRegistry;
 import wayoftime.bloodmagic.common.block.BloodMagicBlocks;
 import wayoftime.bloodmagic.common.fluid.BloodMagicFluids;
 import wayoftime.bloodmagic.common.item.arc.ItemARCToolBase;
@@ -186,8 +187,8 @@ public class BloodMagicItems
 	public static final DeferredHolder<Item, Item> TELEPOSER_FOCUS = BASICITEMS.register("teleposerfocus", () -> new ItemTeleposerFocus(0));
 	public static final DeferredHolder<Item, Item> ENHANCED_TELEPOSER_FOCUS = BASICITEMS.register("enhancedteleposerfocus", () -> new ItemTeleposerFocus(1));
 	public static final DeferredHolder<Item, Item> REINFORCED_TELEPOSER_FOCUS = BASICITEMS.register("reinforcedteleposerfocus", () -> new ItemTeleposerFocus(2));
-	public static final DeferredHolder<Item, Item> LIFE_ESSENCE_BUCKET = ITEMS.register("life_essence_bucket", () -> new BucketItem(BloodMagicFluids.LIFE_ESSENCE_FLUID, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
-	public static final DeferredHolder<Item, Item> DOUBT_BUCKET = ITEMS.register("doubt_bucket", () -> new BucketItem(BloodMagicFluids.DOUBT_FLUID, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+	public static final DeferredHolder<Item, Item> LIFE_ESSENCE_BUCKET = ITEMS.register("life_essence_bucket", () -> new BucketItem(BloodMagicFluids.LIFE_ESSENCE_FLUID.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
+	public static final DeferredHolder<Item, Item> DOUBT_BUCKET = ITEMS.register("doubt_bucket", () -> new BucketItem(BloodMagicFluids.DOUBT_FLUID.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
 
 	// Ritual stuffs
 	public static final DeferredHolder<Item, Item> WEAK_ACTIVATION_CRYSTAL = BASICITEMS.register("activationcrystalweak", () -> new ItemActivationCrystal(ItemActivationCrystal.CrystalType.WEAK));
@@ -267,7 +268,7 @@ public class BloodMagicItems
 	public static final DeferredHolder<Item, Item> MASTER_NODE_UPGRADE = BASICITEMS.register("mastercore", () -> new ItemBasicNodeUpgrade(16));
 	public static final DeferredHolder<Item, Item> MASTER_NODE_UPGRADE_SPEED = BASICITEMS.register("mastercorespeed", () -> new ItemBasicNodeUpgrade(19));
 
-	public static final DeferredHolder<Item, Item> FRAME_PARTS = BASICITEMS.register("componentframeparts", ItemBase::new);
+	public static final DeferredHolder<Item, Item> FRAME_PARTS = BASICITEMS.register("componentframeparts", () -> new ItemBase());
 
 	// Misc
 	public static final DeferredHolder<Item, Item> SYNTHETIC_POINT = BASICITEMS.register("syntheticpoint", () -> new ItemSyntheticPoint());
@@ -609,6 +610,6 @@ public class BloodMagicItems
 	public static final DeferredHolder<Item, Item> DUNGEON_MINE_ENTRANCE_KEY = BASICITEMS.register("mineentrancekey", () -> new ItemDungeonKey("mineentrancekey", "mine_entrances"));
 	public static final DeferredHolder<Item, Item> DUNGEON_MINE_KEY = BASICITEMS.register("minekey", () -> new ItemDungeonKey("minekey", "mines"));
 
-	public static final DeferredHolder<Item, Item> BLEEDING_EDGE_MUSIC = BASICITEMS.register("bleedingedge", () -> new RecordItem(15, () -> SoundRegistry.BLEEDING_EDGE_MUSIC.get(), new Item.Properties().stacksTo(1), 4600));
+	public static final DeferredHolder<Item, Item> BLEEDING_EDGE_MUSIC = BASICITEMS.register("bleedingedge", () -> new Item(new Item.Properties().stacksTo(1).jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, BloodMagic.rl("bleedingedge")))));
 
 }

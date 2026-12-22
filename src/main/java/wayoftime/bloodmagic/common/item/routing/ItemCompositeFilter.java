@@ -5,7 +5,6 @@ import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.world.item.Item;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -65,7 +64,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
             for (ItemStack nestedStack : nestedFilters)
             {
                 tooltip.add(nestedStack.getHoverName());
-                if (Screen.hasShiftDown() && nestedStack.getItem() instanceof ItemRouterFilter nestedFilter) {
+                if (flag.hasShiftDown() && nestedStack.getItem() instanceof ItemRouterFilter nestedFilter) {
                     List<Component> sublist = new ArrayList<>();
                     nestedFilter.appendHoverText(nestedStack, world, sublist, flag);
                     sublist.remove(0); // dont need description of filter
@@ -73,7 +72,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
                 }
             }
 
-			boolean sneaking = Screen.hasShiftDown();
+			boolean sneaking = flag.hasShiftDown();
 			if (!sneaking)
 			{
 				tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.BLUE));
@@ -159,47 +158,6 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
     }
 
 	@Override
-	public int receiveButtonPress(ItemStack filterStack, String buttonKey, int ghostItemSlot, int currentButtonState)
-	{
-		// Returns new state that the pressed button is in. -1 for an invalid button.
-		CompoundTag tag = NBTHelper.read(filterStack);
-		if (tag == null)
-		{
-			NBTHelper.setTag(filterStack, new CompoundTag());
-			tag = NBTHelper.read(filterStack);
-		}
-
-		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-		{
-			int nextState = 0;
-			switch (currentButtonState)
-			{
-			case 0:
-				nextState = 1;
-				break;
-			default:
-				nextState = 0;
-			}
-
-			tag.putInt(Constants.NBT.BLACKWHITELIST, nextState);
-
-			return nextState;
-		}
-
-		List<ItemStack> nestedList = getNestedFilters(filterStack);
-		for (ItemStack nestedStack : nestedList)
-		{
-			int nextState = ((INestableItemFilterProvider) nestedStack.getItem()).receiveButtonPress(filterStack, buttonKey, ghostItemSlot, currentButtonState);
-			if (nextState != -1)
-			{
-				return nextState;
-			}
-		}
-
-		return -1;
-	}
-
-	@Override
 	public int getCurrentButtonState(ItemStack filterStack, String buttonKey, int ghostItemSlot)
 	{
 		CompoundTag tag = NBTHelper.read(filterStack);
@@ -253,59 +211,7 @@ public class ItemCompositeFilter extends ItemRouterFilter implements MenuProvide
 		return componentList;
 	}
 
-    /* this would be annoying to fix but it'll be part of ContainerFilter now anyways so its gone now
-	@OnlyIn(Dist.CLIENT)
-	public List<Pair<String, Button.OnPress>> getButtonAction(ContainerFilter container)
-	{
-		List<Pair<String, Button.OnPress>> buttonList = new ArrayList<Pair<String, OnPress>>();
-
-		buttonList.add(Pair.of(Constants.BUTTONID.BLACKWHITELIST, new FilterButtonTogglePress(Constants.BUTTONID.BLACKWHITELIST, container)));
-
-		List<ItemStack> nestedList = getNestedFilters(container.filterStack);
-		for (ItemStack nestedStack : nestedList)
-		{
-			List<Pair<String, Button.OnPress>> nestedButtonList = ((INestableItemFilterProvider) nestedStack.getItem()).getButtonAction(container);
-			buttonList.addAll(nestedButtonList);
-		}
-
-		return buttonList;
-	}
      */
-
-	@Override
-	public Pair<Integer, Integer> getTexturePositionForState(ItemStack filterStack, String buttonKey, int currentButtonState)
-	{
-		if (buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST))
-		{
-			switch (currentButtonState)
-			{
-			case 1:
-				return Pair.of(176, 20);
-			default:
-				return Pair.of(176, 0);
-			}
-		}
-
-		List<ItemStack> nestedList = getNestedFilters(filterStack);
-		for (ItemStack nestedStack : nestedList)
-		{
-			Pair<Integer, Integer> pair = ((INestableItemFilterProvider) nestedStack.getItem()).getTexturePositionForState(filterStack, buttonKey, currentButtonState);
-			if (pair.getLeft() <= 0 && pair.getRight() <= 0)
-			{
-				continue;
-			}
-
-			return pair;
-		}
-
-		return Pair.of(0, 0);
-	}
-
-	@Override
-	public boolean isButtonGlobal(ItemStack filterStack, String buttonKey)
-	{
-		return buttonKey.equals(Constants.BUTTONID.BLACKWHITELIST);
-	}
 
 	public List<ItemStack> getNestedFilters(ItemStack mainFilterStack)
 	{

@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.item.sigil;
 
+import wayoftime.bloodmagic.util.helper.BlockProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -36,56 +37,22 @@ public class ItemSigilVoid extends ItemSigilFluidBase
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.getItem() instanceof ISigil.Holding)
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, player);
 		if (PlayerHelper.isFakePlayer(player))
 			return InteractionResultHolder.fail(stack);
+		if (world.isClientSide)
+			return InteractionResultHolder.pass(stack);
 
-		if (!world.isClientSide && !isUnusable(stack))
+		BlockHitResult hit = getPlayerPOVHitResult(world, player, ClipContext.Fluid.SOURCE_ONLY);
+		if (hit.getType() != HitResult.Type.BLOCK)
+			return InteractionResultHolder.fail(stack);
+
+		BlockPos pos = hit.getBlockPos();
+		BlockState state = world.getBlockState(pos);
+		if (world.mayInteract(player, pos) && player.mayUseItemAt(pos, hit.getDirection(), stack) && !state.getFluidState().isEmpty() && state.getBlock() instanceof BucketPickup pickup && BlockProtectionHelper.canPlaceBlock(world, pos, player) && pay(stack, world, player))
 		{
-			HitResult rayTrace = getPlayerPOVHitResult(world, player, ClipContext.Fluid.SOURCE_ONLY);
-
-			if (rayTrace == null || rayTrace.getType() != HitResult.Type.BLOCK)
-			{
-				return InteractionResultHolder.fail(stack);
-			}
-
-			BlockHitResult blockRayTrace = (BlockHitResult) rayTrace;
-			BlockPos blockPos = blockRayTrace.getBlockPos();
-			Direction sideHit = blockRayTrace.getDirection();
-
-			if (world.mayInteract(player, blockPos) && player.mayUseItemAt(blockPos, sideHit, stack))
-			{
-				BlockState blockState = world.getBlockState(blockPos);
-				if (blockState.getBlock() instanceof BucketPickup)
-				{
-					if (NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
-					{
-						((BucketPickup) blockState.getBlock()).pickupBlock(world, blockPos, blockState);
-						return InteractionResultHolder.success(stack);
-					}
-				}
-				// Void is simpler than the other fluid sigils, because getFluidHandler grabs
-				// fluid blocks just fine
-				// So extract from fluid tanks with a null side; or drain fluid blocks.
-//				IFluidHandler destination = getFluidHandler(world, blockPos, sideHit);
-//				if (destination != null && tryRemoveFluid(destination, 1000, false)
-//						&& NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
-//				{
-//					if (tryRemoveFluid(destination, 1000, true))
-//						return ActionResult.resultSuccess(stack);
-//				}
-//				// Do the same as above, but use sidedness to interact with the fluid handler.
-//				IFluidHandler destinationSide = getFluidHandler(world, blockPos, sideHit);
-//				if (destinationSide != null && tryRemoveFluid(destinationSide, 1000, false)
-//						&& NetworkHelper.getSoulNetwork(getBinding(stack)).syphonAndDamage(player, SoulTicket.item(stack, world, player, getLpUsed())).isSuccess())
-//				{
-//					if (tryRemoveFluid(destinationSide, 1000, true))
-//						return ActionResult.resultSuccess(stack);
-//				}
-			}
+			pickup.pickupBlock(player, world, pos, state);
+			return InteractionResultHolder.success(stack);
 		}
-
-		return super.use(world, player, hand);
+		return InteractionResultHolder.pass(stack);
 	}
 }

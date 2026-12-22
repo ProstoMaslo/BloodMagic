@@ -5,7 +5,6 @@ import wayoftime.bloodmagic.util.helper.NBTHelper;
 import net.minecraft.world.item.Item;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -43,7 +42,7 @@ public class ItemModFilter extends ItemRouterFilter implements INestableItemFilt
 			return;
 		}
 
-		boolean sneaking = Screen.hasShiftDown();
+		boolean sneaking = flag.hasShiftDown();
 		if (!sneaking)
 		{
 			tooltip.add(Component.translatable("tooltip.bloodmagic.extraInfo").withStyle(ChatFormatting.BLUE));

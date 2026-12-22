@@ -1,5 +1,6 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.level.block.BushBlock;
 import java.util.Random;
 
 import net.minecraft.core.BlockPos;
@@ -106,19 +107,6 @@ public class BlockNetherrackSoil extends Block
 
 	}
 
-//	/**
-//	 * Block's chance to react to a living entity falling on it.
-//	 */
-//	public void onFallenUpon(World worldIn, BlockPos pos, Entity entityIn, float fallDistance)
-//	{
-//		if (!worldIn.isRemote && net.minecraftforge.common.CommonHooks.onFarmlandTrample(worldIn, pos, Blocks.NETHERRACK.getDefaultState(), fallDistance, entityIn))
-//		{ // Forge: Move logic to Entity#canTrample
-//			turnToDirt(worldIn.getBlockState(pos), worldIn, pos);
-//		}
-//
-//		super.onFallenUpon(worldIn, pos, entityIn, fallDistance);
-//	}
-
 	public static void turnToDirt(BlockState state, Level worldIn, BlockPos pos)
 	{
 		worldIn.setBlockAndUpdate(pos, pushEntitiesUp(state, Blocks.NETHERRACK.defaultBlockState(), worldIn, pos));
@@ -128,7 +116,7 @@ public class BlockNetherrackSoil extends Block
 	{
 		BlockState plant = worldIn.getBlockState(pos.above());
 		BlockState state = worldIn.getBlockState(pos);
-		return plant.getBlock() instanceof net.minecraftforge.common.IPlantable && state.canSustainPlant(worldIn, pos, Direction.UP, (net.minecraftforge.common.IPlantable) plant.getBlock());
+		return plant.getBlock() instanceof BushBlock && !state.canSustainPlant(worldIn, pos, Direction.UP, plant).isFalse();
 	}
 
 	private static boolean hasLifeEssence(LevelReader worldIn, BlockPos pos)

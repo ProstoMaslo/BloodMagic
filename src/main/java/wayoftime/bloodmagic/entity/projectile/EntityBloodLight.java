@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,33 +45,28 @@ public class EntityBloodLight extends ThrowableItemProjectile
 	}
 
 	@Override
-	public Packet<ClientGamePacketListener> getAddEntityPacket()
-	{
-		return NetworkHooks.getEntitySpawningPacket(this);
-	}
-
-	@Override
 	public void tick()
 	{
 		super.tick();
-		HitResult raytraceresult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-//		boolean flag = false;
-		if (raytraceresult.getType() == HitResult.Type.BLOCK)
+		if (this.level().isClientSide || this.isRemoved())
+			return;
+
+		HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+		if (hit instanceof BlockHitResult blockHit && hit.getType() == HitResult.Type.BLOCK)
 		{
-			BlockPos blockpos = ((BlockHitResult) raytraceresult).getBlockPos().relative(((BlockHitResult) raytraceresult).getDirection());
-			BlockState blockstate = this.level().getBlockState(blockpos);
-			if (blockstate.isAir() || blockstate.is(BlockTags.FIRE) || blockstate.canBeReplaced() || blockstate.liquid())
-			{
-				// Check block protection before placing
-				if (BlockProtectionHelper.tryPlaceBlock(this.level(), blockpos, BloodMagicBlocks.BLOOD_LIGHT.get().defaultBlockState(), this.getOwner()))
-				{
-					this.removeAfterChangingDimensions();
-				}
-			}
+			BlockPos pos = blockHit.getBlockPos().relative(blockHit.getDirection());
+			BlockState state = this.level().getBlockState(pos);
+			if (state.isAir() || state.is(BlockTags.FIRE) || state.canBeReplaced())
+				BlockProtectionHelper.tryPlaceBlock(this.level(), pos, BloodMagicBlocks.BLOOD_LIGHT.get().defaultBlockState(), this.getOwner());
+			this.discard();
+		} else if (this.tickCount > 200)
+		{
+			// It has no gravity, so one that hits nothing would fly on for ever and keep loading chunks.
+			this.discard();
 		}
 	}
 
-	protected float getGravity()
+	protected double getDefaultGravity()
 	{
 		return 0;
 	}
@@ -81,7 +74,7 @@ public class EntityBloodLight extends ThrowableItemProjectile
 	@OnlyIn(Dist.CLIENT)
 	private ParticleOptions makeParticle()
 	{
-		ItemStack itemstack = this.getItemRaw();
+		ItemStack itemstack = this.getItem();
 		return (ParticleOptions) (itemstack.isEmpty() ? ParticleTypes.LAVA
 				: new ItemParticleOption(ParticleTypes.ITEM, itemstack));
 	}

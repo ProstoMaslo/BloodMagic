@@ -1,9 +1,9 @@
 package wayoftime.bloodmagic.common.block;
 
+import net.minecraft.world.ItemInteractionResult;
 import wayoftime.bloodmagic.BloodMagic;
 
 import java.util.EnumMap;
-
 import javax.annotation.Nullable;
 
 import net.minecraft.core.BlockPos;
@@ -131,7 +131,7 @@ public class BlockDemonCrystal extends Block implements EntityBlock
 	}
 
 	@Override
-	public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
+	protected ItemInteractionResult useItemOn(ItemStack heldStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult blockRayTraceResult)
 	{
 		if (!world.isClientSide)
 		{
@@ -146,7 +146,7 @@ public class BlockDemonCrystal extends Block implements EntityBlock
 				{
 					if (crystal.dropSingleCrystal())
 					{
-						return InteractionResult.SUCCESS;
+						return ItemInteractionResult.SUCCESS;
 					}
 				}
 				if (!crystal.getLevel().isClientSide && isCreative && holdsCrystal)
@@ -164,7 +164,7 @@ public class BlockDemonCrystal extends Block implements EntityBlock
 			}
 		}
 
-		return super.use(state, world, pos, player, hand, blockRayTraceResult);
+		return super.useItemOn(heldStack, state, world, pos, player, hand, blockRayTraceResult);
 	}
 
 	public boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos)

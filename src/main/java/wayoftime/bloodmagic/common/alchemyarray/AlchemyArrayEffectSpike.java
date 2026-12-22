@@ -1,5 +1,8 @@
 package wayoftime.bloodmagic.common.alchemyarray;
 
+import wayoftime.bloodmagic.util.Actors;
+import net.minecraft.server.level.ServerLevel;
+
 import net.minecraft.world.level.block.state.BlockState;
 import wayoftime.bloodmagic.common.tile.TileAlchemyArray;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +28,7 @@ public class AlchemyArrayEffectSpike extends AlchemyArrayEffect
 	@Override
 	public void onEntityCollidedWithBlock(TileAlchemyArray array, Level world, BlockPos pos, BlockState state, Entity entity)
 	{
-		if (entity instanceof LivingEntity)
+		if (entity instanceof LivingEntity && entity.isAlive() && world instanceof ServerLevel level && Actors.mayAffect(level, array.getOwner(), entity))
 		{
 			entity.hurt(entity.damageSources().cactus(), 2);
 		}

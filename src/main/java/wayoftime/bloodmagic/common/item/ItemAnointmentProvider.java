@@ -1,8 +1,8 @@
 package wayoftime.bloodmagic.common.item;
 
+import net.minecraft.core.particles.ColorParticleOption;
 import java.util.ArrayList;
 import java.util.List;
-
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -97,14 +97,9 @@ public class ItemAnointmentProvider extends Item
 				}
 				if (holder.canApplyAnointment(weaponStack, AnointmentRegistrar.ANOINTMENT_MAP.get(anointRL), new AnointmentData(level, 0, maxDamage)))
 				{
-					boolean flag1 = false;
-					double d0 = (double) (colour >> 16 & 255) / 255.0D;
-					double d1 = (double) (colour >> 8 & 255) / 255.0D;
-					double d2 = (double) (colour >> 0 & 255) / 255.0D;
 					for (int i = 0; i < 16; i++)
 					{
-						world.addParticle(flag1 ? ParticleTypes.AMBIENT_ENTITY_EFFECT
-								: ParticleTypes.ENTITY_EFFECT, player.getRandomX(0.3D), player.getRandomY(), player.getRandomZ(0.3D), d0, d1, d2);
+						world.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | colour), player.getRandomX(0.3D), player.getRandomY(), player.getRandomZ(0.3D), 0, 0, 0);
 					}
 
 					return InteractionResultHolder.consume(stack);

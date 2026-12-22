@@ -13,7 +13,6 @@ import wayoftime.bloodmagic.core.data.SoulTicket;
 import wayoftime.bloodmagic.util.helper.NetworkHelper;
 import wayoftime.bloodmagic.util.helper.PlayerHelper;
 
-import wayoftime.bloodmagic.common.item.sigil.ISigil.Holding;
 
 public class ItemSigilAir extends ItemSigilBase
 {
@@ -32,8 +31,6 @@ public class ItemSigilAir extends ItemSigilBase
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand)
 	{
 		ItemStack stack = player.getItemInHand(hand);
-		if (stack.getItem() instanceof ISigil.Holding)
-			stack = ((Holding) stack.getItem()).getHeldItem(stack, player);
 		if (PlayerHelper.isFakePlayer(player))
 			return InteractionResultHolder.fail(stack);
 

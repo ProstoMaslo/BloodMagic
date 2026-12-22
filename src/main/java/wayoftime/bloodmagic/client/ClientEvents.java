@@ -1,14 +1,17 @@
 package wayoftime.bloodmagic.client;
 
+import net.minecraft.resources.ResourceLocation;
+import wayoftime.bloodmagic.common.fluid.BloodMagicFluids;
+
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+
 import wayoftime.bloodmagic.network.CycleRitualDivinerPacket;
 import wayoftime.bloodmagic.common.item.ItemRitualDiviner;
-
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.core.component.DataComponents;
-
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.PlayerSkin;
 
@@ -348,5 +351,31 @@ public class ClientEvents
 	{
 		if (event.getLevel().isClientSide && event.getItemStack().getItem() instanceof ItemRitualDiviner)
 			BloodMagic.packetHandler.sendToServer(new CycleRitualDivinerPacket(event.getEntity().getInventory().selected));
+	}
+
+	public static void registerExtensions(RegisterClientExtensionsEvent event)
+	{
+		event.registerFluidType(fluidTextures("block/lifeessencestill", "block/lifeessenceflowing"), BloodMagicFluids.LIFE_ESSENCE_FLUID_TYPE.get());
+		event.registerFluidType(fluidTextures("block/liquid_doubt_still", "block/liquid_doubt_flowing"), BloodMagicFluids.DOUBT_FLUID_TYPE.get());
+	}
+
+	private static IClientFluidTypeExtensions fluidTextures(String still, String flowing)
+	{
+		ResourceLocation stillTexture = BloodMagic.rl(still);
+		ResourceLocation flowingTexture = BloodMagic.rl(flowing);
+		return new IClientFluidTypeExtensions()
+		{
+			@Override
+			public ResourceLocation getStillTexture()
+			{
+				return stillTexture;
+			}
+
+			@Override
+			public ResourceLocation getFlowingTexture()
+			{
+				return flowingTexture;
+			}
+		};
 	}
 }

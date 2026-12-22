@@ -19,29 +19,38 @@ public class PotionSacrificialLamb extends PotionBloodMagic
 	}
 
 	@Override
-	public void applyEffectTick(LivingEntity entity, int amplifier)
+	public boolean applyEffectTick(LivingEntity entity, int amplifier)
 	{
-		if (!(entity instanceof PathfinderMob))
+		if (!(entity instanceof PathfinderMob) || entity.level().isClientSide)
 		{
-			return;
+			return true;
 		}
 
 		PathfinderMob animal = (PathfinderMob) entity;
 
-		TargetGoal goal = new NearestAttackableTargetGoal<>(animal, Monster.class, false);
-		MeleeAttackGoal attackGoal = new SacrificialLambMeleeAttackGoal(animal, 2.0D, false);
-
-		animal.targetSelector.addGoal(2, goal);
-		animal.goalSelector.addGoal(2, attackGoal);
+		// Once per mob: the goals check for the effect themselves, and a pair per tick would pile up without end.
+		if (animal.goalSelector.getAvailableGoals().stream().noneMatch(goal -> goal.getGoal() instanceof SacrificialLambMeleeAttackGoal))
+		{
+			animal.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(animal, Monster.class, false)
+			{
+				@Override
+				public boolean canUse()
+				{
+					return animal.hasEffect(BloodMagicPotions.SACRIFICIAL_LAMB) && super.canUse();
+				}
+			});
+			animal.goalSelector.addGoal(2, new SacrificialLambMeleeAttackGoal(animal, 2.0D, false));
+		}
 
 		if (animal.getTarget() != null && animal.distanceToSqr(animal.getTarget()) < 4)
 		{
 			animal.getCommandSenderWorld().explode(null, animal.getX(), animal.getY() + (double) (animal.getBbHeight() / 16.0F), animal.getZ(), 2 + animal.getEffect(BloodMagicPotions.SACRIFICIAL_LAMB).getAmplifier() * 1.5f, false, Level.ExplosionInteraction.NONE);
 		}
+		return true;
 	}
 
 	@Override
-	public boolean isDurationEffectTick(int duration, int amplifier)
+	public boolean shouldApplyEffectTickThisTick(int duration, int amplifier)
 	{
 		return true;
 	}

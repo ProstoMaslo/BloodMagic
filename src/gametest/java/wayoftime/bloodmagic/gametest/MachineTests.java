@@ -65,12 +65,22 @@ public class MachineTests
 	@GameTest(template = BloodMagicTests.ARENA, timeoutTicks = 700)
 	public static void swappingTheInputMakesNothing(GameTestHelper helper)
 	{
-		TileAltar altar = altar(helper, new ItemStack(Items.DIAMOND));
-		helper.runAfterDelay(200, () -> {
-			helper.assertTrue(altar.getProgress() > 0, "The altar never started");
-			altar.setItem(0, new ItemStack(Items.DIRT));
+		TileAltar altar = altar(helper, ItemStack.EMPTY);
+		// Started off the beat: every 100 ticks the altar looks at its recipe anew, and that must not be what saves it.
+		helper.runAfterDelay(37, () -> {
+			altar.setItem(0, new ItemStack(Items.DIAMOND));
+			altar.startCycle();
+		});
+		boolean[] swapped = { false };
+		helper.onEachTick(() -> {
+			if (!swapped[0] && altar.getProgress() >= 1950)
+			{
+				swapped[0] = true;
+				altar.setItem(0, new ItemStack(Items.DIRT));
+			}
 		});
 		helper.runAfterDelay(600, () -> {
+			helper.assertTrue(swapped[0], "The altar never came close to the end: " + altar.getProgress());
 			helper.assertTrue(altar.getItem(0).is(Items.DIRT), "Dirt became " + altar.getItem(0));
 			helper.succeed();
 		});

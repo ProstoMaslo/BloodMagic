@@ -1,3 +1,6 @@
+> **This is a modified fork, not the authors' release.** It carries the 1.20.1 code to NeoForge 1.21.1 and changes how the mod acts on a server.
+> See [PORTING.md](PORTING.md) for what was carried over, [AUDIT.md](AUDIT.md) for what was wrong and fixed, and [NOTICE.md](NOTICE.md) for credit and licence.
+
 # Blood Magic: Alchemical Wizardry 
 [![Curseforge](https://img.shields.io/curseforge/dt/224791.svg?style=for-the-badge&label=Curseforge&logo=curseforge&color=f16436)](https://minecraft.curseforge.com/projects/blood-magic)
 [![Modrinth](https://img.shields.io/modrinth/dt/PbNc6qBY.svg?style=for-the-badge&label=Modrinth&logo=modrinth&color=1bd96a)](https://modrinth.com/mod/blood-magic)

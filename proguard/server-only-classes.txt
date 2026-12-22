@@ -1,0 +1,3 @@
+# Classes that only a server needs, relative to wayoftime.bloodmagic. The client jar is built without them.
+# Common code may name them only behind ServerPart.present().
+command.**

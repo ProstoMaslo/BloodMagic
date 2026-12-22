@@ -20,6 +20,13 @@ repositories {
     maven { url = 'https://maven.theillusivec4.top/' }
 }
 
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        // Deliberately without the main classes: the tests get the mod from the server jar.
+    }
+}
+
 neoForge {
     version = project.neo_version
 
@@ -38,11 +45,16 @@ neoForge {
             server()
             programArgument '--nogui'
         }
+        // Runs the tests in src/gametest against the server jar itself, not against the class folder:
+        // whatever the split cuts out of the server half is really gone here.
         gameTestServer {
             type = 'gameTestServer'
+            gameDirectory = file('run/gametest')
+            sourceSet = sourceSets.gametest
+            loadedMods = [neoForge.mods.bloodmagic_tests]
         }
         configureEach {
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'bloodmagic_tests'
             logLevel = org.slf4j.event.Level.INFO
         }
     }
@@ -51,6 +63,14 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
+        bloodmagic_tests {
+            sourceSet(sourceSets.gametest)
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = neoForge.mods.bloodmagic
     }
 }
 
@@ -64,6 +84,7 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 
     implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
+    gametestRuntimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
 
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 
@@ -93,3 +114,43 @@ tasks.withType(JavaCompile).configureEach {
 test {
     useJUnitPlatform()
 }
+
+// ---- Server and client halves: two jars cut from the full one ----
+// server: no client code, no JEI pages and no assets. data/ stays.
+// client: for playing on a server. Without the classes in proguard/server-only-classes.txt.
+// The full jar is the one for single player and LAN, which start a server of their own.
+def serverOnly = file('proguard/server-only-classes.txt').readLines()*.trim().findAll { it && !it.startsWith('#') }
+def classRoot = 'wayoftime/bloodmagic/'
+
+jar {
+    from('LICENSE.md') { into 'META-INF' }
+    from('NOTICE.md') { into 'META-INF' }
+}
+
+['server', 'client'].each { half ->
+    tasks.register("${half}Jar", Zip) {
+        group = 'build'
+        description = "The ${half} half of the mod"
+        dependsOn jar
+        inputs.file 'proguard/server-only-classes.txt'
+        from { zipTree(jar.archiveFile) }
+        destinationDirectory = layout.buildDirectory.dir('libs')
+        archiveBaseName = project.mod_id
+        archiveVersion = project.version.toString()
+        archiveClassifier = half
+        archiveExtension = 'jar'
+        if (half == 'server') {
+            exclude classRoot + 'client/**', classRoot + 'mixin/client/**', classRoot + 'compat/jei/**', 'assets/**', 'packs/**'
+        } else {
+            serverOnly.each { exclude classRoot + (it.endsWith('.**') ? it[0..-4].replace('.', '/') + '/**' : it.replace('.', '/') + '*.class') }
+        }
+    }
+}
+assemble.dependsOn serverJar, clientJar
+
+def serverModForTests = tasks.register('serverModForTests', Copy) {
+    from serverJar
+    into 'run/gametest/mods'
+    rename { 'bloodmagic-server.jar' }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn serverModForTests }

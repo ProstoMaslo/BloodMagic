@@ -120,7 +120,8 @@ public class BloodMagic {
         NeoForge.EVENT_BUS.register(new WillHandler());
         NeoForge.EVENT_BUS.addListener(NetworkHelper::resetDatahandler);
         NeoForge.EVENT_BUS.addListener(WorldDemonWillHandler::loadOldData);
-        NeoForge.EVENT_BUS.addListener(CommandBloodMagic::register);
+        if (ServerPart.present())
+            NeoForge.EVENT_BUS.addListener(CommandBloodMagic::register);
         NeoForge.EVENT_BUS.addListener(BloodMagicPotions::onEffectRemoved);
         NeoForge.EVENT_BUS.addListener(BloodMagicPotions::onEffectExpired);
 

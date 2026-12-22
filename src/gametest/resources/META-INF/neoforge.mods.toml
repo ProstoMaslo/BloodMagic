@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="CC BY 4.0"
+
+[[mods]]
+modId="bloodmagic_tests"
+version="1"
+displayName="Blood Magic tests"

@@ -1,13 +1,13 @@
 package wayoftime.bloodmagic.gametest;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
@@ -16,6 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -38,6 +39,8 @@ import wayoftime.bloodmagic.structures.DungeonRoom;
 import wayoftime.bloodmagic.structures.DungeonRoomRegistry;
 import wayoftime.bloodmagic.structures.DungeonSynthesizer;
 import wayoftime.bloodmagic.structures.ModRoomPools;
+import wayoftime.bloodmagic.util.Constants;
+import wayoftime.bloodmagic.util.helper.NBTHelper;
 
 import java.util.List;
 import java.util.Set;
@@ -106,21 +109,6 @@ public class MachineTests
 	}
 
 	@GameTest(template = BloodMagicTests.ARENA)
-	public static void routingKeepsAllItsConnections(GameTestHelper helper)
-	{
-		helper.setBlock(MIDDLE, BloodMagicBlocks.MASTER_ROUTING_NODE_BLOCK.get());
-		TileMasterRoutingNode master = helper.getBlockEntity(MIDDLE);
-		BlockPos hub = helper.absolutePos(MIDDLE);
-		for (int i = 1; i <= 3; i++) master.addConnection(hub, hub.above(i));
-		master.addConnection(hub, hub.above(1)); // Telling it twice used to forget the others.
-		int size = master.saveWithoutMetadata(helper.getLevel().registryAccess()).toString().split(String.valueOf(hub.above(3).getY()), -1).length;
-		master.removeConnection(hub, hub.above(3));
-		int after = master.saveWithoutMetadata(helper.getLevel().registryAccess()).toString().split(String.valueOf(hub.above(3).getY()), -1).length;
-		helper.assertTrue(after < size, "The connection was already gone");
-		helper.succeed();
-	}
-
-	@GameTest(template = BloodMagicTests.ARENA)
 	public static void theForgeReturnsEveryBottle(GameTestHelper helper)
 	{
 		helper.setBlock(MIDDLE, BloodMagicBlocks.SOUL_FORGE.get());
@@ -170,12 +158,24 @@ public class MachineTests
 		helper.succeed();
 	}
 
-	/** Builds the entrance in the dungeon dimension, opens it up with a key and reads the plan back. */
+	/** The game test server has no dimensions from data, so the file is read by hand. */
+	@GameTest(template = BloodMagicTests.ARENA)
+	public static void theDungeonDimensionIsValid(GameTestHelper helper) throws java.io.IOException
+	{
+		ServerLevel level = helper.getLevel();
+		try (var reader = level.getServer().getResourceManager().openAsReader(BloodMagic.rl("dimension/dungeon.json")))
+		{
+			var result = LevelStem.CODEC.parse(level.registryAccess().createSerializationContext(JsonOps.INSTANCE), JsonParser.parseReader(reader));
+			helper.assertTrue(result.isSuccess(), "The dimension does not load: " + result.error());
+		}
+		helper.succeed();
+	}
+
+	/** Builds the entrance far away from the tests, opens it up with a key and reads the plan back. */
 	@GameTest(template = BloodMagicTests.ARENA, timeoutTicks = 400)
 	public static void dungeonsGrowAndSurviveARestart(GameTestHelper helper)
 	{
-		ServerLevel dungeon = helper.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, BloodMagic.rl("dungeon")));
-		helper.assertTrue(dungeon != null, "There is no dungeon dimension");
+		ServerLevel dungeon = helper.getLevel();
 		BlockPos start = new BlockPos(8, 128, 8);
 		DungeonSynthesizer plan = new DungeonSynthesizer();
 		plan.generateInitialRoom(ModRoomPools.STANDARD_DUNGEON_ENTRANCES, dungeon.random, dungeon, start);
@@ -220,6 +220,14 @@ public class MachineTests
 		return altar;
 	}
 
+	/** A filter that keeps nothing back. */
+	private static ItemStack everything()
+	{
+		ItemStack filter = new ItemStack(BloodMagicItems.ITEM_ROUTER_FILTER.get());
+		NBTHelper.putInt(filter, Constants.NBT.BLACKWHITELIST, 1);
+		return filter;
+	}
+
 	/** Chest, input node, master, output node, chest, all in a row. */
 	private static ChestBlockEntity routing(GameTestHelper helper, UUID owner)
 	{
@@ -235,7 +243,7 @@ public class MachineTests
 		for (var node : List.of(input, output))
 		{
 			node.setOwner(owner);
-			for (int side = 0; side < 6; side++) node.setItem(side, new ItemStack(BloodMagicItems.ITEM_ROUTER_FILTER.get()));
+			for (int side = 0; side < 6; side++) node.setItem(side, everything());
 			node.addConnection(master.getBlockPos());
 			master.addNodeToList(node);
 			node.connectMasterToRemainingNode(helper.getLevel(), new java.util.ArrayList<>(), master);

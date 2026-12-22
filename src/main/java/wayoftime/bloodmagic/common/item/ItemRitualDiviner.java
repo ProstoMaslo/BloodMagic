@@ -475,7 +475,7 @@ public class ItemRitualDiviner extends Item
 			return Direction.NORTH;
 		}
 
-		return Direction.values()[tag.getInt(Constants.NBT.DIRECTION)];
+		return Direction.from3DDataValue(tag.getInt(Constants.NBT.DIRECTION));
 	}
 
 	/**

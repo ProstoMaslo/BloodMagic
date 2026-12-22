@@ -160,14 +160,12 @@ public class DungeonSynthesizer
 		DungeonRoom initialRoom = DungeonRoomRegistry.getRandomDungeonRoom(initialType, rand);
 		BlockPos roomPlacementPosition = initialRoom.getInitialSpawnOffsetForControllerPos(settings, spawningPosition);
 
-//
 //		DungeonRoom room = getRandomRoom(rand);
 		descriptorList.addAll(initialRoom.getAreaDescriptors(settings, roomPlacementPosition));
 
 
 		initialRoom.placeStructureAtPosition(rand, settings, world, roomPlacementPosition);
 
-//
 		addNewControllerBlock(world, spawningPosition);
 
 		// TODO: Generate door blocks based off of room's doors.
@@ -262,7 +260,6 @@ public class DungeonSynthesizer
 //				{
 //					continue;
 //				}
-//
 //				fillerList.add(doorBlockOffsetPos.relative(rightDirection, i).relative(Direction.UP, j));
 //			}
 //		}
@@ -270,7 +267,6 @@ public class DungeonSynthesizer
 		AreaDescriptor desc = door.descriptor;
 		List<BlockPos> fillerList = desc.getContainedPositions(doorBlockOffsetPos);
 
-//
 		boolean doPlaceDoor = !doesDescriptorIntersect(desc);
 		if (!doPlaceDoor)
 		{
@@ -480,7 +476,7 @@ public class DungeonSynthesizer
 	 */
 	public int addNewRoomToExistingDungeon(Player player, ServerLevel world, BlockPos controllerPos, ResourceLocation roomType, RandomSource rand, BlockPos activatedDoorPos, Direction doorFacing, String activatedDoorType, List<ResourceLocation> potentialRooms, int activatedRoomDepth, int highestBranchRoomDepth)
 	{
-//		for (int i = 0; i < 10; i++)
+		for (int i = 0; i < 10; i++)
 		{
 			boolean testPlacement = attemptPlacementOfRandomRoom(player, world, controllerPos, roomType, rand, activatedDoorPos, doorFacing, activatedDoorType, activatedRoomDepth, highestBranchRoomDepth, potentialRooms, false);
 			if (testPlacement)
@@ -524,7 +520,6 @@ public class DungeonSynthesizer
 		DungeonRoom placedRoom = room;
 		Pair<Direction, BlockPos> addedDoor = null;
 
-//
 		Direction oppositeDoorFacing = doorFacing.getOpposite();
 		addedDoor = Pair.of(oppositeDoorFacing, activatedDoorPos.relative(doorFacing));
 
@@ -705,12 +700,11 @@ public class DungeonSynthesizer
 			placementsSinceLastSpecial.put(res, placementsSinceLastSpecial.get(res) + 1);
 		}
 
-////		if (activatedDoors == 3)
+//		if (activatedDoors == 3)
 //		{
 ////			specialRoomBuffer.add(specialRoomPool);
 //		}
 		List<ResourceLocation> newSpecialPools = SpecialDungeonRoomPoolRegistry.getSpecialRooms(activatedDoors, currentRoomDepth, placementsSinceLastSpecial, specialRoomBuffer);
-//
 		for (ResourceLocation newSpecialPool : newSpecialPools)
 		{
 			if (!specialRoomBuffer.contains(newSpecialPool))
@@ -725,7 +719,7 @@ public class DungeonSynthesizer
 
 	public static DungeonRoom getRandomRoom(ResourceLocation roomType, RandomSource rand)
 	{
-//		return DungeonRoomRegistry.getRandomDungeonRoom(roomType, rand);
+		return DungeonRoomRegistry.getRandomDungeonRoom(roomType, rand);
 	}
 
 	public static DungeonRoom getDungeonRoom(ResourceLocation dungeonName)
